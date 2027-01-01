@@ -1,122 +1,255 @@
-<!doctype html>
-<html lang="vi">
+<!DOCTYPE html>
+<html lang="vi" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hoàng Nhật Nam — Atelier &amp; Archive</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Hoàng Nhật Nam // Personal Hub</title>
+  <meta name="description" content="Trang cá nhân, thư viện hình ảnh và không gian kết nối trực tiếp của Hoàng Nhật Nam." />
 
-  <!-- Fonts: Newsreader (serif) & Courier Prime (monospace) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS, Three.js (LiquidEther), GSAP (MasonryGallery) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/three@0.170.0/build/three.min.js"></script>
   <script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'sans-serif'],
+            display: ['"Space Grotesk"', '"Be Vietnam Pro"', 'sans-serif'],
+            serif: ['"Newsreader"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
 
   <style>
+    /* ========= PALETTE: MATURE EDITORIAL ========= */
     :root {
-      --ground: #EFE9DD;
-      --ground-secondary: #E5DED0;
-      --ink: #141C2B;
-      --ink-secondary: #4A5364;
-      --muted: #767E8C;
-      --accent: #2C4A8F;
-      --hairline: rgba(20, 28, 43, 0.16);
+      --bg-base: #060a0d;
+      --accent: #8ad8de;          /* Aqua Mist — hợp nền mặt nước hoa trắng */
+      --accent-rgb: 138, 216, 222;
+      --accent-secondary: #b9e3e8;
+      --accent-glow: rgba(138, 216, 222, 0.28);
+      --accent-soft: rgba(138, 216, 222, 0.13);
+    }
+    [data-theme="rose"] {
+      --bg-base: #07060a;
+      --accent: #e0b1be;          /* Dusty Rose */
+      --accent-rgb: 224, 177, 190;
+      --accent-secondary: #a594b8;
+      --accent-glow: rgba(224, 177, 190, 0.28);
+      --accent-soft: rgba(224, 177, 190, 0.13);
+    }
+    [data-theme="pearl"] {
+      --bg-base: #090807;
+      --accent: #e7ddd3;          /* Champagne Pearl */
+      --accent-rgb: 231, 221, 211;
+      --accent-secondary: #b7a99a;
+      --accent-glow: rgba(231, 221, 211, 0.26);
+      --accent-soft: rgba(231, 221, 211, 0.13);
+    }
+    [data-theme="slate"] {
+      --bg-base: #07090d;
+      --accent: #9db8cc;          /* Mist Slate */
+      --accent-rgb: 157, 184, 204;
+      --accent-secondary: #7f94b0;
+      --accent-glow: rgba(157, 184, 204, 0.28);
+      --accent-soft: rgba(157, 184, 204, 0.13);
+    }
+    [data-theme="sage"] {
+      --bg-base: #070a09;
+      --accent: #a6c4b5;          /* Muted Sage */
+      --accent-rgb: 166, 196, 181;
+      --accent-secondary: #7da398;
+      --accent-glow: rgba(166, 196, 181, 0.26);
+      --accent-soft: rgba(166, 196, 181, 0.13);
     }
 
-    *, *::before, *::after {
-      border-radius: 0 !important;
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      background-color: var(--ground);
-      color: var(--ink);
-    }
-
-    body {
-      margin: 0;
-      background-color: var(--ground);
-      color: var(--ink);
-      font-family: 'Courier Prime', monospace;
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      line-height: 1.9;
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bg-base);
+      color: #f4f1f5;
+      font-family: 'Be Vietnam Pro', sans-serif;
       overflow-x: hidden;
+      min-height: 100vh;
       -webkit-font-smoothing: antialiased;
     }
+    section[id] { scroll-margin-top: 96px; }
 
-    .font-serif-editorial {
-      font-family: 'Newsreader', Georgia, serif;
-      letter-spacing: -0.02em;
+    /* ========= CUSTOM BLURRED WALLPAPER ========= */
+    .bg-wallpaper-wrap {
+      position: fixed; inset: 0; z-index: -4; overflow: hidden; pointer-events: none;
+      background-color: var(--bg-base);
     }
-
-    /* Nền ảnh mặt nước hoa trắng làm mờ dịu, hòa cùng lớp giấy ấm */
-    .water-bg-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .water-bg-layer::before {
-      content: '';
-      position: absolute;
-      inset: -32px;
-      background-image: url('./bg-water.jpg');
+    .bg-wallpaper-img {
+      position: absolute; inset: -32px;
+      background-image: url('./bg.jpg'), url('./bg-water.jpg');
       background-size: cover;
       background-position: center;
-      filter: blur(18px) saturate(0.85);
-      opacity: 0.34;
+      filter: blur(20px) saturate(1.12) brightness(0.46);
       transform: scale(1.06);
+      will-change: transform;
+      animation: bgBreathe 28s ease-in-out infinite alternate;
     }
-    .water-bg-layer::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-color: rgba(239, 233, 221, 0.72);
+    @keyframes bgBreathe {
+      0% { transform: scale(1.05) translate3d(0, 0, 0); }
+      100% { transform: scale(1.11) translate3d(-12px, -8px, 0); }
+    }
+    .bg-vignette {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(var(--accent-rgb), 0.14), transparent 48%),
+        radial-gradient(circle at 82% 80%, rgba(120, 145, 168, 0.14), transparent 52%),
+        linear-gradient(180deg, rgba(6, 9, 13, 0.44) 0%, rgba(6, 9, 13, 0.62) 60%, rgba(6, 9, 13, 0.86) 100%);
     }
 
-    /* Hiệu ứng khúc xạ Liquid Glass (tinh gọn, không glow, không gradient, góc vuông 0px) */
-    .liquid-glass {
-      background-color: rgba(239, 233, 221, 0.58);
-      backdrop-filter: blur(12px) saturate(135%) url(#liquid-glass-refract);
-      -webkit-backdrop-filter: blur(12px) saturate(135%);
-      border: 1px solid var(--hairline);
+    /* LiquidEther WebGL Canvas Layer */
+    #liquid-ether-layer {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: -2; pointer-events: none;
+      opacity: 0.52;
+      mix-blend-mode: screen;
+      transition: opacity 0.45s ease;
+    }
+
+    #bokeh-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: -1; pointer-events: none; transition: opacity 0.45s ease;
+    }
+
+    body.perf-mode #bokeh-canvas,
+    body.perf-mode #liquid-ether-layer,
+    body.perf-mode #audio-spectrum { opacity: 0 !important; }
+    body.perf-mode .bg-wallpaper-img { animation: none !important; filter: blur(10px) brightness(0.42); }
+    body.perf-mode .liquid-glass,
+    body.perf-mode .liquid-nav {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: rgba(14, 16, 22, 0.92) !important;
+    }
+
+    /* Scroll Progress */
+    #scroll-progress {
+      position: fixed; top: 0; left: 0; height: 2px; width: 0%; z-index: 100;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--accent-secondary));
+      box-shadow: 0 0 10px var(--accent-glow);
+      transition: width 0.08s linear;
+    }
+
+    /* ========= TRUE iOS LIQUID GLASS + SVG REFRACTION ========= */
+    .liquid-nav {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top-color: rgba(255, 255, 255, 0.36);
+      backdrop-filter: blur(26px) saturate(185%) brightness(1.06) url(#liquid-glass-refract);
+      -webkit-backdrop-filter: blur(26px) saturate(185%) brightness(1.06);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.65),
-        inset 0 -1px 0 rgba(20, 28, 43, 0.08);
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        0 14px 36px -12px rgba(0, 0, 0, 0.55);
     }
 
-    /* Đường kẻ mảnh chuẩn Warm Stationery */
-    .hairline-t { border-top: 1px solid var(--hairline); }
-    .hairline-b { border-bottom: 1px solid var(--hairline); }
-    .hairline-all { border: 1px solid var(--hairline); }
-
-    /* One-shot reveal: chỉ kích hoạt khi JS xác nhận prefers-reduced-motion không bật */
-    .motion-ready [data-reveal] {
-      opacity: 0;
-      transform: translateY(18px);
-      transition:
-        opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    .liquid-glass {
+      position: relative;
+      background: linear-gradient(
+        152deg,
+        rgba(255, 255, 255, 0.12) 0%,
+        rgba(255, 255, 255, 0.045) 45%,
+        rgba(255, 255, 255, 0.02) 78%,
+        rgba(var(--accent-rgb), 0.065) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.17);
+      border-top-color: rgba(255, 255, 255, 0.38);
+      border-left-color: rgba(255, 255, 255, 0.24);
+      border-radius: 1.75rem;
+      backdrop-filter: blur(28px) saturate(190%) brightness(1.06);
+      -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.06);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.08),
+        inset 0 18px 34px -18px rgba(255, 255, 255, 0.14),
+        0 20px 44px -16px rgba(0, 0, 0, 0.62);
+      overflow: hidden;
+      transition: border-color 0.45s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+      --mx: 50%;
+      --my: 50%;
     }
-    .motion-ready [data-reveal="visible"] {
-      opacity: 1;
-      transform: translateY(0);
+    .liquid-glass::before {
+      content: "";
+      position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background: radial-gradient(380px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.13), rgba(var(--accent-rgb), 0.08) 38%, transparent 68%);
+      opacity: 0; transition: opacity 0.5s ease; z-index: 0;
+    }
+    .liquid-glass::after {
+      content: "";
+      position: absolute; top: -40%; left: -145%; width: 95%; height: 180%;
+      background: linear-gradient(
+        112deg,
+        transparent 12%,
+        rgba(255, 255, 255, 0.03) 34%,
+        rgba(255, 255, 255, 0.11) 50%,
+        rgba(255, 255, 255, 0.03) 66%,
+        transparent 88%
+      );
+      filter: blur(20px);
+      transform: skewX(-20deg);
+      pointer-events: none; z-index: 1;
+      transition: left 1.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (hover: hover) {
+      .liquid-glass:hover {
+        border-color: rgba(255, 255, 255, 0.28);
+        border-top-color: rgba(255, 255, 255, 0.52);
+        box-shadow:
+          inset 0 1.5px 1px rgba(255, 255, 255, 0.52),
+          inset 0 -1px 2px rgba(255, 255, 255, 0.12),
+          inset 0 22px 38px -18px rgba(255, 255, 255, 0.18),
+          0 26px 52px -18px rgba(0, 0, 0, 0.72),
+          0 0 36px -16px var(--accent-glow);
+      }
+      .liquid-glass:hover::before { opacity: 1; }
+      .liquid-glass:hover::after { left: 155%; }
+    }
+    .liquid-glass > * { position: relative; z-index: 2; }
+
+    /* ========= SOFT & SLOW CC LIGHT SWEEP ========= */
+    .hero-name {
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
+      line-height: 1.08;
+      letter-spacing: -0.032em;
+      background: linear-gradient(
+        112deg,
+        #ece7ec 0%,
+        #d7ced8 26%,
+        var(--accent) 44%,
+        #ffffff 50%,
+        var(--accent-secondary) 56%,
+        #d7ced8 74%,
+        #ece7ec 100%
+      );
+      background-size: 280% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: ccTextSweep 13s ease-in-out infinite;
+    }
+    @keyframes ccTextSweep {
+      0%, 100% { background-position: 100% 50%; }
+      50% { background-position: 0% 50%; }
     }
 
-    /* Hiệu ứng từng chữ cái của tiêu đề H3: fade-in + slide-up + blur-to-sharp */
+    /* ========= ANIMATED H3 LETTER-BY-LETTER (FADE + SLIDE-UP + BLUR) ========= */
     .motion-ready .h3-char {
       display: inline-block;
       opacity: 0;
-      transform: translate3d(0, 18px, 0);
+      transform: translate3d(0, 16px, 0);
       filter: blur(10px);
       will-change: transform, opacity, filter;
       transition-property: opacity, transform, filter, color;
@@ -129,1445 +262,1422 @@
       filter: blur(0px);
     }
 
-    /* Đổ bóng duy nhất trên sản phẩm di chuyển (Travelling Product) */
-    .travelling-product-shadow {
-      filter: drop-shadow(0 22px 24px rgba(20, 28, 43, 0.22));
+    .btn-primary {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      color: #0f1318; font-weight: 700;
+      box-shadow: 0 10px 26px -10px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1.5px); filter: brightness(1.05); }
+    .cc-sweep-btn::after {
+      content: "";
+      position: absolute; top: -25%; left: -145%; width: 95%; height: 150%;
+      background: linear-gradient(108deg, transparent 12%, rgba(255, 255, 255, 0.28) 50%, transparent 88%);
+      filter: blur(12px);
+      transform: skewX(-20deg);
+      animation: ccBtnSweep 9.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes ccBtnSweep {
+      0%, 48% { left: -145%; }
+      100% { left: 165%; }
     }
 
-    /* Tooltip cho Magnification Dock */
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top-color: rgba(255, 255, 255, 0.3);
+      color: #f4f1f5;
+      backdrop-filter: blur(16px);
+      transition: all 0.3s ease;
+    }
+    .btn-glass:hover { border-color: rgba(var(--accent-rgb), 0.55); background: rgba(var(--accent-rgb), 0.12); }
+
+    /* Orbit Rings */
+    .orbit-ring { animation: spinOrbit 26s linear infinite; }
+    .orbit-ring-reverse { animation: spinOrbit 36s linear infinite reverse; }
+    @keyframes spinOrbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* One-shot Reveal */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1); }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+    /* Magnification Dock Tooltip */
     .dock-tooltip {
       position: absolute;
-      top: -32px;
-      left: 50%;
-      transform: translateX(-50%) translateY(4px);
-      opacity: 0;
-      pointer-events: none;
-      white-space: nowrap;
-      padding: 2px 8px;
-      background-color: var(--ground);
-      border: 1px solid rgba(20, 28, 43, 0.25);
+      top: -36px; left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      opacity: 0; pointer-events: none; white-space: nowrap;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(12, 15, 20, 0.92);
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
       color: var(--accent);
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      transition: opacity 0.16s ease, transform 0.16s ease;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      transition: opacity 0.18s ease, transform 0.18s ease;
     }
     .dock-item:hover .dock-tooltip,
     .dock-item:focus-visible .dock-tooltip {
       opacity: 1;
-      transform: translateX(-50%) translateY(-4px);
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Equalizer Bars */
+    .eq-bar {
+      width: 3px; height: 5px; border-radius: 999px;
+      background: linear-gradient(180deg, var(--accent), var(--accent-secondary));
+      transition: height 0.25s ease;
+    }
+    .eq-playing .eq-bar { animation: eqBounce 1.05s ease-in-out infinite alternate; }
+    .eq-playing .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .eq-playing .eq-bar:nth-child(3) { animation-delay: 0.42s; }
+    .eq-playing .eq-bar:nth-child(4) { animation-delay: 0.14s; }
+    @keyframes eqBounce { 0% { height: 4px; opacity: 0.5; } 100% { height: 15px; opacity: 1; } }
+
+    .vol-slider {
+      -webkit-appearance: none; appearance: none;
+      width: 58px; height: 3px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2); outline: none; cursor: pointer;
+    }
+    .vol-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent); cursor: pointer;
+    }
+
+    /* Subtle Bottom Audio Spectrum */
+    #audio-spectrum {
+      position: fixed;
+      bottom: 0; left: 0;
+      width: 100%; height: 26px;
+      z-index: 35;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    }
+
+    /* Toast */
+    #toast-container {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 200;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      background: rgba(14, 16, 22, 0.9);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
+      color: #f4f1f5; padding: 10px 18px; border-radius: 999px; font-size: 0.82rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .travelling-product-wrap {
-        display: none !important;
+      .bg-wallpaper-img, .orbit-ring, .orbit-ring-reverse, .hero-name, .cc-sweep-btn::after {
+        animation: none !important;
       }
-      html {
-        scroll-behavior: auto;
-      }
+      #liquid-ether-layer { display: none !important; }
     }
   </style>
 </head>
-<body>
 
-  <!-- Bộ lọc SVG khúc xạ Liquid Glass -->
+<body class="selection:bg-[var(--accent)] selection:text-[#0f1318]">
+  <!-- Bộ lọc SVG khúc xạ quang học Liquid Glass -->
   <svg aria-hidden="true" width="0" height="0" style="position:fixed;pointer-events:none;opacity:0;">
     <defs>
       <filter id="liquid-glass-refract" x="-10%" y="-10%" width="120%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="noise" />
+        <feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="2" seed="9" result="noise" />
         <feGaussianBlur in="noise" stdDeviation="1.4" result="softNoise" />
-        <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="7" xChannelSelector="R" yChannelSelector="G" />
+        <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="6" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </defs>
   </svg>
 
-  <!-- Nền ảnh mặt nước hoa trắng làm mờ -->
-  <div class="water-bg-layer" aria-hidden="true"></div>
+  <div id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- Nhạc nền mặc định của web -->
-  <audio id="bg-music" src="./bgm.m4a" loop preload="auto"></audio>
-
-  <!-- Dải Audio Spectrum siêu mảnh (14px) nằm kín đáo sát mép dưới thanh điều hướng -->
-  <canvas
-    id="audio-spectrum"
-    aria-hidden="true"
-    class="fixed top-[58px] left-0 w-full h-[14px] pointer-events-none z-40"
-  ></canvas>
-
-  <!-- Nút bật/tắt nhạc góc dưới bên phải -->
-  <button
-    id="music-toggle-btn"
-    type="button"
-    aria-pressed="false"
-    class="liquid-glass fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-3.5 py-2 text-[11px] uppercase tracking-[0.1em] text-[#141C2B] hover:text-[#2C4A8F] hover:border-[#2C4A8F] transition-colors cursor-pointer"
-  >
-    <span id="music-dot" class="inline-block w-1.5 h-1.5 border border-[#767E8C] bg-transparent"></span>
-    <span id="music-label">Nhạc: Bật</span>
-  </button>
-
-  <!-- Travelling Product: vật thể duy nhất di chuyển theo tọa độ cuộn -->
-  <div
-    id="travelling-product"
-    class="travelling-product-wrap fixed top-0 left-0 z-20 pointer-events-none select-none will-change-transform"
-    aria-hidden="true"
-  >
-    <svg
-      width="240"
-      height="240"
-      viewBox="0 0 240 240"
-      fill="none"
-      class="travelling-product-shadow w-[145px] sm:w-[205px] md:w-[240px] h-auto"
-    >
-      <path d="M52 188 L156 84 L176 104 L72 208 Z" fill="#141C2B" />
-      <path d="M156 84 L194 46 L208 60 L170 98 Z" fill="#E5DED0" stroke="#141C2B" stroke-width="2" />
-      <path d="M40 200 L52 188 L72 208 L60 220 L30 210 Z" fill="#EFE9DD" stroke="#141C2B" stroke-width="2" />
-      <line x1="30" y1="210" x2="56" y2="194" stroke="#2C4A8F" stroke-width="2" />
-      <circle cx="58" cy="192" r="2.6" fill="#141C2B" />
-      <line x1="146" y1="94" x2="166" y2="114" stroke="#2C4A8F" stroke-width="2" />
-    </svg>
+  <!-- Nền ảnh làm mờ + LiquidEther WebGL + Bokeh nhẹ -->
+  <div class="bg-wallpaper-wrap" aria-hidden="true">
+    <div class="bg-wallpaper-img"></div>
+    <div class="bg-vignette"></div>
   </div>
+  <div id="liquid-ether-layer" aria-hidden="true"></div>
+  <canvas id="bokeh-canvas" aria-hidden="true"></canvas>
 
-  <!-- 1. NAVIGATION — thanh cố định 58px, backdrop-blur 12px + Liquid Glass -->
-  <header class="liquid-glass fixed top-0 left-0 right-0 h-[58px] z-40 border-x-0 border-t-0">
-    <div class="max-w-[1320px] mx-auto h-full px-6 md:px-10 flex items-center justify-between">
-      <a href="#hero" class="font-serif-editorial text-[19px] font-medium text-[#141C2B]">
-        Hoàng Nhật Nam<span class="text-[#2C4A8F]">.</span>
-      </a>
+  <!-- Navbar Liquid Glass (Đã bỏ hoàn toàn Login/Admin) -->
+  <header class="fixed top-0 inset-x-0 z-50 px-3 sm:px-5 pt-3">
+    <nav class="liquid-nav max-w-6xl mx-auto rounded-2xl px-3.5 sm:px-5 py-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <a href="#hero" class="flex items-center gap-2.5 shrink-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-[var(--accent)] shadow-[0_0_10px_var(--accent-glow)]"></span>
+          <span class="font-mono font-semibold tracking-wider text-sm sm:text-base text-white">HNNAM</span>
+        </a>
 
-      <nav class="hidden md:flex items-center gap-8 text-[11px] uppercase tracking-[0.1em]">
-        <a href="#argument" class="text-[#141C2B] hover:text-[#2C4A8F] transition-colors">Quan Điểm</a>
-        <a href="#demo" class="text-[#141C2B] hover:text-[#2C4A8F] transition-colors">Thử Nghiệm</a>
-        <a href="#material" class="text-[#141C2B] hover:text-[#2C4A8F] transition-colors">Chất Liệu</a>
-        <a href="#measurements" class="text-[#141C2B] hover:text-[#2C4A8F] transition-colors">Thông Số</a>
-      </nav>
+        <div class="hidden lg:flex items-center gap-1 text-sm font-medium text-slate-200/90">
+          <a href="#hero" class="px-3.5 py-2 rounded-xl hover:text-white hover:bg-white/10 transition">Trang chủ</a>
+          <a href="#bento" class="px-3.5 py-2 rounded-xl hover:text-white hover:bg-white/10 transition">Liên kết</a>
+          <a href="#gallery" class="px-3.5 py-2 rounded-xl hover:text-white hover:bg-white/10 transition">Thư viện</a>
+          <a href="#direct-note" class="px-3.5 py-2 rounded-xl hover:text-white hover:bg-white/10 transition">Gửi lời nhắn</a>
+        </div>
 
-      <a
-        href="#close"
-        class="px-4 py-1.5 border border-[#141C2B] text-[11px] uppercase tracking-[0.1em] text-[#141C2B] hover:text-[#2C4A8F] hover:border-[#2C4A8F] transition-colors"
-      >
-        Liên Hệ
-      </a>
-    </div>
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- 5 bảng màu (Aqua mặc định + 4 tông gốc) -->
+          <div class="hidden sm:flex items-center gap-1.5 bg-white/5 border border-white/12 rounded-full px-2.5 py-1.5">
+            <button data-set-theme="aqua" title="Aqua Mist" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#8ad8de] ring-2 ring-offset-2 ring-offset-[#0c1116] ring-white cursor-pointer"></button>
+            <button data-set-theme="rose" title="Dusty Rose" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#e0b1be] ring-offset-2 ring-offset-[#0c1116] cursor-pointer"></button>
+            <button data-set-theme="pearl" title="Champagne Pearl" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#e7ddd3] ring-offset-2 ring-offset-[#0c1116] cursor-pointer"></button>
+            <button data-set-theme="slate" title="Mist Slate" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#9db8cc] ring-offset-2 ring-offset-[#0c1116] cursor-pointer"></button>
+            <button data-set-theme="sage" title="Muted Sage" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#a6c4b5] ring-offset-2 ring-offset-[#0c1116] cursor-pointer"></button>
+          </div>
+
+          <button id="perf-mode-btn" type="button" title="Bật/Tắt chế độ mượt" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/12 text-slate-200 cursor-pointer transition">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+          </button>
+
+          <a href="#direct-note" class="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-xl bg-[var(--accent-soft)] hover:bg-[var(--accent)]/25 border border-[var(--accent)]/45 text-xs font-medium text-[var(--accent)] transition">
+            Nhắn ngay
+          </a>
+
+          <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-xl bg-white/5 border border-white/12 text-slate-100 cursor-pointer" aria-label="Menu">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-menu" class="hidden lg:hidden mt-3 pt-3 border-t border-white/10 flex-col gap-1">
+        <a href="#hero" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-sm text-slate-100 hover:bg-white/10">Trang chủ</a>
+        <a href="#bento" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-sm text-slate-100 hover:bg-white/10">Liên kết</a>
+        <a href="#gallery" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-sm text-slate-100 hover:bg-white/10">Thư viện</a>
+        <a href="#direct-note" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-sm text-slate-100 hover:bg-white/10">Gửi lời nhắn</a>
+      </div>
+    </nav>
   </header>
 
-  <main class="relative z-10 pt-[58px]">
-
-    <!-- 2. HERO -->
-    <section
-      id="hero"
-      class="relative min-h-[calc(100vh-58px)] bg-[#E5DED0]/78 hairline-b overflow-hidden flex flex-col justify-between px-6 md:px-10 pt-14"
-    >
-      <div class="max-w-[1320px] w-full mx-auto flex-1 flex flex-col">
-        <div class="w-full md:max-w-[46vw] space-y-6">
-          <p class="text-[11px] uppercase tracking-[0.1em] text-[#2C4A8F]">
-            HOÀNG NHẬT NAM / HỒ SƠ CÁ NHÂN &amp; THỰC HÀNH SỐ
-          </p>
-
-          <h1
-            class="font-serif-editorial font-normal leading-[1.06] text-[#141C2B]"
-            style="font-size: clamp(32px, 4.6vw, 68px);"
-          >
-            Không gian ghi chép <em class="italic text-[#2C4A8F]">tĩnh lặng</em> giữa âm thanh và nét mực.
-          </h1>
-
-          <p class="text-[12px] text-[#4A5364] max-w-[48ch]">
-            Tập hợp giao diện thử nghiệm, kho lưu trữ hình ảnh, âm thanh nền và 06 kênh liên hệ trực tiếp của Hoàng Nhật Nam — giữ bố cục sắc cạnh, rõ ràng và đo đạc được từng chi tiết.
-          </p>
-
-          <div class="flex flex-wrap gap-3 pt-2">
-            <a
-              href="#demo"
-              class="px-5 py-2.5 bg-[#141C2B] text-[#EFE9DD] border border-[#141C2B] text-[11px] uppercase tracking-[0.1em] hover:bg-transparent hover:text-[#2C4A8F] hover:border-[#2C4A8F] transition-colors"
-            >
-              Xem Nét Vẽ
-            </a>
-            <a
-              href="#material"
-              class="px-5 py-2.5 border border-[#141C2B]/40 text-[#141C2B] text-[11px] uppercase tracking-[0.1em] hover:text-[#2C4A8F] hover:border-[#2C4A8F] transition-colors"
-            >
-              Kho Lưu Trữ
-            </a>
-          </div>
-        </div>
-
-        <!-- Dải thông số kỹ thuật đẩy sát đáy cột bằng margin-top:auto -->
-        <div class="mt-auto pt-12">
-          <div class="hairline-t py-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-[11px] uppercase tracking-[0.09em]">
-            <div>
-              <span class="block text-[#767E8C]">ĐIỀU HƯỚNG</span>
-              <span>58 PX CỐ ĐỊNH</span>
-            </div>
-            <div>
-              <span class="block text-[#767E8C]">KÊNH KẾT NỐI</span>
-              <span>06 ĐỊA CHỈ TRỰC TIẾP</span>
-            </div>
-            <div>
-              <span class="block text-[#767E8C]">ÂM THANH NỀN</span>
-              <span>./BGM.M4A · 48 BARS</span>
-            </div>
-            <div>
-              <span class="block text-[#767E8C]">MÀU NHẤN</span>
-              <span class="text-[#2C4A8F]">#2C4A8F CHỈ CHO NÉT</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Spread Wordmark: trải rộng toàn chiều ngang, dịch xuống để cắt nhẹ chân chữ -->
-      <div
-        id="hero-wordmark"
-        aria-label="NHATNAM"
-        class="w-[104%] -ml-[2%] flex justify-between items-end font-serif-editorial font-medium leading-[0.82] tracking-[-0.04em] text-[#141C2B] select-none pointer-events-none pt-4 translate-y-[0.14em]"
-        style="font-size: clamp(54px, 14vw, 200px);"
-      >
-        <span class="wordmark-letter inline-block will-change-transform">N</span>
-        <span class="wordmark-letter inline-block will-change-transform">H</span>
-        <span class="wordmark-letter inline-block will-change-transform">A</span>
-        <span class="wordmark-letter inline-block will-change-transform">T</span>
-        <span class="wordmark-letter inline-block will-change-transform">N</span>
-        <span class="wordmark-letter inline-block will-change-transform">A</span>
-        <span class="wordmark-letter inline-block will-change-transform">M</span>
-      </div>
-    </section>
-
-    <!-- 3. ARGUMENT -->
-    <section id="argument" class="hairline-b px-6 md:px-10 py-24">
-      <div class="max-w-[1320px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12">
-        <div class="lg:col-span-5 space-y-5">
-          <p class="text-[11px] uppercase tracking-[0.1em] text-[#2C4A8F]">01 / QUAN ĐIỂM</p>
-          <h3
-            class="h3-animated font-serif-editorial text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-normal leading-[1.12] tracking-[-0.02em] text-[#141C2B] hover:text-[#2C4A8F] transition-colors duration-500"
-            data-text="Mọi chi tiết đều giữ đúng vai trò của nó."
-            data-accent="vai trò"
-          >
-            Mọi chi tiết đều giữ đúng <em class="italic text-[#2C4A8F]">vai trò</em> của nó.
-          </h3>
-          <p class="text-[#4A5364]" data-reveal>
-            Không xếp khối thừa, không bo góc trang trí. Sự chú ý được dẫn dắt bằng tỷ lệ chữ, đường kẻ mảnh và chuyển động có chủ đích theo nhịp cuộn.
-          </p>
-        </div>
-
-        <div class="lg:col-span-7 hairline-t" data-reveal>
-          <div class="py-5 hairline-b grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
-            <span class="sm:col-span-4 text-[11px] uppercase tracking-[0.1em] text-[#2C4A8F]">CHUYỂN ĐỘNG THUẬN NGHỊCH</span>
-            <span class="sm:col-span-6 text-[#4A5364]">Vật thể chính và chữ lớn chân trang gắn trực tiếp với tọa độ cuộn, cuộn ngược sẽ trả lại trạng thái ban đầu.</span>
-            <span class="sm:col-span-2 sm:text-right text-[11px] font-bold tabular-nums">SCROLL-LINKED</span>
-          </div>
-          <div class="py-5 hairline-b grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
-            <span class="sm:col-span-4 text-[11px] uppercase tracking-[0.1em] text-[#2C4A8F]">HIỆN HÌNH MỘT LẦN</span>
-            <span class="sm:col-span-6 text-[#4A5364]">Tiêu đề H3 tách từng ký tự và các hàng dữ liệu chỉ mở nét một lần duy nhất khi đi vào khung nhìn.</span>
-            <span class="sm:col-span-2 sm:text-right text-[11px] font-bold tabular-nums">ONE-SHOT</span>
-          </div>
-          <div class="py-5 hairline-b grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
-            <span class="sm:col-span-4 text-[11px] uppercase tracking-[0.1em] text-[#2C4A8F]">KÍNH KHÚC XẠ TỐI GIẢN</span>
-            <span class="sm:col-span-6 text-[#4A5364]">Áp dụng lớp lọc khúc xạ Liquid Glass và độ mờ 12px lên thanh điều hướng, dock và nút nhạc.</span>
-            <span class="sm:col-span-2 sm:text-right text-[11px] font-bold tabular-nums">12 PX BLUR</span>
-          </div>
-          <div class="py-5 hairline-b grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
-            <span class="sm:col-span-4 text-[11px] uppercase tracking-[0.1em] text-[#2C4A8F]">SPECTRUM TĨNH LẶNG</span>
-            <span class="sm:col-span-6 text-[#4A5364]">Dải sóng âm mảnh cao 14px neo sát thanh điều hướng, đập nhịp theo ./bgm.m4a mà không che nội dung.</span>
-            <span class="sm:col-span-2 sm:text-right text-[11px] font-bold tabular-nums">48 BARS</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. DEMONSTRATION — SVG tự vẽ theo biến thể -->
-    <section id="demo" class="bg-[#E5DED0]/68 hairline-b px-6 md:px-10 py-24">
-      <div class="max-w-[1320px] mx-auto space-y-8">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div class="space-y-3 max-w-xl">
-            <p class="text-[11px] uppercase tracking-[0.1em] text-[#2C4A8F]">02 / TRÌNH DIỄN NÉT VẼ</p>
-            <h3
-              class="h3-animated font-serif-editorial text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-normal leading-[1.12] tracking-[-0.02em] text-[#141C2B] hover:text-[#2C4A8F] transition-colors duration-500"
-              data-text="Đường mực tự hình thành trên cùng một khung giấy."
-              data-accent="tự hình thành"
-            >
-              Đường mực <em class="italic text-[#2C4A8F]">tự hình thành</em> trên cùng một khung giấy.
-            </h3>
-          </div>
-
-          <div class="flex flex-wrap gap-2" role="group" aria-label="Chọn cỡ ngòi">
-            <button
-              type="button"
-              class="variant-btn px-4 py-2 border border-[#141C2B]/25 text-[11px] uppercase tracking-[0.09em] text-[#141C2B] hover:border-[#2C4A8F] hover:text-[#2C4A8F] transition-colors cursor-pointer"
-              data-variant="fine"
-              aria-pressed="false"
-            >
-              0.35 MM — FINE
-            </button>
-            <button
-              type="button"
-              class="variant-btn px-4 py-2 border border-[#2C4A8F] text-[#2C4A8F] bg-[#EFE9DD] text-[11px] uppercase tracking-[0.09em] transition-colors cursor-pointer"
-              data-variant="medium"
-              aria-pressed="true"
-            >
-              0.70 MM — MEDIUM
-            </button>
-            <button
-              type="button"
-              class="variant-btn px-4 py-2 border border-[#141C2B]/25 text-[11px] uppercase tracking-[0.09em] text-[#141C2B] hover:border-[#2C4A8F] hover:text-[#2C4A8F] transition-colors cursor-pointer"
-              data-variant="broad"
-              aria-pressed="false"
-            >
-              1.10 MM — ITALIC
-            </button>
-          </div>
-        </div>
-
-        <div id="demo-panel" class="border border-[#141C2B]/25 bg-[#EFE9DD]/90 p-6 md:p-10">
-          <svg viewBox="0 0 672 240" class="w-full h-[180px] sm:h-[230px]" fill="none" role="img" aria-label="Minh họa đường nét tự vẽ">
-            <line x1="0" y1="60" x2="672" y2="60" stroke="rgba(20,28,43,0.12)" stroke-width="1" />
-            <line x1="0" y1="120" x2="672" y2="120" stroke="rgba(20,28,43,0.18)" stroke-width="1" />
-            <line x1="0" y1="180" x2="672" y2="180" stroke="rgba(20,28,43,0.12)" stroke-width="1" />
-            <path
-              id="demo-svg-path"
-              d="M 36 134 C 110 42, 174 226, 256 122 C 328 34, 388 214, 476 112 C 538 42, 588 158, 636 116"
-              stroke="#2C4A8F"
-              stroke-width="2.8"
-              stroke-linecap="square"
-              stroke-linejoin="miter"
-              fill="none"
-            />
-          </svg>
-
-          <div id="demo-facts" class="mt-6 pt-4 hairline-t grid grid-cols-1 sm:grid-cols-3 gap-4 text-[11px] uppercase tracking-[0.09em] text-[#141C2B]">
-            <div>BỀ RỘNG NÉT: 0.70 MM</div>
-            <div>LỰC TÌ TIÊU CHUẨN: 24 G</div>
-            <div>TỐC ĐỘ RÚT MỰC: 0.24 ML/PHÚT</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. MATERIAL + LIQUID ETHER (WebGL) + MASONRY GALLERY (GSAP) -->
-    <section id="material" class="hairline-b px-6 md:px-10 py-24">
-      <div class="max-w-[1320px] mx-auto space-y-16">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          <div class="lg:col-span-5 space-y-5">
-            <p class="text-[11px] uppercase tracking-[0.1em] text-[#2C4A8F]">03 / CHẤT LIỆU &amp; BỀ MẶT</p>
-            <h3
-              class="h3-animated font-serif-editorial text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-normal leading-[1.12] tracking-[-0.02em] text-[#141C2B] hover:text-[#2C4A8F] transition-colors duration-500"
-              data-text="Giấy ấm, chất lỏng WebGL và thư viện hình ảnh."
-              data-accent="chất lỏng WebGL"
-            >
-              Giấy ấm, <em class="italic text-[#2C4A8F]">chất lỏng WebGL</em> và thư viện hình ảnh.
-            </h3>
-            <p class="text-[#4A5364]" data-reveal>
-              Khung mô phỏng chất lỏng Navier-Stokes chạy trực tiếp trên GPU bằng Three.js, phản ứng theo con trỏ chuột và tự vận động chậm khi người xem dừng tương tác.
-            </p>
-          </div>
-
-          <div class="lg:col-span-7 hairline-t" data-reveal>
-            <div class="py-5 hairline-b grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
-              <span class="sm:col-span-4 text-[11px] uppercase tracking-[0.1em] text-[#2C4A8F]">BẢNG MÀU GIẤY</span>
-              <span class="sm:col-span-6 text-[#4A5364]">Nền chính #EFE9DD và nền phụ #E5DED0 phủ mờ trên ảnh mặt nước hoa trắng.</span>
-              <span class="sm:col-span-2 sm:text-right text-[11px] font-bold tabular-nums">2 TÔNG</span>
-            </div>
-            <div class="py-5 hairline-b grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
-              <span class="sm:col-span-4 text-[11px] uppercase tracking-[0.1em] text-[#2C4A8F]">MÔ PHỎNG DÒNG CHẢY</span>
-              <span class="sm:col-span-6 text-[#4A5364]">BFECC Advection kết hợp 24 vòng lặp áp suất Poisson chạy thời gian thực.</span>
-              <span class="sm:col-span-2 sm:text-right text-[11px] font-bold tabular-nums">THREE.JS</span>
-            </div>
-            <div class="py-5 hairline-b grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
-              <span class="sm:col-span-4 text-[11px] uppercase tracking-[0.1em] text-[#2C4A8F]">BỐ CỤC MASONRY</span>
-              <span class="sm:col-span-6 text-[#4A5364]">Tiền tải hình ảnh, xếp cột đáp ứng và giảm mờ sắc nét bằng GSAP.</span>
-              <span class="sm:col-span-2 sm:text-right text-[11px] font-bold tabular-nums">06 KHUNG</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Khung LiquidEther WebGL -->
-        <div class="border border-[#141C2B]/20 bg-[#EFE9DD]/70 relative h-[320px] sm:h-[380px] overflow-hidden">
-          <div id="liquid-ether-container" class="w-full h-full"></div>
-          <div class="absolute top-4 left-4 right-4 flex justify-between pointer-events-none text-[10px] uppercase tracking-[0.1em] text-[#141C2B]">
-            <span>LIQUID ETHER — DI CHUYỂN CHUỘT ĐỂ KHUẤY SÓNG</span>
-            <span class="text-[#2C4A8F]">NAVIER-STOKES / BFECC</span>
-          </div>
-        </div>
-
-        <!-- Thư viện ảnh MasonryGallery (GSAP) -->
-        <div class="space-y-4">
-          <div class="flex items-center justify-between hairline-b pb-3 text-[11px] uppercase tracking-[0.1em]">
-            <span class="text-[#2C4A8F]">BỘ SƯU TẬP MASONRY (GSAP)</span>
-            <span class="text-[#767E8C]">BLUR-TO-FOCUS · HOVER SCALE</span>
-          </div>
-          <div id="masonry-gallery" class="relative w-full min-h-[340px]"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. MEASUREMENTS -->
-    <section id="measurements" class="bg-[#E5DED0]/68 hairline-b px-6 md:px-10 py-24">
-      <div class="max-w-[960px] mx-auto space-y-10">
-        <div class="space-y-3">
-          <p class="text-[11px] uppercase tracking-[0.1em] text-[#2C4A8F]">04 / BẢNG ĐO KỸ THUẬT</p>
-          <h3
-            class="h3-animated font-serif-editorial text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-normal leading-[1.12] tracking-[-0.02em] text-[#141C2B] hover:text-[#2C4A8F] transition-colors duration-500"
-            data-text="Thông số cấu thành trang."
-            data-accent="cấu thành"
-          >
-            Thông số <em class="italic text-[#2C4A8F]">cấu thành</em> trang.
-          </h3>
-        </div>
-
-        <div class="hairline-t" data-reveal>
-          <div class="py-4 hairline-b grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
-            <span class="sm:col-span-4 text-[11px] uppercase tracking-[0.09em] text-[#2C4A8F]">CHIỀU CAO THANH ĐIỀU HƯỚNG</span>
-            <span class="sm:col-span-5 text-[#4A5364]">Cố định ở đỉnh khung nhìn kèm bộ lọc mờ 12px</span>
-            <span class="sm:col-span-3 sm:text-right font-bold tabular-nums">58 PX</span>
-          </div>
-          <div class="py-4 hairline-b grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
-            <span class="sm:col-span-4 text-[11px] uppercase tracking-[0.09em] text-[#2C4A8F]">ĐỘ BO GÓC TOÀN TRANG</span>
-            <span class="sm:col-span-5 text-[#4A5364]">Áp dụng nhất quán cho khung, nút bấm và thanh dock</span>
-            <span class="sm:col-span-3 sm:text-right font-bold tabular-nums">0 PX</span>
-          </div>
-          <div class="py-4 hairline-b grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
-            <span class="sm:col-span-4 text-[11px] uppercase tracking-[0.09em] text-[#2C4A8F]">CỠ NGÒI TRÌNH DIỄN</span>
-            <span class="sm:col-span-5 text-[#4A5364]">Ba trạng thái Fine / Medium / Italic trên cùng đường SVG</span>
-            <span class="sm:col-span-3 sm:text-right font-bold tabular-nums">0.35 / 0.70 / 1.10 MM</span>
-          </div>
-          <div class="py-4 hairline-b grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
-            <span class="sm:col-span-4 text-[11px] uppercase tracking-[0.09em] text-[#2C4A8F]">ĐỘ PHÂN GIẢI SPECTRUM</span>
-            <span class="sm:col-span-5 text-[#4A5364]">Web Audio API AnalyserNode hiển thị dải sóng siêu mảnh</span>
-            <span class="sm:col-span-3 sm:text-right font-bold tabular-nums">48 BARS</span>
-          </div>
-          <div class="py-4 hairline-b grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
-            <span class="sm:col-span-4 text-[11px] uppercase tracking-[0.09em] text-[#2C4A8F]">SỐ KÊNH LIÊN KẾT</span>
-            <span class="sm:col-span-5 text-[#4A5364]">YouTube, Facebook, Email, Locket, Instagram, TikTok</span>
-            <span class="sm:col-span-3 sm:text-right font-bold tabular-nums">06 KÊNH</span>
-          </div>
-          <div class="py-4 hairline-b grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
-            <span class="sm:col-span-4 text-[11px] uppercase tracking-[0.09em] text-[#2C4A8F]">ĐỊA CHỈ THƯ ĐIỆN TỬ</span>
-            <span class="sm:col-span-5 text-[#4A5364]">Kênh tiếp nhận liên hệ trực tiếp</span>
-            <span class="sm:col-span-3 sm:text-right font-bold tabular-nums">2K9NHATNAM@GMAIL.COM</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. CLOSE + MAGNIFICATION DOCK + FOOTER WORDMARK -->
-    <section id="close" class="relative overflow-hidden px-6 md:px-10 pt-24">
-      <div class="max-w-[1320px] mx-auto space-y-14">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-10">
-          <div class="space-y-4 max-w-xl">
-            <p class="text-[11px] uppercase tracking-[0.1em] text-[#2C4A8F]">05 / KẾT NỐI TRỰC TIẾP</p>
-            <h2 class="font-serif-editorial font-normal leading-[1.08]" style="font-size: clamp(30px, 4vw, 56px);">
-              Giữ liên lạc qua <em class="italic text-[#2C4A8F]">kênh bạn hay dùng</em> nhất.
-            </h2>
-            <p class="text-[11px] uppercase tracking-[0.09em] text-[#767E8C]">
-              2K9NHATNAM@GMAIL.COM · PHẢN HỒI TRỰC TIẾP · KHÔNG QUA TRUNG GIAN
-            </p>
-          </div>
-
-          <div class="flex flex-wrap gap-3">
-            <a
-              href="mailto:2k9nhatnam@gmail.com"
-              class="px-5 py-2.5 bg-[#141C2B] text-[#EFE9DD] border border-[#141C2B] text-[11px] uppercase tracking-[0.1em] hover:bg-transparent hover:text-[#2C4A8F] hover:border-[#2C4A8F] transition-colors"
-            >
-              Gửi Email
-            </a>
-            <a
-              href="https://www.youtube.com/@Nnamdz1406"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="px-5 py-2.5 border border-[#141C2B]/40 text-[#141C2B] text-[11px] uppercase tracking-[0.1em] hover:text-[#2C4A8F] hover:border-[#2C4A8F] transition-colors"
-            >
-              Mở YouTube
-            </a>
-          </div>
-        </div>
-
-        <!-- Magnification Dock (Spring Physics) chứa 6 kênh của bạn -->
-        <div class="py-4 flex flex-col items-center gap-3">
-          <span class="text-[10px] uppercase tracking-[0.12em] text-[#767E8C]">
-            RÊ CHUỘT QUA THANH DOCK ĐỂ CHỌN KÊNH
+  <!-- MAIN -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-28 sm:pt-36 pb-20 space-y-24 sm:space-y-28">
+    <!-- 00 // HERO -->
+    <section id="hero" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <div class="lg:col-span-7 space-y-6 order-2 lg:order-1">
+        <div class="liquid-nav inline-flex flex-wrap items-center gap-2.5 px-4 py-1.5 rounded-full text-xs sm:text-sm">
+          <span class="flex items-center gap-2 font-medium text-white">
+            <span id="live-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="live-status-text">Online — Sẵn sàng sáng tạo</span>
           </span>
+          <span class="text-white/25">|</span>
+          <span class="font-mono text-slate-200"><span id="vn-clock">--:--:--</span> GMT+7</span>
+        </div>
 
-          <div class="h-[88px] flex items-end justify-center max-w-full">
+        <div class="space-y-2">
+          <p class="font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-[var(--accent)]">Personal Hub</p>
+          <h1 class="hero-name font-display font-bold">Hoàng Nhật Nam</h1>
+        </div>
+
+        <div class="flex items-center gap-2 font-mono text-sm sm:text-base text-slate-200 min-h-[26px]">
+          <span class="text-[var(--accent)] font-bold">&gt;</span>
+          <span id="typing-role" class="font-medium"></span>
+        </div>
+
+        <p id="live-bio-text" class="text-slate-200/85 text-sm sm:text-base leading-relaxed max-w-2xl">
+          Đam mê công nghệ, âm nhạc, tự động hóa trình duyệt và tinh chỉnh giao diện chuẩn từng chi tiết.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a href="#direct-note" class="btn-primary cc-sweep-btn inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm">Gửi lời nhắn cho Nam</a>
+          <a href="#bento" class="btn-glass inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-medium">Khám phá kênh</a>
+          <button id="like-btn" type="button" class="btn-glass inline-flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-semibold cursor-pointer">
+            <span class="text-[var(--accent)]">♥</span>
+            <span id="like-count-display" class="font-mono text-xs sm:text-sm">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Profile Card Liquid Glass -->
+      <div class="lg:col-span-5 order-1 lg:order-2 flex justify-center">
+        <div class="liquid-glass tilt-card w-full max-w-sm p-6 sm:p-7 flex flex-col items-center text-center">
+          <div class="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center mb-5">
+            <svg class="orbit-ring absolute inset-0 w-full h-full" viewBox="0 0 220 220" fill="none">
+              <circle cx="110" cy="110" r="104" stroke="var(--accent)" stroke-opacity="0.38" stroke-width="1.2" stroke-dasharray="10 12" />
+            </svg>
+            <svg class="orbit-ring-reverse absolute inset-3 w-[calc(100%-24px)] h-[calc(100%-24px)]" viewBox="0 0 200 200" fill="none">
+              <circle cx="100" cy="100" r="92" stroke="var(--accent-secondary)" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="4 10" />
+            </svg>
+            <div class="relative w-36 h-36 sm:w-40 sm:h-40 rounded-full overflow-hidden border border-white/30 bg-black/40 flex items-center justify-center shadow-[0_12px_32px_rgba(0,0,0,0.5)]">
+              <img id="live-avatar-img" src="" alt="Hoàng Nhật Nam" class="hidden w-full h-full object-cover" />
+              <span id="live-avatar-fallback" class="font-display font-bold text-4xl text-[var(--accent)]">N</span>
+            </div>
+          </div>
+
+          <h2 class="font-display font-bold text-lg text-white">Hoàng Nhật Nam</h2>
+          <p class="font-mono text-xs text-slate-300/80 mt-0.5">@nnam • Ho Chi Minh City</p>
+
+          <div class="w-full grid grid-cols-2 gap-2.5 mt-5 pt-4 border-t border-white/12 text-xs">
+            <div class="p-2.5 rounded-xl bg-white/[0.05] border border-white/10">
+              <div id="hero-visits-count" class="font-mono font-bold text-base text-[var(--accent)]">1</div>
+              <div class="text-slate-300/80 text-[11px]">Lượt ghé thăm</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white/[0.05] border border-white/10">
+              <div class="font-mono font-bold text-base text-white">06 Kênh</div>
+              <div class="text-slate-300/80 text-[11px]">Kết nối trực tiếp</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 // BENTO + MAGNIFICATION DOCK -->
+    <section id="bento" class="space-y-8">
+      <div class="reveal">
+        <span class="font-mono text-xs uppercase tracking-[0.22em] text-[var(--accent)]">01 // Personal Hub</span>
+        <h3
+          class="h3-animated font-display font-bold text-2xl sm:text-3xl md:text-4xl tracking-tight text-white hover:text-[var(--accent)] transition-colors duration-500 mt-1"
+          data-text="Liên Kết & Thông Tin"
+        >
+          Liên Kết &amp; Thông Tin
+        </h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-5">
+        <article class="liquid-glass reveal md:col-span-6 lg:col-span-7 p-6 sm:p-7 space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-mono font-medium">Ghi chú cá nhân</div>
+          <h4 class="font-display text-xl sm:text-2xl font-bold text-white">Tinh gọn, chỉn chu &amp; có chiều sâu</h4>
+          <p id="live-announcement-text" class="text-slate-200/85 text-sm sm:text-base leading-relaxed">
+            Chào mừng bạn đến với trang cá nhân của Hoàng Nhật Nam. Mọi kênh liên lạc đều ở ngay đây — không cần đăng nhập để gửi lời nhắn cho mình.
+          </p>
+        </article>
+
+        <article class="liquid-glass reveal md:col-span-6 lg:col-span-5 p-6 sm:p-7 space-y-3 flex flex-col justify-center">
+          <div class="inline-flex w-fit items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-mono font-medium">Liên hệ công việc</div>
+          <p class="text-xs text-slate-300/80">Email trực tiếp</p>
+          <a href="mailto:hnnammusic@gmail.com" class="block font-mono text-sm sm:text-base text-[var(--accent)] hover:underline break-all">hnnammusic@gmail.com</a>
+          <a href="mailto:2k9nhatnam@gmail.com" class="block font-mono text-xs text-slate-300/80 hover:text-white transition break-all">2k9nhatnam@gmail.com</a>
+        </article>
+
+        <!-- MagnificationDock (macOS Spring Physics) -->
+        <div class="md:col-span-6 lg:col-span-12 reveal flex flex-col items-center gap-3 pt-2">
+          <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-300/75">Rê chuột qua thanh Dock để chọn kênh</span>
+          <div class="h-[96px] flex items-end justify-center w-full">
             <div
               id="magnification-dock"
-              class="liquid-glass flex items-end gap-2.5 px-3.5 py-2 h-[58px]"
+              class="liquid-nav rounded-3xl flex items-end gap-2.5 sm:gap-3.5 px-4 py-2.5 h-[66px]"
               role="toolbar"
-              aria-label="Liên kết cá nhân"
+              aria-label="Kênh mạng xã hội"
             >
-              <!-- YouTube -->
-              <a
-                href="https://www.youtube.com/@Nnamdz1406"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="dock-item relative inline-flex items-center justify-center bg-[#EFE9DD]/85 border border-[#141C2B]/20 text-[#141C2B] hover:text-[#2C4A8F] hover:border-[#2C4A8F] transition-colors"
-                style="width:42px;height:42px;"
-                aria-label="YouTube"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter">
-                  <rect x="2" y="5" width="20" height="14" />
-                  <polygon points="10 9 15 12 10 15 10 9" />
-                </svg>
-                <span class="dock-tooltip">YouTube</span>
+              <a href="https://www.youtube.com/@Nnamdz1406" target="_blank" rel="noopener noreferrer" class="dock-item relative inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[#f3a6a6] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="YouTube">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/></svg>
+                <span class="dock-tooltip">YouTube · @Nnamdz1406</span>
               </a>
 
-              <!-- Facebook -->
-              <a
-                href="https://facebook.com/namhoangdz.1406"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="dock-item relative inline-flex items-center justify-center bg-[#EFE9DD]/85 border border-[#141C2B]/20 text-[#141C2B] hover:text-[#2C4A8F] hover:border-[#2C4A8F] transition-colors"
-                style="width:42px;height:42px;"
-                aria-label="Facebook"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter">
-                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-                </svg>
-                <span class="dock-tooltip">Facebook</span>
+              <a href="https://facebook.com/namhoangdz.1406" target="_blank" rel="noopener noreferrer" class="dock-item relative inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[#a5c4f3] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="Facebook">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                <span class="dock-tooltip">Facebook · namhoangdz.1406</span>
               </a>
 
-              <!-- Email -->
-              <a
-                href="mailto:2k9nhatnam@gmail.com"
-                class="dock-item relative inline-flex items-center justify-center bg-[#EFE9DD]/85 border border-[#141C2B]/20 text-[#141C2B] hover:text-[#2C4A8F] hover:border-[#2C4A8F] transition-colors"
-                style="width:42px;height:42px;"
-                aria-label="Email"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter">
-                  <rect x="2" y="4" width="20" height="16" />
-                  <polyline points="22,6 12,13 2,6" />
-                </svg>
-                <span class="dock-tooltip">Email</span>
+              <a href="https://locket.cam/namhoang1406" target="_blank" rel="noopener noreferrer" class="dock-item relative inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[#f2d694] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="Locket">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <span class="dock-tooltip">Locket · namhoang1406</span>
               </a>
 
-              <!-- Locket -->
-              <a
-                href="https://locket.cam/namhoang1406"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="dock-item relative inline-flex items-center justify-center bg-[#EFE9DD]/85 border border-[#141C2B]/20 text-[#141C2B] hover:text-[#2C4A8F] hover:border-[#2C4A8F] transition-colors"
-                style="width:42px;height:42px;"
-                aria-label="Locket"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter">
-                  <path d="M23 19V8h-4l-2-3H7L5 8H1v11h22z" />
-                  <circle cx="12" cy="13" r="4" />
-                </svg>
-                <span class="dock-tooltip">Locket</span>
+              <a href="https://instagram.com/namhnht/" target="_blank" rel="noopener noreferrer" class="dock-item relative inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[#e8a8c7] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="Instagram">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                <span class="dock-tooltip">Instagram · @namhnht</span>
               </a>
 
-              <!-- Instagram -->
-              <a
-                href="https://instagram.com/namhnht/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="dock-item relative inline-flex items-center justify-center bg-[#EFE9DD]/85 border border-[#141C2B]/20 text-[#141C2B] hover:text-[#2C4A8F] hover:border-[#2C4A8F] transition-colors"
-                style="width:42px;height:42px;"
-                aria-label="Instagram"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter">
-                  <rect x="2" y="2" width="20" height="20" />
-                  <circle cx="12" cy="12" r="4" />
-                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-                </svg>
-                <span class="dock-tooltip">Instagram</span>
+              <a href="https://tiktok.com/@nnambellvcl" target="_blank" rel="noopener noreferrer" class="dock-item relative inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[#eba6b6] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="TikTok">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+                <span class="dock-tooltip">TikTok · @nnambellvcl</span>
               </a>
 
-              <!-- TikTok -->
-              <a
-                href="https://tiktok.com/@nnambellvcl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="dock-item relative inline-flex items-center justify-center bg-[#EFE9DD]/85 border border-[#141C2B]/20 text-[#141C2B] hover:text-[#2C4A8F] hover:border-[#2C4A8F] transition-colors"
-                style="width:42px;height:42px;"
-                aria-label="TikTok"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter">
-                  <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
-                </svg>
-                <span class="dock-tooltip">TikTok</span>
+              <a href="mailto:hnnammusic@gmail.com" class="dock-item relative inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[var(--accent)] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="Email">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><polyline points="22,6 12,13 2,6"/></svg>
+                <span class="dock-tooltip">Email · hnnammusic@gmail.com</span>
               </a>
             </div>
           </div>
         </div>
 
-        <!-- Footer hairline -->
-        <footer class="hairline-t py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[11px] uppercase tracking-[0.09em] text-[#4A5364]">
-          <span>© HOÀNG NHẬT NAM</span>
-          <div class="flex flex-wrap gap-5">
-            <a href="https://facebook.com/namhoangdz.1406" target="_blank" rel="noopener noreferrer" class="hover:text-[#2C4A8F]">Facebook</a>
-            <a href="https://instagram.com/namhnht/" target="_blank" rel="noopener noreferrer" class="hover:text-[#2C4A8F]">Instagram</a>
-            <a href="https://tiktok.com/@nnambellvcl" target="_blank" rel="noopener noreferrer" class="hover:text-[#2C4A8F]">TikTok</a>
-            <a href="https://locket.cam/namhoang1406" target="_blank" rel="noopener noreferrer" class="hover:text-[#2C4A8F]">Locket</a>
-          </div>
-        </footer>
+        <!-- Lưới thẻ liên kết nhanh -->
+        <div id="social-grid" class="md:col-span-6 lg:col-span-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- 02 // MASONRY GALLERY (GSAP) -->
+    <section id="gallery" class="space-y-8">
+      <div class="reveal flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-[0.22em] text-[var(--accent)]">02 // Visual Archive</span>
+          <h3
+            class="h3-animated font-display font-bold text-2xl sm:text-3xl md:text-4xl tracking-tight text-white hover:text-[var(--accent)] transition-colors duration-500 mt-1"
+            data-text="Góc Nhìn & Cảm Hứng"
+          >
+            Góc Nhìn &amp; Cảm Hứng
+          </h3>
+        </div>
+        <button id="shuffle-gallery-btn" type="button" class="btn-glass px-4 py-2 rounded-xl text-xs font-mono cursor-pointer">
+          Xếp lại khung ↻
+        </button>
       </div>
 
-      <!-- Wordmark chân trang tràn ngang, cắt sát mép dưới -->
-      <div
-        aria-hidden="true"
-        class="w-[104%] -ml-[2%] flex justify-between items-end font-serif-editorial font-medium leading-[0.82] tracking-[-0.04em] text-[#141C2B] select-none pointer-events-none pt-4 translate-y-[0.16em]"
-        style="font-size: clamp(54px, 14vw, 200px);"
-      >
-        <span>N</span><span>H</span><span>A</span><span>T</span><span>N</span><span>A</span><span>M</span>
+      <div id="masonry-gallery" class="relative w-full min-h-[360px]"></div>
+    </section>
+
+    <!-- 03 // GỬI LỜI NHẮN TRỰC TIẾP (KHÔNG CẦN ĐĂNG NHẬP) -->
+    <section id="direct-note" class="space-y-8">
+      <div class="reveal">
+        <span class="font-mono text-xs uppercase tracking-[0.22em] text-[var(--accent)]">03 // Open Guestbook</span>
+        <h3
+          class="h3-animated font-display font-bold text-2xl sm:text-3xl md:text-4xl tracking-tight text-white hover:text-[var(--accent)] transition-colors duration-500 mt-1"
+          data-text="Gửi Lời Nhắn Trực Tiếp"
+        >
+          Gửi Lời Nhắn Trực Tiếp
+        </h3>
+      </div>
+
+      <div class="liquid-glass reveal overflow-hidden">
+        <div class="px-5 py-4 bg-white/[0.04] border-b border-white/12 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="font-display font-bold text-sm sm:text-base text-white">Không cần tài khoản — nhắn thẳng cho Nam</div>
+            <div class="font-mono text-[11px] text-slate-300/75">Lời nhắn được lưu tức thời và hiển thị ngay bên dưới</div>
+          </div>
+          <select id="note-topic" class="bg-black/35 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-slate-100 outline-none">
+            <option value="Hỏi thăm" class="bg-[#0e1217]">Chủ đề: Hỏi thăm</option>
+            <option value="Âm nhạc" class="bg-[#0e1217]">Chủ đề: Âm nhạc</option>
+            <option value="Hợp tác" class="bg-[#0e1217]">Chủ đề: Hợp tác</option>
+            <option value="Góp ý" class="bg-[#0e1217]">Chủ đề: Góp ý</option>
+          </select>
+        </div>
+
+        <div id="note-feed" class="p-5 max-h-72 overflow-y-auto space-y-3 bg-black/25">
+          <div class="text-center text-xs text-slate-400 py-8">Đang tải lời nhắn...</div>
+        </div>
+
+        <form id="note-form" class="p-4 bg-white/[0.04] border-t border-white/12 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <input
+            id="note-sender"
+            type="text"
+            maxlength="32"
+            placeholder="Tên của bạn (để trống = Ẩn danh)"
+            class="sm:col-span-3 px-4 py-3 rounded-xl bg-black/30 border border-white/12 text-sm text-white placeholder:text-slate-400 outline-none focus:border-[var(--accent)]/60"
+          />
+          <input
+            id="note-input"
+            type="text"
+            maxlength="400"
+            required
+            placeholder="Viết lời nhắn gửi Hoàng Nhật Nam..."
+            class="sm:col-span-7 px-4 py-3 rounded-xl bg-black/30 border border-white/12 text-sm text-white placeholder:text-slate-400 outline-none focus:border-[var(--accent)]/60"
+          />
+          <button id="note-send-btn" type="submit" class="sm:col-span-2 btn-primary cc-sweep-btn px-5 py-3 rounded-xl text-sm cursor-pointer">
+            Gửi đi
+          </button>
+        </form>
       </div>
     </section>
   </main>
 
-  <script>
-    (function () {
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  <!-- FOOTER + SPREAD WORDMARK -->
+  <footer class="relative overflow-hidden border-t border-white/10 pt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-xs text-slate-300/70">
+      <span>© HOÀNG NHẬT NAM // PERSONAL HUB</span>
+      <span>HO CHI MINH CITY · GMT+7</span>
+    </div>
 
-      /* =========================================================
-       * 1. ONE-SHOT REVEAL + H3 LETTER-BY-LETTER BLUR ANIMATION
-       * ========================================================= */
-      if (!prefersReducedMotion) {
-        document.documentElement.classList.add('motion-ready');
+    <div
+      id="footer-wordmark"
+      aria-hidden="true"
+      class="w-[104%] -ml-[2%] flex justify-between items-end font-serif font-medium leading-[0.82] tracking-[-0.04em] text-white/[0.11] select-none pointer-events-none pt-6 translate-y-[0.16em]"
+      style="font-size: clamp(54px, 14vw, 190px);"
+    >
+      <span class="fw-char inline-block">N</span>
+      <span class="fw-char inline-block">H</span>
+      <span class="fw-char inline-block">A</span>
+      <span class="fw-char inline-block">T</span>
+      <span class="fw-char inline-block">N</span>
+      <span class="fw-char inline-block">A</span>
+      <span class="fw-char inline-block">M</span>
+    </div>
+  </footer>
 
-        // Tách từng chữ cái trong mọi thẻ .h3-animated
-        document.querySelectorAll('.h3-animated').forEach((h3) => {
-          const fullText = h3.getAttribute('data-text') || h3.textContent.trim();
-          const accent = h3.getAttribute('data-accent') || '';
-          h3.setAttribute('aria-label', fullText);
-          h3.innerHTML = '';
+  <!-- DẢI AUDIO SPECTRUM SIÊU MẢNH ĐÁY MÀN HÌNH (KHÔNG CHE NỘI DUNG) -->
+  <canvas id="audio-spectrum" aria-hidden="true"></canvas>
 
-          const segments = [];
-          if (accent && fullText.includes(accent)) {
-            const idx = fullText.indexOf(accent);
-            if (idx > 0) segments.push({ text: fullText.slice(0, idx), accent: false });
-            segments.push({ text: accent, accent: true });
-            if (idx + accent.length < fullText.length) {
-              segments.push({ text: fullText.slice(idx + accent.length), accent: false });
-            }
+  <!-- MUSIC DOCK LIQUID GLASS (ĐÃ VÁ LỖI THẺ AUDIO + AUTOPLAY) -->
+  <audio id="bg-music" loop preload="auto" playsinline crossorigin="anonymous"></audio>
+
+  <div id="music-dock" class="liquid-nav fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-3.5 py-2 rounded-full">
+    <button id="music-toggle-btn" type="button" aria-label="Phát / Tạm dừng nhạc" class="w-8 h-8 rounded-full bg-[var(--accent-soft)] border border-[var(--accent)]/50 text-[var(--accent)] flex items-center justify-center cursor-pointer hover:scale-105 transition">
+      <svg id="music-icon-play" class="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      <svg id="music-icon-pause" class="hidden w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+    </button>
+
+    <div id="music-eq" class="flex items-end gap-[3px] h-4" aria-hidden="true">
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+    </div>
+
+    <span id="music-label" class="font-mono text-[11px] text-slate-100 select-none">Nhạc nền</span>
+    <input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.55" aria-label="Âm lượng" class="vol-slider hidden sm:block" />
+  </div>
+
+  <div id="toast-container" aria-live="polite"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc,
+      collection, addDoc, onSnapshot, increment, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const ROLES_LIST = [
+      "Tech & Music Enthusiast",
+      "Digital Builder // UI Explorer",
+      "Automation & Hardware Tinkerer"
+    ];
+
+    const SOCIAL_LINKS = [
+      { name: "YouTube", handle: "@Nnamdz1406", url: "https://www.youtube.com/@Nnamdz1406", color: "#f3a6a6" },
+      { name: "Facebook", handle: "namhoangdz.1406", url: "https://facebook.com/namhoangdz.1406", color: "#a5c4f3" },
+      { name: "Locket", handle: "namhoang1406", url: "https://locket.cam/namhoang1406", color: "#f2d694" },
+      { name: "Instagram", handle: "@namhnht", url: "https://instagram.com/namhnht/", color: "#e8a8c7" },
+      { name: "TikTok", handle: "@nnambellvcl", url: "https://tiktok.com/@nnambellvcl", color: "#eba6b6" }
+    ];
+
+    /* Thay đường dẫn ảnh của bạn tại đây cho MasonryGallery */
+    const GALLERY_ITEMS = [
+      { id: "g1", img: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&q=80&w=700", height: 420, title: "Mặt Nước Tĩnh" },
+      { id: "g2", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=700", height: 290, title: "Giai Điệu Đêm" },
+      { id: "g3", img: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=700", height: 450, title: "Không Gian Code" },
+      { id: "g4", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&q=80&w=700", height: 320, title: "Ánh Sáng Xanh" },
+      { id: "g5", img: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&q=80&w=700", height: 380, title: "Chân Trời Đêm" },
+      { id: "g6", img: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&q=80&w=700", height: 300, title: "Nhịp Spectrum" }
+    ];
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD91GNdjMMUUVhEFSq9SafI32QPd0Hke_4",
+      authDomain: "nhatnam-349bd.firebaseapp.com",
+      projectId: "nhatnam-349bd",
+      storageBucket: "nhatnam-349bd.firebasestorage.app",
+      messagingSenderId: "720571608832",
+      appId: "1:720571608832:web:100b52c46660fb817f4de5",
+      measurementId: "G-4MRZK1B3WN"
+    };
+
+    const appId = "nam39-personal-hub";
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const pubDoc = (col, id) => doc(db, "artifacts", appId, "public", "data", col, id);
+    const pubCol = (col) => collection(db, "artifacts", appId, "public", "data", col);
+
+    const escapeHTML = (s) =>
+      String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    const showToast = (msg) => {
+      const box = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = "toast-item";
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    };
+
+    let siteConfig = {
+      statusText: "Online — Sẵn sàng sáng tạo",
+      statusColor: "emerald",
+      bioText: "Đam mê công nghệ, âm nhạc, tự động hóa trình duyệt và tinh chỉnh giao diện chuẩn từng chi tiết.",
+      announcementText: "Chào mừng bạn đến với trang cá nhân của Hoàng Nhật Nam. Mọi kênh liên lạc đều ở ngay đây — không cần đăng nhập để gửi lời nhắn cho mình.",
+      avatarUrl: "",
+      visits: 1,
+      likes: 0
+    };
+    const STATUS_COLORS = { emerald: "bg-emerald-400", cyan: "bg-sky-400", amber: "bg-amber-400", rose: "bg-rose-400" };
+
+    /* ========= 1. ANIMATED H3 LETTER-BY-LETTER ========= */
+    function initAnimatedH3() {
+      if (prefersReducedMotion) return;
+      document.documentElement.classList.add("motion-ready");
+
+      document.querySelectorAll(".h3-animated").forEach((h3) => {
+        const text = h3.getAttribute("data-text") || h3.textContent.trim();
+        h3.setAttribute("aria-label", text);
+        h3.innerHTML = "";
+        let idx = 0;
+        Array.from(text).forEach((ch) => {
+          if (ch === " ") {
+            h3.appendChild(document.createTextNode(" "));
           } else {
-            segments.push({ text: fullText, accent: false });
+            const span = document.createElement("span");
+            span.className = "h3-char";
+            span.setAttribute("aria-hidden", "true");
+            span.style.transitionDelay = `${idx * 26}ms`;
+            span.textContent = ch;
+            h3.appendChild(span);
+            idx++;
           }
-
-          let cursor = 0;
-          segments.forEach((seg) => {
-            const wrap = document.createElement(seg.accent ? 'em' : 'span');
-            if (seg.accent) wrap.className = 'italic text-[#2C4A8F]';
-            Array.from(seg.text).forEach((ch) => {
-              if (ch === ' ') {
-                wrap.appendChild(document.createTextNode(' '));
-              } else {
-                const span = document.createElement('span');
-                span.className = 'h3-char';
-                span.setAttribute('aria-hidden', 'true');
-                span.style.transitionDelay = `${cursor * 24}ms`;
-                span.textContent = ch;
-                wrap.appendChild(span);
-                cursor++;
-              }
-            });
-            h3.appendChild(wrap);
-          });
-        });
-
-        const revealObserver = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              const el = entry.target;
-              if (el.hasAttribute('data-reveal')) {
-                el.setAttribute('data-reveal', 'visible');
-              }
-              if (el.classList.contains('h3-animated')) {
-                el.classList.add('is-revealed');
-              }
-              revealObserver.unobserve(el);
-            });
-          },
-          { threshold: 0.16 }
-        );
-
-        document.querySelectorAll('[data-reveal], .h3-animated').forEach((el) => revealObserver.observe(el));
-      }
-
-      /* =========================================================
-       * 2. SCROLL-LINKED: TRAVELLING PRODUCT + SPREAD WORDMARK
-       * ========================================================= */
-      if (!prefersReducedMotion) {
-        const productEl = document.getElementById('travelling-product');
-        const wordmarkLetters = Array.from(document.querySelectorAll('#hero-wordmark .wordmark-letter'));
-        const mid = (wordmarkLetters.length - 1) / 2;
-
-        const stops = [
-          { p: 0.0, x: 74, y: 34, rot: -18, scale: 1.04, opacity: 1 },
-          { p: 0.22, x: 66, y: 54, rot: 8, scale: 0.96, opacity: 1 },
-          { p: 0.45, x: 26, y: 48, rot: -12, scale: 0.92, opacity: 0.95 },
-          { p: 0.66, x: 76, y: 62, rot: 22, scale: 0.86, opacity: 0.72 },
-          { p: 0.78, x: 82, y: 76, rot: 34, scale: 0.8, opacity: 0 }
-        ];
-
-        const smoothstep = (t) => t * t * (3 - 2 * t);
-        const lerp = (a, b, t) => a + (b - a) * t;
-
-        const sampleTravel = (progress) => {
-          const c = Math.max(0, Math.min(1, progress));
-          for (let i = 0; i < stops.length - 1; i++) {
-            const a = stops[i];
-            const b = stops[i + 1];
-            if (c >= a.p && c <= b.p) {
-              const e = smoothstep((c - a.p) / (b.p - a.p || 1));
-              return {
-                x: lerp(a.x, b.x, e),
-                y: lerp(a.y, b.y, e),
-                rot: lerp(a.rot, b.rot, e),
-                scale: lerp(a.scale, b.scale, e),
-                opacity: lerp(a.opacity, b.opacity, e)
-              };
-            }
-          }
-          return stops[stops.length - 1];
-        };
-
-        let scrollRaf = 0;
-        const updateScroll = () => {
-          const sy = window.scrollY;
-          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-          const s = sampleTravel(sy / maxScroll);
-
-          if (productEl) {
-            productEl.style.transform = `translate3d(${s.x}vw, ${s.y}vh, 0) translate(-50%, -50%) rotate(${s.rot}deg) scale(${s.scale})`;
-            productEl.style.opacity = String(s.opacity);
-            productEl.style.visibility = s.opacity <= 0.01 ? 'hidden' : 'visible';
-          }
-
-          const spread = Math.min(1, sy / 700);
-          wordmarkLetters.forEach((span, idx) => {
-            const dx = (idx - mid) * spread * 46;
-            const dy = spread * 124;
-            span.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
-            span.style.opacity = String(Math.max(0.18, 1 - spread * 0.72));
-          });
-        };
-
-        const onScroll = () => {
-          cancelAnimationFrame(scrollRaf);
-          scrollRaf = requestAnimationFrame(updateScroll);
-        };
-
-        updateScroll();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onScroll, { passive: true });
-      }
-
-      /* =========================================================
-       * 3. SELF-DRAWING SVG DEMONSTRATION + VARIANT PICKER
-       * ========================================================= */
-      const variants = {
-        fine: {
-          strokeWidth: 1.4,
-          path: 'M 36 146 C 95 60, 152 212, 224 120 C 282 48, 344 198, 422 114 C 480 54, 548 168, 636 108',
-          facts: ['BỀ RỘNG NÉT: 0.35 MM', 'LỰC TÌ TIÊU CHUẨN: 18 G', 'TỐC ĐỘ RÚT MỰC: 0.12 ML/PHÚT']
-        },
-        medium: {
-          strokeWidth: 2.8,
-          path: 'M 36 134 C 110 42, 174 226, 256 122 C 328 34, 388 214, 476 112 C 538 42, 588 158, 636 116',
-          facts: ['BỀ RỘNG NÉT: 0.70 MM', 'LỰC TÌ TIÊU CHUẨN: 24 G', 'TỐC ĐỘ RÚT MỰC: 0.24 ML/PHÚT']
-        },
-        broad: {
-          strokeWidth: 4.4,
-          path: 'M 36 154 C 108 82, 146 196, 232 104 C 314 22, 372 224, 464 98 C 524 28, 578 174, 636 94',
-          facts: ['BỀ RỘNG NÉT: 1.10 MM', 'LỰC TÌ TIÊU CHUẨN: 30 G', 'TỐC ĐỘ RÚT MỰC: 0.38 ML/PHÚT']
-        }
-      };
-
-      const demoPanel = document.getElementById('demo-panel');
-      const demoPath = document.getElementById('demo-svg-path');
-      const demoFacts = document.getElementById('demo-facts');
-      const variantBtns = Array.from(document.querySelectorAll('.variant-btn'));
-      let demoEntered = false;
-
-      const drawVariantPath = (key, animate) => {
-        const v = variants[key];
-        if (!v || !demoPath) return;
-        demoPath.setAttribute('d', v.path);
-        demoPath.setAttribute('stroke-width', String(v.strokeWidth));
-        demoFacts.innerHTML = v.facts.map((f) => `<div>${f}</div>`).join('');
-
-        const len = demoPath.getTotalLength();
-        demoPath.style.transition = 'none';
-        demoPath.style.strokeDasharray = `${len}`;
-
-        if (!animate || prefersReducedMotion) {
-          demoPath.style.strokeDashoffset = '0';
-          return;
-        }
-
-        demoPath.style.strokeDashoffset = `${len}`;
-        demoPath.getBoundingClientRect();
-        demoPath.style.transition = 'stroke-dashoffset 2s cubic-bezier(0.22, 1, 0.36, 1)';
-        demoPath.style.strokeDashoffset = '0';
-      };
-
-      variantBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const key = btn.getAttribute('data-variant');
-          variantBtns.forEach((b) => {
-            const active = b === btn;
-            b.setAttribute('aria-pressed', String(active));
-            b.className = active
-              ? 'variant-btn px-4 py-2 border border-[#2C4A8F] text-[#2C4A8F] bg-[#EFE9DD] text-[11px] uppercase tracking-[0.09em] transition-colors cursor-pointer'
-              : 'variant-btn px-4 py-2 border border-[#141C2B]/25 text-[11px] uppercase tracking-[0.09em] text-[#141C2B] hover:border-[#2C4A8F] hover:text-[#2C4A8F] transition-colors cursor-pointer';
-          });
-          drawVariantPath(key, true);
         });
       });
 
-      if (demoPanel) {
-        const demoIO = new IntersectionObserver(
-          ([entry]) => {
-            if (entry.isIntersecting && !demoEntered) {
-              demoEntered = true;
-              drawVariantPath('medium', true);
-              demoIO.disconnect();
-            }
-          },
-          { threshold: 0.25 }
-        );
-        demoIO.observe(demoPanel);
+      const h3Obs = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-revealed");
+            h3Obs.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.2 });
+
+      document.querySelectorAll(".h3-animated").forEach((el) => h3Obs.observe(el));
+    }
+
+    /* ========= 2. LIQUID GLASS MOUSE SHEEN + SOFT TILT ========= */
+    function bindLiquidGlassEffects() {
+      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+      document.querySelectorAll(".liquid-glass").forEach((card) => {
+        if (card.dataset.glassBound) return;
+        card.dataset.glassBound = "1";
+        card.addEventListener("pointermove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          card.style.setProperty("--mx", `${x}px`);
+          card.style.setProperty("--my", `${y}px`);
+          if (card.classList.contains("tilt-card") && !document.body.classList.contains("perf-mode")) {
+            const rx = ((y / rect.height) - 0.5) * -4.2;
+            const ry = ((x / rect.width) - 0.5) * 4.2;
+            card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+          }
+        });
+        card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+      });
+    }
+
+    /* ========= 3. LIQUID ETHER (THREE.JS FLUID SIMULATION) ========= */
+    function initLiquidEther() {
+      const container = document.getElementById("liquid-ether-layer");
+      if (!container || typeof THREE === "undefined" || prefersReducedMotion) return;
+
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+      } catch {
+        return;
       }
 
-      /* =========================================================
-       * 4. LIQUID ETHER (THREE.JS NAVIER-STOKES + BFECC)
-       * ========================================================= */
-      (function initLiquidEther() {
-        const container = document.getElementById('liquid-ether-container');
-        if (!container || typeof THREE === 'undefined' || prefersReducedMotion) return;
+      renderer.autoClear = false;
+      renderer.setClearColor(0x000000, 0);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.domElement.style.width = "100%";
+      renderer.domElement.style.height = "100%";
+      renderer.domElement.style.display = "block";
+      container.appendChild(renderer.domElement);
 
-        let renderer;
-        try {
-          renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-        } catch {
-          return;
+      const colors = ["#0c2530", "#4daab6", "#d8f3f5"];
+      const pData = new Uint8Array(colors.length * 4);
+      colors.forEach((hex, i) => {
+        const c = new THREE.Color(hex);
+        pData[i * 4] = Math.round(c.r * 255);
+        pData[i * 4 + 1] = Math.round(c.g * 255);
+        pData[i * 4 + 2] = Math.round(c.b * 255);
+        pData[i * 4 + 3] = 255;
+      });
+      const paletteTex = new THREE.DataTexture(pData, colors.length, 1, THREE.RGBAFormat);
+      paletteTex.magFilter = THREE.LinearFilter;
+      paletteTex.minFilter = THREE.LinearFilter;
+      paletteTex.needsUpdate = true;
+
+      const resolution = 0.32;
+      const dt = 0.014;
+      const mouseForce = 18;
+      const cursorSize = 95;
+      const iterationsPoisson = 18;
+
+      let width = Math.max(1, window.innerWidth);
+      let height = Math.max(1, window.innerHeight);
+      let fboW = Math.max(32, Math.round(width * resolution));
+      let fboH = Math.max(32, Math.round(height * resolution));
+      const cellScale = new THREE.Vector2(1 / fboW, 1 / fboH);
+      const fboSize = new THREE.Vector2(fboW, fboH);
+
+      const makeRT = () => new THREE.WebGLRenderTarget(fboW, fboH, {
+        type: THREE.HalfFloatType,
+        depthBuffer: false,
+        stencilBuffer: false,
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter
+      });
+
+      let vel0 = makeRT(), vel1 = makeRT(), divRT = makeRT(), press0 = makeRT(), press1 = makeRT();
+      const quadGeo = new THREE.PlaneGeometry(2, 2);
+      const forceGeo = new THREE.PlaneGeometry(1, 1);
+      const cam = new THREE.Camera();
+
+      const baseVert = `
+        attribute vec3 position;
+        varying vec2 uv;
+        precision highp float;
+        void main() {
+          uv = vec2(0.5) + position.xy * 0.5;
+          gl_Position = vec4(position, 1.0);
+        }
+      `;
+
+      const advectMat = new THREE.RawShaderMaterial({
+        vertexShader: baseVert,
+        fragmentShader: `
+          precision highp float;
+          uniform sampler2D velocity;
+          uniform float dt;
+          uniform vec2 fboSize;
+          varying vec2 uv;
+          void main() {
+            vec2 ratio = max(fboSize.x, fboSize.y) / fboSize;
+            vec2 v0 = texture2D(velocity, uv).xy;
+            vec2 back = uv - v0 * dt * ratio;
+            vec2 v1 = texture2D(velocity, back).xy;
+            vec2 fwd = back + v1 * dt * ratio;
+            vec2 corr = uv - (fwd - uv) * 0.5;
+            vec2 v2 = texture2D(velocity, corr).xy;
+            gl_FragColor = vec4(texture2D(velocity, corr - v2 * dt * ratio).xy * 0.99, 0.0, 1.0);
+          }
+        `,
+        uniforms: { velocity: { value: vel0.texture }, dt: { value: dt }, fboSize: { value: fboSize } }
+      });
+
+      const forceMat = new THREE.RawShaderMaterial({
+        vertexShader: `
+          precision highp float;
+          attribute vec3 position;
+          attribute vec2 uv;
+          uniform vec2 center;
+          uniform vec2 scale;
+          uniform vec2 px;
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = vec4(position.xy * scale * 2.0 * px + center, 0.0, 1.0);
+          }
+        `,
+        fragmentShader: `
+          precision highp float;
+          uniform vec2 force;
+          varying vec2 vUv;
+          void main() {
+            vec2 c = (vUv - 0.5) * 2.0;
+            float d = 1.0 - min(length(c), 1.0);
+            gl_FragColor = vec4(force * d * d, 0.0, 1.0);
+          }
+        `,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        uniforms: {
+          px: { value: cellScale },
+          center: { value: new THREE.Vector2(0, 0) },
+          scale: { value: new THREE.Vector2(cursorSize, cursorSize) },
+          force: { value: new THREE.Vector2(0, 0) }
+        }
+      });
+
+      const divMat = new THREE.RawShaderMaterial({
+        vertexShader: baseVert,
+        fragmentShader: `
+          precision highp float;
+          uniform sampler2D velocity;
+          uniform vec2 px;
+          uniform float dt;
+          varying vec2 uv;
+          void main() {
+            float x0 = texture2D(velocity, uv - vec2(px.x, 0.0)).x;
+            float x1 = texture2D(velocity, uv + vec2(px.x, 0.0)).x;
+            float y0 = texture2D(velocity, uv - vec2(0.0, px.y)).y;
+            float y1 = texture2D(velocity, uv + vec2(0.0, px.y)).y;
+            gl_FragColor = vec4(((x1 - x0 + y1 - y0) * 0.5) / dt);
+          }
+        `,
+        uniforms: { velocity: { value: vel1.texture }, px: { value: cellScale }, dt: { value: dt } }
+      });
+
+      const poissonMat = new THREE.RawShaderMaterial({
+        vertexShader: baseVert,
+        fragmentShader: `
+          precision highp float;
+          uniform sampler2D pressure;
+          uniform sampler2D divergence;
+          uniform vec2 px;
+          varying vec2 uv;
+          void main() {
+            float p0 = texture2D(pressure, uv + vec2(px.x * 2.0, 0.0)).r;
+            float p1 = texture2D(pressure, uv - vec2(px.x * 2.0, 0.0)).r;
+            float p2 = texture2D(pressure, uv + vec2(0.0, px.y * 2.0)).r;
+            float p3 = texture2D(pressure, uv - vec2(0.0, px.y * 2.0)).r;
+            float d = texture2D(divergence, uv).r;
+            gl_FragColor = vec4((p0 + p1 + p2 + p3) * 0.25 - d);
+          }
+        `,
+        uniforms: { pressure: { value: press0.texture }, divergence: { value: divRT.texture }, px: { value: cellScale } }
+      });
+
+      const projectMat = new THREE.RawShaderMaterial({
+        vertexShader: baseVert,
+        fragmentShader: `
+          precision highp float;
+          uniform sampler2D pressure;
+          uniform sampler2D velocity;
+          uniform vec2 px;
+          uniform float dt;
+          varying vec2 uv;
+          void main() {
+            float p0 = texture2D(pressure, uv + vec2(px.x, 0.0)).r;
+            float p1 = texture2D(pressure, uv - vec2(px.x, 0.0)).r;
+            float p2 = texture2D(pressure, uv + vec2(0.0, px.y)).r;
+            float p3 = texture2D(pressure, uv - vec2(0.0, px.y)).r;
+            vec2 v = texture2D(velocity, uv).xy - vec2(p0 - p1, p2 - p3) * 0.5 * dt;
+            gl_FragColor = vec4(v, 0.0, 1.0);
+          }
+        `,
+        uniforms: { pressure: { value: press0.texture }, velocity: { value: vel1.texture }, px: { value: cellScale }, dt: { value: dt } }
+      });
+
+      const displayMat = new THREE.RawShaderMaterial({
+        vertexShader: baseVert,
+        fragmentShader: `
+          precision highp float;
+          uniform sampler2D velocity;
+          uniform sampler2D palette;
+          varying vec2 uv;
+          void main() {
+            vec2 v = texture2D(velocity, uv).xy;
+            float mag = clamp(length(v) * 1.15, 0.0, 1.0);
+            vec3 col = texture2D(palette, vec2(mag, 0.5)).rgb;
+            gl_FragColor = vec4(col, mag * 0.45);
+          }
+        `,
+        transparent: true,
+        uniforms: { velocity: { value: vel0.texture }, palette: { value: paletteTex } }
+      });
+
+      const mk = (m, g = quadGeo) => { const s = new THREE.Scene(); s.add(new THREE.Mesh(g, m)); return s; };
+      const sAdvect = mk(advectMat), sForce = mk(forceMat, forceGeo), sDiv = mk(divMat),
+            sPoisson = mk(poissonMat), sProject = mk(projectMat), sDisplay = mk(displayMat);
+
+      const coords = new THREE.Vector2(0, 0), coordsOld = new THREE.Vector2(0, 0), diff = new THREE.Vector2(0, 0);
+      const autoTarget = new THREE.Vector2(0.45, -0.2);
+      let lastInteract = 0, prevTime = performance.now();
+
+      const updateMouse = (cx, cy) => {
+        coords.set((cx / window.innerWidth) * 2 - 1, -((cy / window.innerHeight) * 2 - 1));
+        lastInteract = performance.now();
+      };
+      window.addEventListener("mousemove", (e) => updateMouse(e.clientX, e.clientY), { passive: true });
+      window.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 1) updateMouse(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      window.addEventListener("resize", () => {
+        width = Math.max(1, window.innerWidth);
+        height = Math.max(1, window.innerHeight);
+        renderer.setSize(width, height, false);
+        fboW = Math.max(32, Math.round(width * resolution));
+        fboH = Math.max(32, Math.round(height * resolution));
+        cellScale.set(1 / fboW, 1 / fboH);
+        fboSize.set(fboW, fboH);
+        [vel0, vel1, divRT, press0, press1].forEach((rt) => rt.setSize(fboW, fboH));
+      });
+
+      renderer.setSize(width, height, false);
+
+      const loop = () => {
+        requestAnimationFrame(loop);
+        if (document.body.classList.contains("perf-mode") || document.hidden) return;
+        const now = performance.now();
+        const dtSec = Math.min(0.05, (now - prevTime) / 1000);
+        prevTime = now;
+
+        const isAuto = now - lastInteract > 1400;
+        if (isAuto) {
+          const toTarget = autoTarget.clone().sub(coords);
+          if (toTarget.length() < 0.05) {
+            autoTarget.set((Math.random() * 2 - 1) * 0.72, (Math.random() * 2 - 1) * 0.72);
+          } else {
+            toTarget.normalize().multiplyScalar(0.38 * dtSec);
+            coords.add(toTarget);
+          }
         }
 
-        renderer.autoClear = false;
-        renderer.setClearColor(0x000000, 0);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.domElement.style.width = '100%';
-        renderer.domElement.style.height = '100%';
-        renderer.domElement.style.display = 'block';
-        container.appendChild(renderer.domElement);
+        diff.subVectors(coords, coordsOld);
+        coordsOld.copy(coords);
+        const mult = isAuto ? 1.7 : 1;
 
-        const colors = ['#EFE9DD', '#8FB9BE', '#2C4A8F'];
-        const pData = new Uint8Array(colors.length * 4);
-        colors.forEach((hex, i) => {
-          const c = new THREE.Color(hex);
-          pData[i * 4] = Math.round(c.r * 255);
-          pData[i * 4 + 1] = Math.round(c.g * 255);
-          pData[i * 4 + 2] = Math.round(c.b * 255);
-          pData[i * 4 + 3] = 255;
-        });
-        const paletteTex = new THREE.DataTexture(pData, colors.length, 1, THREE.RGBAFormat);
-        paletteTex.magFilter = THREE.LinearFilter;
-        paletteTex.minFilter = THREE.LinearFilter;
-        paletteTex.needsUpdate = true;
+        advectMat.uniforms.velocity.value = vel0.texture;
+        renderer.setRenderTarget(vel1);
+        renderer.render(sAdvect, cam);
 
-        const resolution = 0.45;
-        const dt = 0.014;
-        const mouseForce = 24;
-        const cursorSize = 115;
-        const iterationsPoisson = 24;
+        forceMat.uniforms.center.value.copy(coords);
+        forceMat.uniforms.force.value.set(diff.x * 0.5 * mouseForce * mult, diff.y * 0.5 * mouseForce * mult);
+        renderer.setRenderTarget(vel1);
+        renderer.render(sForce, cam);
 
-        let width = Math.max(1, container.clientWidth);
-        let height = Math.max(1, container.clientHeight);
-        let fboW = Math.max(32, Math.round(width * resolution));
-        let fboH = Math.max(32, Math.round(height * resolution));
-        const cellScale = new THREE.Vector2(1 / fboW, 1 / fboH);
-        const fboSize = new THREE.Vector2(fboW, fboH);
-        const fboType = THREE.HalfFloatType;
+        divMat.uniforms.velocity.value = vel1.texture;
+        renderer.setRenderTarget(divRT);
+        renderer.render(sDiv, cam);
 
-        const makeRT = () =>
-          new THREE.WebGLRenderTarget(fboW, fboH, {
-            type: fboType,
-            depthBuffer: false,
-            stencilBuffer: false,
-            minFilter: THREE.LinearFilter,
-            magFilter: THREE.LinearFilter
-          });
+        let pIn = press0, pOut = press1;
+        for (let i = 0; i < iterationsPoisson; i++) {
+          poissonMat.uniforms.pressure.value = pIn.texture;
+          renderer.setRenderTarget(pOut);
+          renderer.render(sPoisson, cam);
+          [pIn, pOut] = [pOut, pIn];
+        }
 
-        let vel0 = makeRT();
-        let vel1 = makeRT();
-        let divRT = makeRT();
-        let press0 = makeRT();
-        let press1 = makeRT();
+        projectMat.uniforms.pressure.value = pIn.texture;
+        projectMat.uniforms.velocity.value = vel1.texture;
+        renderer.setRenderTarget(vel0);
+        renderer.render(sProject, cam);
 
-        const quadGeo = new THREE.PlaneGeometry(2, 2);
-        const forceGeo = new THREE.PlaneGeometry(1, 1);
-        const cam = new THREE.Camera();
+        displayMat.uniforms.velocity.value = vel0.texture;
+        renderer.setRenderTarget(null);
+        renderer.clear();
+        renderer.render(sDisplay, cam);
+      };
+      requestAnimationFrame(loop);
+    }
 
-        const baseVert = `
-          attribute vec3 position;
-          varying vec2 uv;
-          precision highp float;
-          void main() {
-            uv = vec2(0.5) + position.xy * 0.5;
-            gl_Position = vec4(position, 1.0);
+    /* ========= 4. SOFT FLOATING BOKEH ========= */
+    function initBokeh() {
+      const canvas = document.getElementById("bokeh-canvas");
+      const ctx = canvas.getContext("2d");
+      let w, h;
+      const count = window.innerWidth < 768 ? 16 : 30;
+      const resize = () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; };
+      resize();
+      window.addEventListener("resize", resize);
+
+      const specks = Array.from({ length: count }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        r: Math.random() * 2.1 + 0.7,
+        vx: (Math.random() - 0.5) * 0.16,
+        vy: -Math.random() * 0.2 - 0.05,
+        alpha: Math.random() * 0.32 + 0.1,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      const loop = () => {
+        if (!document.body.classList.contains("perf-mode") && !document.hidden) {
+          ctx.clearRect(0, 0, w, h);
+          const rgb = getComputedStyle(document.documentElement).getPropertyValue("--accent-rgb").trim() || "138, 216, 222";
+          for (const s of specks) {
+            s.x += s.vx; s.y += s.vy; s.phase += 0.015;
+            if (s.y < -10) { s.y = h + 10; s.x = Math.random() * w; }
+            if (s.x < -10) s.x = w + 10;
+            if (s.x > w + 10) s.x = -10;
+            const a = s.alpha * (0.65 + 0.35 * Math.sin(s.phase));
+            ctx.fillStyle = `rgba(${rgb}, ${a.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
           }
-        `;
+        }
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }
 
-        const advectMat = new THREE.RawShaderMaterial({
-          vertexShader: baseVert,
-          fragmentShader: `
-            precision highp float;
-            uniform sampler2D velocity;
-            uniform float dt;
-            uniform vec2 fboSize;
-            varying vec2 uv;
-            void main() {
-              vec2 ratio = max(fboSize.x, fboSize.y) / fboSize;
-              vec2 v0 = texture2D(velocity, uv).xy;
-              vec2 back = uv - v0 * dt * ratio;
-              vec2 v1 = texture2D(velocity, back).xy;
-              vec2 fwd = back + v1 * dt * ratio;
-              vec2 err = (fwd - uv) * 0.5;
-              vec2 corr = uv - err;
-              vec2 v2 = texture2D(velocity, corr).xy;
-              vec2 back2 = corr - v2 * dt * ratio;
-              gl_FragColor = vec4(texture2D(velocity, back2).xy * 0.992, 0.0, 1.0);
-            }
-          `,
-          uniforms: {
-            velocity: { value: vel0.texture },
-            dt: { value: dt },
-            fboSize: { value: fboSize }
+    /* ========= 5. MAGNIFICATION DOCK (SPRING PHYSICS) ========= */
+    function initMagnificationDock() {
+      const dock = document.getElementById("magnification-dock");
+      if (!dock) return;
+      const items = Array.from(dock.querySelectorAll(".dock-item"));
+      const baseSize = 46, maxSize = 72, distance = 165, stiffness = 0.18, damping = 0.72;
+      const state = items.map(() => ({ size: baseSize, vel: 0, target: baseSize }));
+      let mouseX = Infinity;
+
+      dock.addEventListener("mousemove", (e) => { mouseX = e.clientX; });
+      dock.addEventListener("mouseleave", () => { mouseX = Infinity; });
+
+      const step = () => {
+        items.forEach((el, idx) => {
+          const st = state[idx];
+          if (mouseX === Infinity || prefersReducedMotion) {
+            st.target = baseSize;
+          } else {
+            const rect = el.getBoundingClientRect();
+            const dist = Math.abs(mouseX - (rect.left + rect.width / 2));
+            const ratio = Math.max(0, 1 - dist / distance);
+            st.target = baseSize + (maxSize - baseSize) * (ratio * ratio * (3 - 2 * ratio));
           }
+          st.vel = (st.vel + (st.target - st.size) * stiffness) * damping;
+          st.size += st.vel;
+          el.style.width = `${st.size.toFixed(2)}px`;
+          el.style.height = `${st.size.toFixed(2)}px`;
         });
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
 
-        const forceMat = new THREE.RawShaderMaterial({
-          vertexShader: `
-            precision highp float;
-            attribute vec3 position;
-            attribute vec2 uv;
-            uniform vec2 center;
-            uniform vec2 scale;
-            uniform vec2 px;
-            varying vec2 vUv;
-            void main() {
-              vUv = uv;
-              vec2 pos = position.xy * scale * 2.0 * px + center;
-              gl_Position = vec4(pos, 0.0, 1.0);
-            }
-          `,
-          fragmentShader: `
-            precision highp float;
-            uniform vec2 force;
-            varying vec2 vUv;
-            void main() {
-              vec2 c = (vUv - 0.5) * 2.0;
-              float d = 1.0 - min(length(c), 1.0);
-              d *= d;
-              gl_FragColor = vec4(force * d, 0.0, 1.0);
-            }
-          `,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-          uniforms: {
-            px: { value: cellScale },
-            center: { value: new THREE.Vector2(0, 0) },
-            scale: { value: new THREE.Vector2(cursorSize, cursorSize) },
-            force: { value: new THREE.Vector2(0, 0) }
-          }
-        });
+    /* ========= 6. MASONRY GALLERY (GSAP) ========= */
+    function initMasonryGallery() {
+      const container = document.getElementById("masonry-gallery");
+      const shuffleBtn = document.getElementById("shuffle-gallery-btn");
+      if (!container) return;
 
-        const divMat = new THREE.RawShaderMaterial({
-          vertexShader: baseVert,
-          fragmentShader: `
-            precision highp float;
-            uniform sampler2D velocity;
-            uniform vec2 px;
-            uniform float dt;
-            varying vec2 uv;
-            void main() {
-              float x0 = texture2D(velocity, uv - vec2(px.x, 0.0)).x;
-              float x1 = texture2D(velocity, uv + vec2(px.x, 0.0)).x;
-              float y0 = texture2D(velocity, uv - vec2(0.0, px.y)).y;
-              float y1 = texture2D(velocity, uv + vec2(0.0, px.y)).y;
-              gl_FragColor = vec4(((x1 - x0 + y1 - y0) * 0.5) / dt);
-            }
-          `,
-          uniforms: { velocity: { value: vel1.texture }, px: { value: cellScale }, dt: { value: dt } }
-        });
+      let currentItems = [...GALLERY_ITEMS];
+      let hasEntered = false, imagesReady = false, hasAnimated = false;
+      let nodeMap = new Map();
 
-        const poissonMat = new THREE.RawShaderMaterial({
-          vertexShader: baseVert,
-          fragmentShader: `
-            precision highp float;
-            uniform sampler2D pressure;
-            uniform sampler2D divergence;
-            uniform vec2 px;
-            varying vec2 uv;
-            void main() {
-              float p0 = texture2D(pressure, uv + vec2(px.x * 2.0, 0.0)).r;
-              float p1 = texture2D(pressure, uv - vec2(px.x * 2.0, 0.0)).r;
-              float p2 = texture2D(pressure, uv + vec2(0.0, px.y * 2.0)).r;
-              float p3 = texture2D(pressure, uv - vec2(0.0, px.y * 2.0)).r;
-              float d = texture2D(divergence, uv).r;
-              gl_FragColor = vec4((p0 + p1 + p2 + p3) * 0.25 - d);
-            }
-          `,
-          uniforms: { pressure: { value: press0.texture }, divergence: { value: divRT.texture }, px: { value: cellScale } }
-        });
-
-        const projectMat = new THREE.RawShaderMaterial({
-          vertexShader: baseVert,
-          fragmentShader: `
-            precision highp float;
-            uniform sampler2D pressure;
-            uniform sampler2D velocity;
-            uniform vec2 px;
-            uniform float dt;
-            varying vec2 uv;
-            void main() {
-              float p0 = texture2D(pressure, uv + vec2(px.x, 0.0)).r;
-              float p1 = texture2D(pressure, uv - vec2(px.x, 0.0)).r;
-              float p2 = texture2D(pressure, uv + vec2(0.0, px.y)).r;
-              float p3 = texture2D(pressure, uv - vec2(0.0, px.y)).r;
-              vec2 v = texture2D(velocity, uv).xy;
-              v -= vec2(p0 - p1, p2 - p3) * 0.5 * dt;
-              gl_FragColor = vec4(v, 0.0, 1.0);
-            }
-          `,
-          uniforms: { pressure: { value: press0.texture }, velocity: { value: vel1.texture }, px: { value: cellScale }, dt: { value: dt } }
-        });
-
-        const displayMat = new THREE.RawShaderMaterial({
-          vertexShader: baseVert,
-          fragmentShader: `
-            precision highp float;
-            uniform sampler2D velocity;
-            uniform sampler2D palette;
-            varying vec2 uv;
-            void main() {
-              vec2 v = texture2D(velocity, uv).xy;
-              float mag = clamp(length(v) * 1.15, 0.0, 1.0);
-              vec3 col = texture2D(palette, vec2(mag, 0.5)).rgb;
-              gl_FragColor = vec4(col, mag * 0.42);
-            }
-          `,
-          transparent: true,
-          uniforms: { velocity: { value: vel0.texture }, palette: { value: paletteTex } }
-        });
-
-        const mkScene = (m, g = quadGeo) => {
-          const s = new THREE.Scene();
-          s.add(new THREE.Mesh(g, m));
-          return s;
-        };
-
-        const sAdvect = mkScene(advectMat);
-        const sForce = mkScene(forceMat, forceGeo);
-        const sDiv = mkScene(divMat);
-        const sPoisson = mkScene(poissonMat);
-        const sProject = mkScene(projectMat);
-        const sDisplay = mkScene(displayMat);
-
-        const coords = new THREE.Vector2(0, 0);
-        const coordsOld = new THREE.Vector2(0, 0);
-        const diff = new THREE.Vector2(0, 0);
-        const autoTarget = new THREE.Vector2(0.45, -0.25);
-        let lastInteract = 0;
-        let visible = true;
-
-        const moveAt = (cx, cy) => {
-          const rect = container.getBoundingClientRect();
-          if (cx < rect.left || cx > rect.right || cy < rect.top || cy > rect.bottom) return;
-          coords.set(((cx - rect.left) / rect.width) * 2 - 1, -(((cy - rect.top) / rect.height) * 2 - 1));
-          lastInteract = performance.now();
-        };
-
-        window.addEventListener('mousemove', (e) => moveAt(e.clientX, e.clientY), { passive: true });
-        window.addEventListener('touchmove', (e) => {
-          if (e.touches.length === 1) moveAt(e.touches[0].clientX, e.touches[0].clientY);
-        }, { passive: true });
-
-        new ResizeObserver(() => {
-          width = Math.max(1, container.clientWidth);
-          height = Math.max(1, container.clientHeight);
-          renderer.setSize(width, height, false);
-          fboW = Math.max(32, Math.round(width * resolution));
-          fboH = Math.max(32, Math.round(height * resolution));
-          cellScale.set(1 / fboW, 1 / fboH);
-          fboSize.set(fboW, fboH);
-          [vel0, vel1, divRT, press0, press1].forEach((rt) => rt.setSize(fboW, fboH));
-        }).observe(container);
-
-        new IntersectionObserver(([entry]) => {
-          visible = entry.isIntersecting;
-        }).observe(container);
-
-        renderer.setSize(width, height, false);
-        let prevTime = performance.now();
-
-        const tick = () => {
-          requestAnimationFrame(tick);
-          if (!visible) return;
-          const now = performance.now();
-          const dtSec = Math.min(0.05, (now - prevTime) / 1000);
-          prevTime = now;
-
-          const isAuto = now - lastInteract > 1200;
-          if (isAuto) {
-            const toTarget = autoTarget.clone().sub(coords);
-            if (toTarget.length() < 0.04) {
-              autoTarget.set((Math.random() * 2 - 1) * 0.72, (Math.random() * 2 - 1) * 0.72);
-            } else {
-              toTarget.normalize().multiplyScalar(0.45 * dtSec);
-              coords.add(toTarget);
-            }
-          }
-
-          diff.subVectors(coords, coordsOld);
-          coordsOld.copy(coords);
-          const mult = isAuto ? 1.8 : 1;
-
-          advectMat.uniforms.velocity.value = vel0.texture;
-          renderer.setRenderTarget(vel1);
-          renderer.render(sAdvect, cam);
-
-          forceMat.uniforms.center.value.copy(coords);
-          forceMat.uniforms.force.value.set(diff.x * 0.5 * mouseForce * mult, diff.y * 0.5 * mouseForce * mult);
-          renderer.setRenderTarget(vel1);
-          renderer.render(sForce, cam);
-
-          divMat.uniforms.velocity.value = vel1.texture;
-          renderer.setRenderTarget(divRT);
-          renderer.render(sDiv, cam);
-
-          let pIn = press0;
-          let pOut = press1;
-          for (let i = 0; i < iterationsPoisson; i++) {
-            poissonMat.uniforms.pressure.value = pIn.texture;
-            renderer.setRenderTarget(pOut);
-            renderer.render(sPoisson, cam);
-            const tmp = pIn;
-            pIn = pOut;
-            pOut = tmp;
-          }
-
-          projectMat.uniforms.pressure.value = pIn.texture;
-          projectMat.uniforms.velocity.value = vel1.texture;
-          renderer.setRenderTarget(vel0);
-          renderer.render(sProject, cam);
-
-          displayMat.uniforms.velocity.value = vel0.texture;
-          renderer.setRenderTarget(null);
-          renderer.clear();
-          renderer.render(sDisplay, cam);
-        };
-
-        requestAnimationFrame(tick);
-      })();
-
-      /* =========================================================
-       * 5. MASONRY GALLERY (GSAP BLUR-TO-FOCUS + HOVER SCALE)
-       * ========================================================= */
-      (function initMasonry() {
-        const container = document.getElementById('masonry-gallery');
-        if (!container) return;
-
-        const items = [
-          { id: 'a1', img: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&q=80&w=700', height: 430, title: 'Bản Thảo Mực Xanh', meta: 'FOLIO 01' },
-          { id: 'a2', img: 'https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&q=80&w=700', height: 300, title: 'Giấy Cotton 120 GSM', meta: 'FOLIO 02' },
-          { id: 'a3', img: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&q=80&w=700', height: 470, title: 'Bố Cục Khung Chữ', meta: 'FOLIO 03' },
-          { id: 'a4', img: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&q=80&w=700', height: 330, title: 'Lưu Trữ Âm Thanh', meta: 'FOLIO 04' },
-          { id: 'a5', img: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&q=80&w=700', height: 385, title: 'Góc Bàn Làm Việc', meta: 'FOLIO 05' },
-          { id: 'a6', img: 'https://images.unsplash.com/photo-1471107340929-a87cd0f5b5f3?auto=format&fit=crop&q=80&w=700', height: 315, title: 'Nhịp Viết & Nhạc', meta: 'FOLIO 06' }
-        ];
-
-        const nodes = items.map((item) => {
-          const el = document.createElement('div');
-          el.className = 'absolute overflow-hidden cursor-pointer border border-[#141C2B]/20 bg-[#E5DED0]';
-          el.style.opacity = '0';
-          el.style.willChange = 'transform, width, height, opacity, filter';
+      const buildNodes = () => {
+        container.innerHTML = "";
+        nodeMap.clear();
+        currentItems.forEach((item) => {
+          const el = document.createElement("div");
+          el.className = "absolute overflow-hidden rounded-2xl border border-white/15 bg-black/30 cursor-pointer shadow-xl";
+          el.style.opacity = "0";
+          el.style.willChange = "transform, width, height, opacity, filter";
           el.innerHTML = `
-            <div class="w-full h-full bg-cover bg-center bg-no-repeat" style="background-image:url('${item.img}')">
-              <div class="ink-tint absolute inset-0 bg-[#141C2B] opacity-0 pointer-events-none"></div>
+            <div class="w-full h-full bg-cover bg-center bg-no-repeat transition-transform duration-500" style="background-image:url('${item.img}')">
+              <div class="color-overlay absolute inset-0 bg-gradient-to-tr from-[var(--accent)]/35 to-transparent opacity-0 pointer-events-none"></div>
             </div>
-            <div class="absolute bottom-0 left-0 right-0 px-3 py-2 bg-[#EFE9DD]/92 hairline-t flex items-center justify-between">
-              <span class="text-[11px] uppercase tracking-[0.09em] text-[#141C2B]">${item.title}</span>
-              <span class="text-[10px] uppercase tracking-[0.08em] text-[#2C4A8F]">${item.meta}</span>
+            <div class="absolute bottom-0 inset-x-0 px-4 py-3 bg-gradient-to-t from-black/80 via-black/35 to-transparent">
+              <p class="font-mono text-[11px] uppercase tracking-wider text-white/95">${escapeHTML(item.title)}</p>
             </div>
           `;
-
-          el.addEventListener('mouseenter', () => {
-            if (typeof gsap !== 'undefined') {
-              gsap.to(el, { scale: 0.97, duration: 0.35, ease: 'power2.out' });
-              gsap.to(el.querySelector('.ink-tint'), { opacity: 0.2, duration: 0.35 });
+          el.addEventListener("mouseenter", () => {
+            if (typeof gsap !== "undefined") {
+              gsap.to(el, { scale: 0.96, duration: 0.35, ease: "power2.out" });
+              gsap.to(el.querySelector(".color-overlay"), { opacity: 0.45, duration: 0.35 });
             }
           });
-          el.addEventListener('mouseleave', () => {
-            if (typeof gsap !== 'undefined') {
-              gsap.to(el, { scale: 1, duration: 0.35, ease: 'power2.out' });
-              gsap.to(el.querySelector('.ink-tint'), { opacity: 0, duration: 0.35 });
+          el.addEventListener("mouseleave", () => {
+            if (typeof gsap !== "undefined") {
+              gsap.to(el, { scale: 1, duration: 0.35, ease: "power2.out" });
+              gsap.to(el.querySelector(".color-overlay"), { opacity: 0, duration: 0.35 });
             }
           });
-
           container.appendChild(el);
-          return { item, el };
+          nodeMap.set(item.id, el);
         });
+      };
 
-        let hasEntered = false;
-        let imagesReady = false;
-        let hasAnimated = false;
+      const getCols = () => (window.innerWidth >= 1024 ? 3 : window.innerWidth >= 560 ? 2 : 1);
 
-        const getCols = () => {
-          const w = window.innerWidth;
-          if (w >= 1100) return 3;
-          if (w >= 520) return 2;
-          return 1;
-        };
+      const layout = (reanimate = false) => {
+        if (!imagesReady || !hasEntered) return;
+        const width = container.clientWidth;
+        if (!width) return;
+        const cols = getCols(), gap = 18;
+        const colW = (width - (cols - 1) * gap) / cols;
+        const colH = new Array(cols).fill(0);
 
-        const layout = () => {
-          if (!imagesReady || !hasEntered) return;
-          const width = container.clientWidth;
-          if (!width) return;
-          const cols = getCols();
-          const gap = 18;
-          const colW = (width - (cols - 1) * gap) / cols;
-          const colH = new Array(cols).fill(0);
+        currentItems.forEach((item, idx) => {
+          const el = nodeMap.get(item.id);
+          if (!el) return;
+          const col = colH.indexOf(Math.min(...colH));
+          const x = col * (colW + gap);
+          const h = (item.height / 380) * colW;
+          const y = colH[col];
+          colH[col] += h + gap;
 
-          nodes.forEach(({ item, el }, idx) => {
-            const col = colH.indexOf(Math.min(...colH));
-            const x = col * (colW + gap);
-            const h = (item.height / 380) * colW;
-            const y = colH[col];
-            colH[col] += h + gap;
-
-            if (typeof gsap !== 'undefined' && !prefersReducedMotion) {
-              if (!hasAnimated) {
-                gsap.fromTo(
-                  el,
-                  { opacity: 0, x, y: y + 90, width: colW, height: h, filter: 'blur(14px)' },
-                  { opacity: 1, x, y, width: colW, height: h, filter: 'blur(0px)', duration: 1.0, ease: 'power3.out', delay: idx * 0.06 }
-                );
-              } else {
-                gsap.to(el, { opacity: 1, x, y, width: colW, height: h, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
-              }
+          if (typeof gsap !== "undefined" && !prefersReducedMotion) {
+            if (!hasAnimated || reanimate) {
+              gsap.fromTo(
+                el,
+                { opacity: 0, x, y: y + 80, width: colW, height: h, filter: "blur(16px)" },
+                { opacity: 1, x, y, width: colW, height: h, filter: "blur(0px)", duration: 1.0, ease: "power3.out", delay: idx * 0.06 }
+              );
             } else {
-              el.style.opacity = '1';
-              el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-              el.style.width = `${colW}px`;
-              el.style.height = `${h}px`;
+              gsap.to(el, { opacity: 1, x, y, width: colW, height: h, duration: 0.55, ease: "power3.out", overwrite: "auto" });
             }
-          });
-
-          container.style.height = `${Math.max(...colH, 320)}px`;
-          hasAnimated = true;
-        };
-
-        Promise.all(
-          items.map(
-            (i) =>
-              new Promise((resolve) => {
-                const img = new Image();
-                img.src = i.img;
-                img.onload = img.onerror = resolve;
-              })
-          )
-        ).then(() => {
-          imagesReady = true;
-          layout();
+          } else {
+            el.style.opacity = "1";
+            el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+            el.style.width = `${colW}px`;
+            el.style.height = `${h}px`;
+          }
         });
 
-        new IntersectionObserver(
-          ([entry]) => {
-            if (entry.isIntersecting) {
-              hasEntered = true;
-              layout();
-            }
-          },
-          { threshold: 0.08 }
-        ).observe(container);
+        container.style.height = `${Math.max(...colH, 320)}px`;
+        hasAnimated = true;
+      };
 
-        new ResizeObserver(layout).observe(container);
-      })();
+      buildNodes();
+      Promise.all(currentItems.map((i) => new Promise((res) => { const im = new Image(); im.src = i.img; im.onload = im.onerror = res; })))
+        .then(() => { imagesReady = true; layout(); });
 
-      /* =========================================================
-       * 6. MAGNIFICATION DOCK (SPRING PHYSICS)
-       * ========================================================= */
-      (function initDock() {
-        const dock = document.getElementById('magnification-dock');
-        if (!dock) return;
-        const items = Array.from(dock.querySelectorAll('.dock-item'));
-        const baseSize = 42;
-        const maxSize = 64;
-        const distance = 160;
-        const stiffness = 0.18;
-        const damping = 0.72;
+      new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) { hasEntered = true; layout(); }
+      }, { threshold: 0.08 }).observe(container);
 
-        const state = items.map(() => ({ size: baseSize, vel: 0, target: baseSize }));
-        let mouseX = Infinity;
+      new ResizeObserver(() => layout(false)).observe(container);
 
-        dock.addEventListener('mousemove', (e) => {
-          mouseX = e.clientX;
+      if (shuffleBtn) {
+        shuffleBtn.addEventListener("click", () => {
+          currentItems = [...currentItems].sort(() => Math.random() - 0.5);
+          layout(true);
         });
-        dock.addEventListener('mouseleave', () => {
-          mouseX = Infinity;
+      }
+    }
+
+    /* ========= 7. AUTOPLAY MUSIC + SUBTLE AUDIO SPECTRUM ========= */
+    function initMusicAndSpectrum() {
+      const bgm = document.getElementById("bg-music");
+      const btn = document.getElementById("music-toggle-btn");
+      const iconPlay = document.getElementById("music-icon-play");
+      const iconPause = document.getElementById("music-icon-pause");
+      const eq = document.getElementById("music-eq");
+      const label = document.getElementById("music-label");
+      const vol = document.getElementById("music-volume");
+      const canvas = document.getElementById("audio-spectrum");
+      const ctx2d = canvas.getContext("2d");
+
+      const candidates = ["./bgm.m4a", "./bgm.mp3", "./bgm.mp4"];
+      let idx = 0, loaded = false, userPaused = false;
+      let audioCtx = null, analyser = null, sourceAttached = false;
+      const canWebAudio = window.location.protocol !== "file:";
+
+      bgm.volume = parseFloat(vol.value);
+
+      const syncUI = () => {
+        const playing = !bgm.paused;
+        iconPlay.classList.toggle("hidden", playing);
+        iconPause.classList.toggle("hidden", !playing);
+        eq.classList.toggle("eq-playing", playing);
+        if (!bgm.error) label.textContent = playing ? "Đang phát" : "Nhạc nền";
+      };
+
+      const attachAnalyser = () => {
+        if (sourceAttached || !canWebAudio) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 128;
+          analyser.smoothingTimeConstant = 0.84;
+          const src = audioCtx.createMediaElementSource(bgm);
+          src.connect(analyser);
+          analyser.connect(audioCtx.destination);
+          sourceAttached = true;
+        } catch {
+          analyser = null;
+        }
+      };
+
+      const tryPlay = async () => {
+        if (userPaused) return false;
+        attachAnalyser();
+        if (audioCtx && audioCtx.state === "suspended") {
+          await audioCtx.resume().catch(() => {});
+        }
+        try {
+          await bgm.play();
+          syncUI();
+          return true;
+        } catch {
+          syncUI();
+          return false;
+        }
+      };
+
+      const tryLoadSource = (i) => {
+        if (i >= candidates.length) {
+          label.textContent = "Chưa có file nhạc";
+          return;
+        }
+        idx = i;
+        bgm.src = candidates[i];
+        bgm.load();
+      };
+
+      bgm.addEventListener("canplay", () => {
+        loaded = true;
+        if (!userPaused && bgm.paused) tryPlay();
+      });
+
+      bgm.addEventListener("error", () => {
+        if (!loaded && idx + 1 < candidates.length) tryLoadSource(idx + 1);
+      });
+
+      // Tự kích phát ngay ở lần chạm / cuộn / gõ phím đầu tiên nếu trình duyệt chặn autoplay
+      const unlock = () => {
+        if (userPaused) return;
+        tryPlay().then((ok) => {
+          if (ok) {
+            window.removeEventListener("pointerdown", unlock);
+            window.removeEventListener("keydown", unlock);
+            window.removeEventListener("touchstart", unlock);
+            window.removeEventListener("wheel", unlock);
+          }
         });
+      };
+      window.addEventListener("pointerdown", unlock, { passive: true });
+      window.addEventListener("keydown", unlock, { passive: true });
+      window.addEventListener("touchstart", unlock, { passive: true });
+      window.addEventListener("wheel", unlock, { passive: true });
 
-        const step = () => {
-          items.forEach((el, idx) => {
-            const st = state[idx];
-            if (mouseX === Infinity || prefersReducedMotion) {
-              st.target = baseSize;
-            } else {
-              const rect = el.getBoundingClientRect();
-              const center = rect.left + rect.width / 2;
-              const dist = Math.abs(mouseX - center);
-              const ratio = Math.max(0, 1 - dist / distance);
-              st.target = baseSize + (maxSize - baseSize) * (ratio * ratio * (3 - 2 * ratio));
-            }
-            const force = (st.target - st.size) * stiffness;
-            st.vel = (st.vel + force) * damping;
-            st.size += st.vel;
-            el.style.width = `${st.size.toFixed(2)}px`;
-            el.style.height = `${st.size.toFixed(2)}px`;
-          });
-          requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      })();
+      btn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (bgm.paused) {
+          userPaused = false;
+          const ok = await tryPlay();
+          if (!ok) showToast(`Không phát được nhạc (${candidates[idx]})`);
+        } else {
+          userPaused = true;
+          bgm.pause();
+          syncUI();
+        }
+      });
 
-      /* =========================================================
-       * 7. NHẠC NỀN TỰ PHÁT (./bgm.m4a) + AUDIO SPECTRUM SIÊU MẢNH
-       * ========================================================= */
-      (function initAudioAndSpectrum() {
-        const bgm = document.getElementById('bg-music');
-        const mBtn = document.getElementById('music-toggle-btn');
-        const mDot = document.getElementById('music-dot');
-        const mLabel = document.getElementById('music-label');
-        const canvas = document.getElementById('audio-spectrum');
-        if (!bgm || !mBtn || !canvas) return;
+      vol.addEventListener("input", () => { bgm.volume = parseFloat(vol.value); });
+      bgm.addEventListener("play", syncUI);
+      bgm.addEventListener("pause", syncUI);
+      tryLoadSource(0);
 
-        const ctx2d = canvas.getContext('2d');
-        let audioCtx = null;
-        let analyser = null;
-        let sourceAttached = false;
-        const canUseWebAudio = window.location.protocol !== 'file:';
+      // Vẽ Audio Spectrum 56 vạch siêu mảnh ở sát đáy khung nhìn
+      const bars = 56;
+      const freqData = new Uint8Array(64);
+      let phase = 0;
 
-        const syncMusicUI = () => {
-          const playing = !bgm.paused;
-          mLabel.textContent = playing ? 'Nhạc: Bật' : 'Nhạc: Tắt';
-          mBtn.setAttribute('aria-pressed', String(playing));
-          mDot.className = playing
-            ? 'inline-block w-1.5 h-1.5 border border-[#2C4A8F] bg-[#141C2B]'
-            : 'inline-block w-1.5 h-1.5 border border-[#767E8C] bg-transparent';
-        };
+      const resizeSpec = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(26 * dpr);
+        ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resizeSpec();
+      window.addEventListener("resize", resizeSpec);
 
-        const initAnalyser = () => {
-          if (sourceAttached || !canUseWebAudio) return;
+      const drawSpec = () => {
+        requestAnimationFrame(drawSpec);
+        const w = window.innerWidth, h = 26;
+        ctx2d.clearRect(0, 0, w, h);
+        if (bgm.paused || document.body.classList.contains("perf-mode") || document.hidden) return;
+
+        let hasSignal = false;
+        if (analyser) {
+          analyser.getByteFrequencyData(freqData);
+          for (let i = 0; i < 16; i++) {
+            if (freqData[i] > 2) { hasSignal = true; break; }
+          }
+        }
+
+        const rgb = getComputedStyle(document.documentElement).getPropertyValue("--accent-rgb").trim() || "138, 216, 222";
+        phase += 0.06;
+        const step = w / bars;
+
+        for (let i = 0; i < bars; i++) {
+          const mirrorIdx = Math.abs(i - bars / 2) / (bars / 2);
+          const bin = Math.floor((1 - mirrorIdx) * 36);
+          const amp = hasSignal
+            ? freqData[bin] / 255
+            : (Math.sin(phase + i * 0.35) * 0.35 + 0.42) * (0.45 + 0.55 * (1 - mirrorIdx));
+          const barH = Math.max(2, amp * (h - 4));
+          const x = i * step + step * 0.35;
+          ctx2d.fillStyle = `rgba(${rgb}, ${(0.22 + amp * 0.45).toFixed(3)})`;
+          ctx2d.fillRect(x, h - barH, Math.max(2, step * 0.24), barH);
+        }
+      };
+      requestAnimationFrame(drawSpec);
+    }
+
+    /* ========= 8. RENDER SOCIAL GRID + SITE CONFIG ========= */
+    function renderSocials() {
+      document.getElementById("social-grid").innerHTML = SOCIAL_LINKS.map((s) => `
+        <a href="${s.url}" target="_blank" rel="noopener noreferrer"
+           class="liquid-glass tilt-card p-4 flex flex-col items-center text-center gap-1.5 group">
+          <div class="font-display font-bold text-sm" style="color:${s.color}">${s.name}</div>
+          <div class="font-mono text-xs text-slate-300 group-hover:text-white truncate max-w-full transition">${s.handle}</div>
+        </a>
+      `).join("");
+      bindLiquidGlassEffects();
+    }
+
+    function renderSiteConfig() {
+      document.getElementById("live-status-text").textContent = siteConfig.statusText || "Online";
+      document.getElementById("live-status-dot").className =
+        `w-2.5 h-2.5 rounded-full animate-pulse ${STATUS_COLORS[siteConfig.statusColor] || "bg-emerald-400"}`;
+      document.getElementById("live-bio-text").textContent = siteConfig.bioText || "";
+      document.getElementById("live-announcement-text").textContent = siteConfig.announcementText || "";
+      document.getElementById("hero-visits-count").textContent = siteConfig.visits || 1;
+      document.getElementById("like-count-display").textContent = siteConfig.likes || 0;
+
+      const img = document.getElementById("live-avatar-img");
+      const fb = document.getElementById("live-avatar-fallback");
+      if (siteConfig.avatarUrl) {
+        img.src = siteConfig.avatarUrl; img.classList.remove("hidden"); fb.classList.add("hidden");
+      } else {
+        img.classList.add("hidden"); fb.classList.remove("hidden");
+      }
+    }
+
+    /* ========= 9. OPEN GUESTBOOK (KHÔNG CẦN ĐĂNG NHẬP) ========= */
+    function initGuestbook() {
+      const feedEl = document.getElementById("note-feed");
+      const form = document.getElementById("note-form");
+      const senderEl = document.getElementById("note-sender");
+      const inputEl = document.getElementById("note-input");
+      const topicEl = document.getElementById("note-topic");
+      const STORAGE_KEY = "hnn_guest_notes_v1";
+
+      const renderNotes = (list) => {
+        if (!list.length) {
+          feedEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">Chưa có lời nhắn nào. Hãy để lại lời chào đầu tiên nhé!</div>`;
+          return;
+        }
+        feedEl.innerHTML = list.slice(0, 30).map((m) => `
+          <div class="p-3.5 rounded-2xl bg-white/[0.06] border border-white/10 space-y-1">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
+              <span class="text-[var(--accent)] font-semibold">${escapeHTML(m.senderName || "Ẩn danh")}</span>
+              <span class="text-slate-400">${escapeHTML(m.topic || "Hỏi thăm")}</span>
+            </div>
+            <p class="text-sm text-slate-100 leading-relaxed break-words">${escapeHTML(m.text)}</p>
+          </div>
+        `).join("");
+      };
+
+      const loadLocal = () => {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; }
+      };
+
+      let usingLocalFallback = false;
+      try {
+        onSnapshot(pubCol("guest_notes"), (snap) => {
+          const notes = [];
+          snap.forEach((d) => notes.push(d.data()));
+          notes.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          renderNotes(notes);
+        }, () => {
+          usingLocalFallback = true;
+          renderNotes(loadLocal());
+        });
+      } catch {
+        usingLocalFallback = true;
+        renderNotes(loadLocal());
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = inputEl.value.trim();
+        if (!text) return;
+        const senderName = senderEl.value.trim() || "Ẩn danh";
+        const topic = topicEl.value;
+        const payload = { senderName, topic, text, createdAtMs: Date.now() };
+        inputEl.value = "";
+
+        if (!usingLocalFallback) {
           try {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            audioCtx = new AudioCtx();
-            analyser = audioCtx.createAnalyser();
-            analyser.fftSize = 128;
-            analyser.smoothingTimeConstant = 0.84;
-            const src = audioCtx.createMediaElementSource(bgm);
-            src.connect(analyser);
-            analyser.connect(audioCtx.destination);
-            sourceAttached = true;
+            await addDoc(pubCol("guest_notes"), { ...payload, createdAt: serverTimestamp() });
+            showToast("Đã gửi lời nhắn thành công!");
+            return;
           } catch {
-            analyser = null;
+            usingLocalFallback = true;
           }
-        };
+        }
+        const local = [payload, ...loadLocal()].slice(0, 30);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(local));
+        renderNotes(local);
+        showToast("Đã lưu lời nhắn!");
+      });
+    }
 
-        const tryPlay = async () => {
-          initAnalyser();
-          if (audioCtx && audioCtx.state === 'suspended') {
-            await audioCtx.resume().catch(() => {});
-          }
-          bgm.volume = 0.55;
-          try {
-            await bgm.play();
-            syncMusicUI();
-            return true;
-          } catch {
-            syncMusicUI();
-            return false;
-          }
-        };
+    /* ========= BOOTSTRAP ========= */
+    renderSocials();
+    initAnimatedH3();
+    bindLiquidGlassEffects();
+    initLiquidEther();
+    initBokeh();
+    initMagnificationDock();
+    initMasonryGallery();
+    initMusicAndSpectrum();
+    initGuestbook();
 
-        // 1. Tự chạy ngay khi vào web
-        tryPlay();
+    // Scroll Progress + Footer Wordmark Spread
+    const fwChars = Array.from(document.querySelectorAll("#footer-wordmark .fw-char"));
+    const fwMid = (fwChars.length - 1) / 2;
+    window.addEventListener("scroll", () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? window.scrollY / max : 0;
+      document.getElementById("scroll-progress").style.width = `${pct * 100}%`;
 
-        // 2. Fallback tự kích phát ngay ở thao tác chạm / cuộn / nhấn phím đầu tiên nếu trình duyệt chặn autoplay
-        const unlockAudio = () => {
-          tryPlay().then((ok) => {
-            if (ok) {
-              window.removeEventListener('pointerdown', unlockAudio);
-              window.removeEventListener('keydown', unlockAudio);
-              window.removeEventListener('touchstart', unlockAudio);
-              window.removeEventListener('wheel', unlockAudio);
-            }
-          });
-        };
-        window.addEventListener('pointerdown', unlockAudio, { passive: true });
-        window.addEventListener('keydown', unlockAudio, { passive: true });
-        window.addEventListener('touchstart', unlockAudio, { passive: true });
-        window.addEventListener('wheel', unlockAudio, { passive: true });
-
-        // 3. Nút bật/tắt thủ công
-        mBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (bgm.paused) tryPlay();
-          else {
-            bgm.pause();
-            syncMusicUI();
-          }
+      if (!prefersReducedMotion && fwChars.length) {
+        const pull = Math.max(0, 1 - pct);
+        fwChars.forEach((sp, i) => {
+          sp.style.transform = `translate3d(${(i - fwMid) * pull * 22}px, 0, 0)`;
         });
+      }
+    }, { passive: true });
 
-        bgm.addEventListener('play', syncMusicUI);
-        bgm.addEventListener('pause', syncMusicUI);
+    // Theme Switcher
+    const applyTheme = (t) => {
+      const active = t || "aqua";
+      if (active === "aqua") document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", active);
+      document.querySelectorAll(".theme-dot").forEach((d) => {
+        const on = d.dataset.setTheme === active;
+        d.classList.toggle("ring-2", on);
+        d.classList.toggle("ring-white", on);
+      });
+      localStorage.setItem("hnn_theme", active);
+    };
+    applyTheme(localStorage.getItem("hnn_theme") || "aqua");
+    document.querySelectorAll(".theme-dot").forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.setTheme)));
 
-        // 4. Vẽ dải spectrum 48 vạch siêu mảnh ngay sát mép dưới thanh điều hướng
-        const bars = 48;
-        const freqData = new Uint8Array(64);
-        let phase = 0;
+    document.getElementById("perf-mode-btn").addEventListener("click", () => {
+      const on = document.body.classList.toggle("perf-mode");
+      showToast(on ? "Đã bật chế độ mượt" : "Đã bật đầy đủ hiệu ứng Liquid Glass");
+    });
 
-        const resizeCanvas = () => {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          canvas.width = Math.floor(window.innerWidth * dpr);
-          canvas.height = Math.floor(14 * dpr);
-          ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
-        };
-        resizeCanvas();
-        window.addEventListener('resize', resizeCanvas);
+    const mobileMenu = document.getElementById("mobile-menu");
+    document.getElementById("mobile-menu-btn").addEventListener("click", () => mobileMenu.classList.toggle("hidden"));
+    document.querySelectorAll(".mobile-nav-link").forEach((a) => a.addEventListener("click", () => mobileMenu.classList.add("hidden")));
 
-        const drawSpectrum = () => {
-          requestAnimationFrame(drawSpectrum);
-          const w = window.innerWidth;
-          const h = 14;
-          ctx2d.clearRect(0, 0, w, h);
+    // GMT+7 Clock
+    const clockEl = document.getElementById("vn-clock");
+    const tickClock = () => {
+      clockEl.textContent = new Intl.DateTimeFormat("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+      }).format(new Date());
+    };
+    tickClock();
+    setInterval(tickClock, 1000);
 
-          if (bgm.paused) return;
+    // Typing Role
+    const roleEl = document.getElementById("typing-role");
+    let ri = 0, ci = 0;
+    setInterval(() => {
+      roleEl.textContent = ROLES_LIST[ri].slice(0, ++ci);
+      if (ci > ROLES_LIST[ri].length + 14) { ci = 0; ri = (ri + 1) % ROLES_LIST.length; }
+    }, 85);
 
-          let hasSignal = false;
-          if (analyser) {
-            analyser.getByteFrequencyData(freqData);
-            for (let i = 0; i < 16; i++) {
-              if (freqData[i] > 2) {
-                hasSignal = true;
-                break;
-              }
-            }
-          }
+    // One-shot Reveal
+    const revObs = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("is-visible"); revObs.unobserve(e.target); }
+    }), { threshold: 0.08 });
+    document.querySelectorAll(".reveal").forEach((el) => revObs.observe(el));
 
-          phase += 0.065;
-          const step = w / bars;
+    // Like Counter
+    document.getElementById("like-btn").addEventListener("click", () => {
+      siteConfig.likes = (siteConfig.likes || 0) + 1;
+      document.getElementById("like-count-display").textContent = siteConfig.likes;
+      setDoc(pubDoc("site_config", "main"), { likes: increment(1) }, { merge: true }).catch(() => {});
+    });
 
-          for (let i = 0; i < bars; i++) {
-            const amp = hasSignal
-              ? freqData[i % freqData.length] / 255
-              : (Math.sin(phase + i * 0.45) * 0.35 + 0.42) * (0.5 + 0.5 * Math.cos(phase * 0.6 - i * 0.22));
-            const barH = Math.max(1, amp * (h - 2));
-            const x = i * step + step * 0.38;
-            ctx2d.fillStyle = 'rgba(44, 74, 143, 0.38)';
-            ctx2d.fillRect(x, 0, Math.max(1.5, step * 0.14), barH);
-          }
-        };
-        requestAnimationFrame(drawSpectrum);
-      })();
+    // Firestore Realtime Visits & Config
+    const cfgRef = pubDoc("site_config", "main");
+    (async () => {
+      if (!sessionStorage.getItem("hnn_visited")) {
+        sessionStorage.setItem("hnn_visited", "1");
+        try {
+          const snap = await getDoc(cfgRef);
+          if (!snap.exists()) await setDoc(cfgRef, { ...siteConfig, visits: 1, likes: 0 });
+          else await updateDoc(cfgRef, { visits: increment(1) });
+        } catch {}
+      }
     })();
+
+    onSnapshot(cfgRef, (snap) => {
+      if (snap.exists()) {
+        siteConfig = { ...siteConfig, ...snap.data() };
+        renderSiteConfig();
+      }
+    }, () => {});
   </script>
 </body>
 </html>

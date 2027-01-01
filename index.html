@@ -4,12 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Hoàng Nhật Nam // Personal Hub</title>
-  <meta name="description" content="Trang cá nhân và không gian kết nối trực tiếp của Hoàng Nhật Nam." />
+  <meta name="description" content="Trang cá nhân, phòng trưng bày tương tác và không gian kết nối trực tiếp 1-1 của Hoàng Nhật Nam." />
 
+  <!-- Fonts: Editorial Sans + Mono + Newsreader & Courier Prime (cho chế độ Stationery) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -20,67 +22,112 @@
             sans: ['"Be Vietnam Pro"', 'sans-serif'],
             display: ['"Space Grotesk"', '"Be Vietnam Pro"', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace'],
+            serifEditorial: ['"Newsreader"', 'Georgia', 'serif'],
+            typewriter: ['"Courier Prime"', '"JetBrains Mono"', 'monospace'],
           }
         }
       }
     };
   </script>
 
+  <!-- GSAP 3.12.5 cho MasonryGallery -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+
   <style>
-    /* ========= PALETTE: MATURE EDITORIAL (HỢP NỀN HOA TRẦM) ========= */
+    /* =====================================================================
+       1. HỆ MÀU: 4 BẢNG MÀU DARK LIQUID GLASS + 1 CHẾ ĐỘ WARM STATIONERY
+       ===================================================================== */
     :root {
       --bg-base: #07060a;
-      --accent: #e0b1be;          /* Dusty Rose */
+      --bg-secondary: #0c0a11;
+      --ink: #f4f1f5;
+      --ink-secondary: rgba(226, 222, 232, 0.82);
+      --ink-muted: rgba(186, 180, 198, 0.65);
+      --hairline: rgba(255, 255, 255, 0.14);
+      --accent: #e0b1be;           /* Dusty Rose */
       --accent-rgb: 224, 177, 190;
-      --accent-secondary: #a594b8;/* Soft Mauve */
+      --accent-secondary: #a594b8; /* Soft Mauve */
       --accent-glow: rgba(224, 177, 190, 0.28);
       --accent-soft: rgba(224, 177, 190, 0.13);
+      --glass-blur: 26px;
+      --glass-tint: 0.11;
+      --glass-rim: 0.44;
+      --radius-card: 1.65rem;
+      --radius-pill: 999px;
+      --radius-btn: 0.95rem;
     }
+
     [data-theme="pearl"] {
-      --accent: #e7ddd3;          /* Champagne Pearl */
+      --accent: #e7ddd3;
       --accent-rgb: 231, 221, 211;
       --accent-secondary: #b7a99a;
       --accent-glow: rgba(231, 221, 211, 0.26);
       --accent-soft: rgba(231, 221, 211, 0.13);
     }
+
     [data-theme="slate"] {
-      --accent: #9db8cc;          /* Mist Slate */
+      --accent: #9db8cc;
       --accent-rgb: 157, 184, 204;
       --accent-secondary: #7f94b0;
       --accent-glow: rgba(157, 184, 204, 0.28);
       --accent-soft: rgba(157, 184, 204, 0.13);
     }
+
     [data-theme="sage"] {
-      --accent: #a6c4b5;          /* Muted Sage */
+      --accent: #a6c4b5;
       --accent-rgb: 166, 196, 181;
       --accent-secondary: #7da398;
       --accent-glow: rgba(166, 196, 181, 0.26);
       --accent-soft: rgba(166, 196, 181, 0.13);
     }
 
+    /* Warm Stationery Spec: #EFE9DD / #E5DED0 / #141C2B / #2C4A8F, 0 radius, no glow/gradient */
+    [data-theme="stationery"] {
+      --bg-base: #EFE9DD;
+      --bg-secondary: #E5DED0;
+      --ink: #141C2B;
+      --ink-secondary: #4A5364;
+      --ink-muted: #767E8C;
+      --hairline: rgba(20, 28, 43, 0.16);
+      --accent: #2C4A8F;
+      --accent-rgb: 44, 74, 143;
+      --accent-secondary: #2C4A8F;
+      --accent-glow: transparent;
+      --accent-soft: transparent;
+      --radius-card: 0px;
+      --radius-pill: 0px;
+      --radius-btn: 0px;
+    }
+
     *, *::before, *::after { box-sizing: border-box; }
+
     html, body {
       margin: 0; padding: 0;
       background-color: var(--bg-base);
-      color: #f4f1f5;
+      color: var(--ink);
       font-family: 'Be Vietnam Pro', sans-serif;
       overflow-x: hidden;
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.45s ease, color 0.35s ease;
     }
-    section[id] { scroll-margin-top: 96px; }
 
-    /* ========= CUSTOM FLORAL BLURRED BACKGROUND ========= */
+    section[id] { scroll-margin-top: 84px; }
+
+    /* =====================================================================
+       2. NỀN HOA MỜ + LIQUID ETHER WEBGL + BOKEH
+       ===================================================================== */
     .bg-wallpaper-wrap {
       position: fixed; inset: 0; z-index: -3; overflow: hidden; pointer-events: none;
       background-color: var(--bg-base);
+      transition: opacity 0.5s ease;
     }
     .bg-wallpaper-img {
       position: absolute; inset: -32px;
       background-image: url('./bg.jpg');
       background-size: cover;
       background-position: center;
-      filter: blur(18px) saturate(1.12) brightness(0.46);
+      filter: blur(18px) saturate(1.12) brightness(0.42);
       transform: scale(1.06);
       will-change: transform;
       animation: bgBreathe 28s ease-in-out infinite alternate;
@@ -92,78 +139,104 @@
     .bg-vignette {
       position: absolute; inset: 0;
       background:
-        radial-gradient(circle at 20% 18%, rgba(var(--accent-rgb), 0.14), transparent 48%),
-        radial-gradient(circle at 82% 80%, rgba(120, 95, 138, 0.16), transparent 52%),
-        linear-gradient(180deg, rgba(7, 6, 10, 0.45) 0%, rgba(7, 6, 10, 0.62) 60%, rgba(7, 6, 10, 0.84) 100%);
+        radial-gradient(circle at 20% 18%, rgba(var(--accent-rgb), 0.13), transparent 48%),
+        radial-gradient(circle at 82% 80%, rgba(120, 95, 138, 0.15), transparent 52%),
+        linear-gradient(180deg, rgba(7, 6, 10, 0.45) 0%, rgba(7, 6, 10, 0.65) 60%, rgba(7, 6, 10, 0.88) 100%);
+    }
+
+    /* LiquidEther Three.js Layer */
+    #liquid-ether-wrap {
+      position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      opacity: 0.58;
+      mix-blend-mode: screen;
+      transition: opacity 0.5s ease;
+    }
+    #liquid-ether-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
     }
 
     #bokeh-canvas {
       position: fixed; inset: 0; width: 100%; height: 100%;
-      z-index: -1; pointer-events: none; transition: opacity 0.45s ease;
+      z-index: -1; pointer-events: none;
+      transition: opacity 0.45s ease;
     }
 
-    body.perf-mode #bokeh-canvas { opacity: 0 !important; }
+    /* Chế độ mượt (Performance Mode) */
+    body.perf-mode #bokeh-canvas,
+    body.perf-mode #liquid-ether-wrap,
+    body.perf-mode #travelling-artifact { opacity: 0 !important; visibility: hidden !important; }
     body.perf-mode .bg-wallpaper-img { animation: none !important; filter: blur(10px) brightness(0.42); }
     body.perf-mode .liquid-glass,
-    body.perf-mode .liquid-nav {
+    body.perf-mode .liquid-nav,
+    body.perf-mode .dock-panel {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
-      background: rgba(16, 14, 21, 0.9) !important;
+      background: rgba(16, 14, 21, 0.92) !important;
     }
+    body.perf-mode .liquid-glass::before,
+    body.perf-mode .liquid-glass::after { display: none !important; }
 
     /* Scroll Progress */
     #scroll-progress {
-      position: fixed; top: 0; left: 0; height: 2px; width: 0%; z-index: 100;
+      position: fixed; top: 0; left: 0; height: 2px; width: 0%; z-index: 120;
       background: linear-gradient(90deg, transparent, var(--accent), var(--accent-secondary));
       box-shadow: 0 0 10px var(--accent-glow);
       transition: width 0.08s linear;
     }
 
-    /* ========= TRUE iOS LIQUID GLASS ========= */
+    /* =====================================================================
+       3. APPLE LIQUID GLASS (OPTICAL EDGE / RIM / BASE REFRACTION)
+       ===================================================================== */
     .liquid-nav {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03));
       border: 1px solid rgba(255, 255, 255, 0.16);
-      border-top-color: rgba(255, 255, 255, 0.34);
-      backdrop-filter: blur(28px) saturate(190%) brightness(1.06);
-      -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.06);
+      border-top-color: rgba(255, 255, 255, 0.36);
+      backdrop-filter: blur(var(--glass-blur)) saturate(195%) brightness(1.06);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(195%) brightness(1.06);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.32),
-        0 14px 36px -12px rgba(0, 0, 0, 0.55);
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        0 14px 36px -12px rgba(0, 0, 0, 0.56);
     }
 
     .liquid-glass {
       position: relative;
       background: linear-gradient(
         152deg,
-        rgba(255, 255, 255, 0.12) 0%,
-        rgba(255, 255, 255, 0.045) 45%,
-        rgba(255, 255, 255, 0.02) 78%,
-        rgba(var(--accent-rgb), 0.06) 100%
+        rgba(255, 255, 255, var(--glass-tint)) 0%,
+        rgba(255, 255, 255, 0.04) 46%,
+        rgba(255, 255, 255, 0.018) 78%,
+        rgba(var(--accent-rgb), 0.065) 100%
       );
       border: 1px solid rgba(255, 255, 255, 0.17);
-      border-top-color: rgba(255, 255, 255, 0.38);
+      border-top-color: rgba(255, 255, 255, var(--glass-rim));
       border-left-color: rgba(255, 255, 255, 0.24);
-      border-radius: 1.75rem;
-      backdrop-filter: blur(28px) saturate(190%) brightness(1.06);
-      -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.06);
+      border-radius: var(--radius-card);
+      backdrop-filter: blur(var(--glass-blur)) saturate(195%) brightness(1.06);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(195%) brightness(1.06);
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
-        inset 0 -1px 2px rgba(255, 255, 255, 0.08),
-        inset 0 18px 34px -18px rgba(255, 255, 255, 0.14),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.44),
+        inset 0 -1.5px 3px rgba(255, 255, 255, 0.08),
+        inset 1px 0 1px rgba(255, 255, 255, 0.14),
+        inset 0 22px 38px -20px rgba(255, 255, 255, 0.15),
         0 20px 44px -16px rgba(0, 0, 0, 0.62);
       overflow: hidden;
       transition: border-color 0.45s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
       --mx: 50%;
       --my: 50%;
     }
-    /* Liquid Sheen bám chuột mềm mại */
+    /* Liquid Optical Refraction Sheen bám chuột */
     .liquid-glass::before {
       content: "";
       position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-      background: radial-gradient(380px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.13), rgba(var(--accent-rgb), 0.07) 38%, transparent 68%);
-      opacity: 0; transition: opacity 0.5s ease; z-index: 0;
+      background:
+        radial-gradient(360px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.15), rgba(var(--accent-rgb), 0.08) 36%, transparent 68%),
+        linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 22%, transparent 78%, rgba(var(--accent-rgb), 0.07) 100%);
+      opacity: 0; transition: opacity 0.45s ease; z-index: 0;
     }
-    /* Soft CC Light Sweep lướt chậm qua thẻ */
+    /* Soft CC Light Sweep lướt chậm qua mặt kính */
     .liquid-glass::after {
       content: "";
       position: absolute; top: -40%; left: -145%; width: 95%; height: 180%;
@@ -171,7 +244,7 @@
         112deg,
         transparent 12%,
         rgba(255, 255, 255, 0.03) 34%,
-        rgba(255, 255, 255, 0.11) 50%,
+        rgba(255, 255, 255, 0.12) 50%,
         rgba(255, 255, 255, 0.03) 66%,
         transparent 88%
       );
@@ -183,11 +256,11 @@
     @media (hover: hover) {
       .liquid-glass:hover {
         border-color: rgba(255, 255, 255, 0.28);
-        border-top-color: rgba(255, 255, 255, 0.52);
+        border-top-color: rgba(255, 255, 255, 0.56);
         box-shadow:
-          inset 0 1.5px 1px rgba(255, 255, 255, 0.52),
-          inset 0 -1px 2px rgba(255, 255, 255, 0.12),
-          inset 0 22px 38px -18px rgba(255, 255, 255, 0.18),
+          inset 0 1.5px 1px rgba(255, 255, 255, 0.54),
+          inset 0 -1.5px 3px rgba(255, 255, 255, 0.12),
+          inset 0 22px 38px -18px rgba(255, 255, 255, 0.2),
           0 26px 52px -18px rgba(0, 0, 0, 0.72),
           0 0 36px -16px var(--accent-glow);
       }
@@ -196,11 +269,13 @@
     }
     .liquid-glass > * { position: relative; z-index: 2; }
 
-    /* ========= SOFT & SLOW CC LIGHT SWEEP (TITLE + BUTTON) ========= */
+    /* =====================================================================
+       4. TYPOGRAPHY, BUTTONS & KINETIC H3 PER-LETTER BLUR-SLIDE-FADE
+       ===================================================================== */
     .hero-name {
-      font-size: clamp(2.35rem, 6vw, 4.4rem);
+      font-size: clamp(2.15rem, 4.8vw, 4.25rem);
       line-height: 1.08;
-      letter-spacing: -0.032em;
+      letter-spacing: -0.025em;
       background: linear-gradient(
         112deg,
         #ece7ec 0%,
@@ -222,14 +297,68 @@
       50% { background-position: 0% 50%; }
     }
 
-    .section-title { font-size: clamp(1.6rem, 3.4vw, 2.35rem); line-height: 1.2; letter-spacing: -0.025em; }
+    .editorial-italic {
+      font-family: 'Newsreader', Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      color: var(--accent);
+      -webkit-text-fill-color: var(--accent);
+    }
 
+    .section-title {
+      font-size: clamp(1.6rem, 3.3vw, 2.35rem);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+    }
+
+    /* H3 Kinetic Component (Tailwind + Per-letter Fade, Slide-Up, Blur-Reduce) */
+    .kinetic-h3 {
+      line-height: 1.32;
+      padding-block: 0.1em;
+      transition: color 0.35s ease;
+    }
+    .kinetic-h3:hover { color: var(--accent); }
+    .kh3-word {
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .kh3-char {
+      display: inline-block;
+      will-change: transform, opacity, filter;
+    }
+    html.motion-ready .kinetic-h3 .kh3-char {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0);
+      filter: blur(9px);
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms),
+        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms),
+        filter 0.75s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms);
+    }
+    html.motion-ready .kinetic-h3.is-visible .kh3-char {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      filter: blur(0px);
+    }
+    html.motion-ready .kinetic-h3.settled .kh3-char {
+      filter: none;
+      will-change: auto;
+    }
+    body.perf-mode .kinetic-h3 .kh3-char {
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+      transition: none !important;
+    }
+
+    /* Buttons */
     .btn-primary {
       position: relative; overflow: hidden;
       background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
       color: #130f16; font-weight: 700;
+      border-radius: var(--radius-btn);
       box-shadow: 0 10px 26px -10px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease, background-color 0.25s ease;
     }
     .btn-primary:hover { transform: translateY(-1.5px); filter: brightness(1.05); }
     .cc-sweep-btn::after {
@@ -248,245 +377,823 @@
 
     .btn-glass {
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-top-color: rgba(255, 255, 255, 0.3);
-      color: #f4f1f5;
+      border: 1px solid var(--hairline);
+      border-top-color: rgba(255, 255, 255, 0.28);
+      border-radius: var(--radius-btn);
+      color: var(--ink);
       backdrop-filter: blur(16px);
       transition: all 0.3s ease;
     }
-    .btn-glass:hover { border-color: rgba(var(--accent-rgb), 0.55); background: rgba(var(--accent-rgb), 0.12); }
+    .btn-glass:hover { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.12); }
+
+    /* =====================================================================
+       5. SPREAD WORDMARK, TRAVELLING ARTIFACT & HAIRLINE EDITORIAL ROWS
+       ===================================================================== */
+    .spread-wordmark {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      width: 102%;
+      margin-left: -1%;
+      font-family: 'Newsreader', 'Space Grotesk', serif;
+      font-weight: 500;
+      font-size: clamp(2.8rem, 11.2vw, 9.6rem);
+      line-height: 0.78;
+      letter-spacing: -0.04em;
+      user-select: none;
+      pointer-events: none;
+      color: rgba(255, 255, 255, 0.13);
+      transform: translateY(0.16em);
+      will-change: transform;
+    }
+    .spread-wordmark .wm-char {
+      display: inline-block;
+      will-change: transform, opacity;
+      transition: color 0.35s ease;
+    }
+
+    /* Single Fixed Travelling Object */
+    #travelling-artifact {
+      position: fixed;
+      top: 0; left: 0;
+      width: clamp(110px, 14vw, 185px);
+      height: clamp(110px, 14vw, 185px);
+      z-index: 15;
+      pointer-events: none;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 24px 32px rgba(0, 0, 0, 0.45));
+      visibility: hidden;
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #travelling-artifact { display: none !important; }
+    }
+
+    /* Hairline Editorial Rows */
+    .hairline-row {
+      border-top: 1px solid var(--hairline);
+      padding-block: 1rem;
+      display: grid;
+      grid-template-columns: minmax(90px, 140px) 1fr auto;
+      gap: 0.75rem 1.25rem;
+      align-items: baseline;
+    }
+    .hairline-row:last-child { border-bottom: 1px solid var(--hairline); }
+    @media (max-width: 640px) {
+      .hairline-row { grid-template-columns: 1fr auto; }
+      .hairline-row .row-desc { grid-column: 1 / -1; order: 3; }
+    }
+
+    /* Variant Picker (aria-pressed) */
+    .variant-btn {
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-btn);
+      padding: 0.55rem 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+    }
+    .variant-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.1);
+    }
+
+    /* =====================================================================
+       6. ONE-SHOT REVEALS (SCOPED TO .motion-ready)
+       ===================================================================== */
+    html.motion-ready .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.motion-ready .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
 
     /* Orbit Rings */
     .orbit-ring { animation: spinOrbit 26s linear infinite; }
     .orbit-ring-reverse { animation: spinOrbit 36s linear infinite reverse; }
     @keyframes spinOrbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-    /* Reveal */
-    .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1); }
-    .reveal.is-visible { opacity: 1; transform: translateY(0); }
-
     /* Equalizer Bars */
     .eq-bar {
-      width: 3px; height: 5px; border-radius: 999px;
-      background: linear-gradient(180deg, var(--accent), var(--accent-secondary));
-      transition: height 0.25s ease;
+      width: 2.5px; height: 4px; border-radius: 999px;
+      background: var(--accent);
+      transition: height 0.22s ease;
     }
-    .eq-playing .eq-bar { animation: eqBounce 1.05s ease-in-out infinite alternate; }
-    .eq-playing .eq-bar:nth-child(2) { animation-delay: 0.2s; }
-    .eq-playing .eq-bar:nth-child(3) { animation-delay: 0.42s; }
-    .eq-playing .eq-bar:nth-child(4) { animation-delay: 0.14s; }
-    @keyframes eqBounce { 0% { height: 4px; opacity: 0.5; } 100% { height: 15px; opacity: 1; } }
+    .eq-playing .eq-bar { animation: eqBounce 0.95s ease-in-out infinite alternate; }
+    .eq-playing .eq-bar:nth-child(2) { animation-delay: 0.18s; }
+    .eq-playing .eq-bar:nth-child(3) { animation-delay: 0.38s; }
+    .eq-playing .eq-bar:nth-child(4) { animation-delay: 0.12s; }
+    @keyframes eqBounce { 0% { height: 4px; opacity: 0.5; } 100% { height: 14px; opacity: 1; } }
 
     .vol-slider {
       -webkit-appearance: none; appearance: none;
-      width: 58px; height: 3px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.2); outline: none; cursor: pointer;
+      width: 96px; height: 3px; border-radius: 999px;
+      background: var(--hairline); outline: none; cursor: pointer;
     }
     .vol-slider::-webkit-slider-thumb {
-      -webkit-appearance: none; width: 10px; height: 10px; border-radius: 50%;
+      -webkit-appearance: none; width: 11px; height: 11px; border-radius: 50%;
       background: var(--accent); cursor: pointer;
+    }
+
+    /* =====================================================================
+       7. MAGNIFICATION DOCK (SPRING PHYSICS)
+       ===================================================================== */
+    #mac-dock-wrap {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      pointer-events: none;
+      max-width: calc(100vw - 16px);
+    }
+    .dock-panel {
+      pointer-events: auto;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 60px;
+      padding: 0 12px 8px 12px;
+      border-radius: 22px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.035));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-top-color: rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(28px) saturate(195%) brightness(1.06);
+      -webkit-backdrop-filter: blur(28px) saturate(195%) brightness(1.06);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
+        0 18px 42px -12px rgba(0, 0, 0, 0.72);
+    }
+    .dock-item {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top-color: rgba(255, 255, 255, 0.34);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 14px -6px rgba(0, 0, 0, 0.5);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .dock-item:hover,
+    .dock-item:focus-visible {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.16);
+      outline: none;
+    }
+    .dock-item svg { width: 46%; height: 46%; pointer-events: none; }
+    .dock-tooltip {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translate(-50%, 4px);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      white-space: nowrap;
+      color: var(--ink);
+      background: rgba(14, 12, 19, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .dock-item:hover .dock-tooltip,
+    .dock-item:focus-visible .dock-tooltip {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .dock-sep {
+      width: 1px;
+      height: 28px;
+      align-self: center;
+      background: var(--hairline);
+      margin-inline: 2px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 640px) {
+      .dock-panel {
+        height: 54px;
+        gap: 6px;
+        padding: 0 8px 6px 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .dock-panel::-webkit-scrollbar { display: none; }
+      .dock-item { width: 40px !important; height: 40px !important; }
+      .dock-tooltip { display: none; }
+    }
+
+    /* =====================================================================
+       8. MASONRY GALLERY
+       ===================================================================== */
+    .masonry-card {
+      position: absolute;
+      top: 0; left: 0;
+      overflow: hidden;
+      cursor: pointer;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.04);
+      will-change: transform, width, height, opacity, filter;
+      box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.6);
+    }
+    .masonry-card .color-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(45deg, rgba(var(--accent-rgb), 0.38), rgba(165, 148, 184, 0.32));
+      opacity: 0;
+      pointer-events: none;
+    }
+    .masonry-card .masonry-caption {
+      position: absolute; inset-inline: 0; bottom: 0;
+      padding: 1rem 1rem 0.85rem;
+      background: linear-gradient(to top, rgba(7, 6, 10, 0.82), transparent);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .masonry-card:hover .masonry-caption { opacity: 1; transform: translateY(0); }
+
+    /* =====================================================================
+       9. WARM STATIONERY OVERRIDES (TUÂN THỦ NGHIÊM SPEC GIẤY ẤM & GÓC VUÔNG)
+       ===================================================================== */
+    [data-theme="stationery"] body,
+    [data-theme="stationery"] {
+      background-color: #EFE9DD !important;
+      color: #141C2B !important;
+      font-family: 'Courier Prime', 'JetBrains Mono', monospace !important;
+    }
+    [data-theme="stationery"] .bg-wallpaper-wrap,
+    [data-theme="stationery"] #liquid-ether-wrap,
+    [data-theme="stationery"] #bokeh-canvas {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    [data-theme="stationery"] h1,
+    [data-theme="stationery"] h2,
+    [data-theme="stationery"] h3,
+    [data-theme="stationery"] .font-display {
+      font-family: 'Newsreader', Georgia, serif !important;
+      letter-spacing: -0.02em !important;
+      color: #141C2B !important;
+    }
+    [data-theme="stationery"] .hero-name {
+      background: none !important;
+      -webkit-background-clip: border-box !important;
+      background-clip: border-box !important;
+      color: #141C2B !important;
+      animation: none !important;
+    }
+    [data-theme="stationery"] p,
+    [data-theme="stationery"] .font-mono,
+    [data-theme="stationery"] label,
+    [data-theme="stationery"] input,
+    [data-theme="stationery"] textarea,
+    [data-theme="stationery"] select {
+      font-family: 'Courier Prime', 'JetBrains Mono', monospace !important;
+      letter-spacing: 0.05em;
+      line-height: 1.85;
+    }
+    /* Cấm bo góc, bóng đổ, gradient, glow ở mọi thành phần trừ vật thể cut-out */
+    [data-theme="stationery"] *:not(#travelling-artifact):not(#travelling-artifact *) {
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    [data-theme="stationery"] .liquid-nav,
+    [data-theme="stationery"] .dock-panel {
+      background: rgba(239, 233, 221, 0.9) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      border: 1px solid rgba(20, 28, 43, 0.16) !important;
+    }
+    [data-theme="stationery"] .liquid-glass {
+      background: #E5DED0 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1px solid rgba(20, 28, 43, 0.16) !important;
+    }
+    [data-theme="stationery"] .liquid-glass::before,
+    [data-theme="stationery"] .liquid-glass::after,
+    [data-theme="stationery"] .cc-sweep-btn::after { display: none !important; }
+    /* Xanh mực #2C4A8F CHỈ dùng cho chữ, kẻ viền, nét vẽ — KHÔNG tô nền */
+    [data-theme="stationery"] .btn-primary {
+      background: #141C2B !important;
+      color: #EFE9DD !important;
+      border: 1px solid #141C2B !important;
+    }
+    [data-theme="stationery"] .btn-primary:hover {
+      background: transparent !important;
+      color: #2C4A8F !important;
+      border-color: #2C4A8F !important;
+    }
+    [data-theme="stationery"] .btn-glass,
+    [data-theme="stationery"] .dock-item,
+    [data-theme="stationery"] .variant-btn {
+      background: transparent !important;
+      color: #141C2B !important;
+      border: 1px solid rgba(20, 28, 43, 0.22) !important;
+    }
+    [data-theme="stationery"] .dock-item:hover,
+    [data-theme="stationery"] .variant-btn[aria-pressed="true"],
+    [data-theme="stationery"] .btn-glass:hover {
+      background: transparent !important;
+      color: #2C4A8F !important;
+      border-color: #2C4A8F !important;
+    }
+    [data-theme="stationery"] #scroll-progress {
+      background: #2C4A8F !important;
+      height: 1.5px;
+    }
+    [data-theme="stationery"] .spread-wordmark {
+      color: rgba(20, 28, 43, 0.18) !important;
+    }
+    [data-theme="stationery"] .text-white,
+    [data-theme="stationery"] .text-slate-100,
+    [data-theme="stationery"] .text-slate-200,
+    [data-theme="stationery"] .text-slate-200\/85,
+    [data-theme="stationery"] .text-slate-200\/90 { color: #141C2B !important; }
+    [data-theme="stationery"] .text-slate-300,
+    [data-theme="stationery"] .text-slate-300\/80,
+    [data-theme="stationery"] .text-slate-400 { color: #4A5364 !important; }
+    [data-theme="stationery"] .bg-black\/25,
+    [data-theme="stationery"] .bg-black\/30,
+    [data-theme="stationery"] .bg-black\/35,
+    [data-theme="stationery"] .bg-black\/40,
+    [data-theme="stationery"] .bg-white\/5,
+    [data-theme="stationery"] .bg-white\/8,
+    [data-theme="stationery"] .bg-white\/10,
+    [data-theme="stationery"] .bg-white\/12,
+    [data-theme="stationery"] .bg-white\/\[0\.04\],
+    [data-theme="stationery"] .bg-white\/\[0\.05\] {
+      background: rgba(20, 28, 43, 0.04) !important;
+    }
+    [data-theme="stationery"] .hero-surface {
+      background-color: #E5DED0 !important;
+      border-bottom: 1px solid rgba(20, 28, 43, 0.16);
+    }
+    [data-theme="stationery"] .masonry-card .color-overlay { display: none !important; }
+    [data-theme="stationery"] .dock-tooltip {
+      background: #EFE9DD !important;
+      color: #141C2B !important;
+      border-color: rgba(20, 28, 43, 0.25) !important;
+    }
+    [data-theme="stationery"] #admin-panel-modal {
+      background: #EFE9DD !important;
+    }
+    [data-theme="stationery"] .toast-item {
+      background: #141C2B !important;
+      color: #EFE9DD !important;
+      border-color: #141C2B !important;
+    }
+    [data-theme="stationery"] .chat-bubble-self {
+      background: #141C2B !important;
+      color: #EFE9DD !important;
     }
 
     /* Toast */
     #toast-container {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 200;
+      position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); z-index: 200;
       display: flex; flex-direction: column; gap: 8px; pointer-events: none;
     }
     .toast-item {
       pointer-events: auto;
-      background: rgba(16, 13, 21, 0.88);
+      background: rgba(16, 13, 21, 0.9);
       backdrop-filter: blur(20px);
       border: 1px solid rgba(var(--accent-rgb), 0.45);
-      color: #f4f1f5; padding: 10px 18px; border-radius: 999px; font-size: 0.82rem;
+      color: #f4f1f5; padding: 9px 18px; border-radius: var(--radius-pill); font-size: 0.8rem;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
     }
   </style>
 </head>
 
 <body class="selection:bg-[var(--accent)] selection:text-[#130f16]">
+  <!-- Scroll Progress -->
   <div id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- Nền ảnh hoa mẫu đơn mờ + ánh sáng trầm -->
+  <!-- Layer -3: Nền hoa mẫu đơn mờ -->
   <div class="bg-wallpaper-wrap" aria-hidden="true">
     <div class="bg-wallpaper-img"></div>
     <div class="bg-vignette"></div>
   </div>
+
+  <!-- Layer -2: Three.js LiquidEther Fluid Simulation -->
+  <div id="liquid-ether-wrap" aria-hidden="true"></div>
+
+  <!-- Layer -1: Bokeh Dust nhẹ -->
   <canvas id="bokeh-canvas" aria-hidden="true"></canvas>
 
-  <!-- Navbar Liquid Glass -->
-  <header class="fixed top-0 inset-x-0 z-50 px-3 sm:px-5 pt-3">
-    <nav class="liquid-nav max-w-6xl mx-auto rounded-2xl px-3.5 sm:px-5 py-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <a href="#hero" class="flex items-center gap-2.5 shrink-0">
-          <span class="w-2.5 h-2.5 rounded-full bg-[var(--accent)] shadow-[0_0_10px_var(--accent-glow)]"></span>
-          <span class="font-mono font-semibold tracking-wider text-sm sm:text-base text-white">
-            HNNAM
-          </span>
-        </a>
-
-        <div class="hidden lg:flex items-center gap-1 text-sm font-medium text-slate-200/90">
-          <a href="#hero" class="px-3.5 py-2 rounded-xl hover:text-white hover:bg-white/10 transition">Trang chủ</a>
-          <a href="#bento" class="px-3.5 py-2 rounded-xl hover:text-white hover:bg-white/10 transition">Liên kết</a>
-          <a href="#direct-chat" class="px-3.5 py-2 rounded-xl hover:text-white hover:bg-white/10 transition">Nhắn tin</a>
-        </div>
-
-        <div class="flex items-center gap-1.5 sm:gap-2">
-          <!-- Bảng màu tinh tế -->
-          <div class="hidden sm:flex items-center gap-1.5 bg-white/5 border border-white/12 rounded-full px-2.5 py-1.5">
-            <button data-set-theme="rose" title="Dusty Rose" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#e0b1be] ring-2 ring-offset-2 ring-offset-[#120f17] ring-white cursor-pointer"></button>
-            <button data-set-theme="pearl" title="Champagne Pearl" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#e7ddd3] ring-offset-2 ring-offset-[#120f17] cursor-pointer"></button>
-            <button data-set-theme="slate" title="Mist Slate" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#9db8cc] ring-offset-2 ring-offset-[#120f17] cursor-pointer"></button>
-            <button data-set-theme="sage" title="Muted Sage" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#a6c4b5] ring-offset-2 ring-offset-[#120f17] cursor-pointer"></button>
-          </div>
-
-          <button id="perf-mode-btn" type="button" title="Bật/Tắt chế độ mượt" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/12 text-slate-200 cursor-pointer transition">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
-          </button>
-
-          <button id="nav-admin-btn" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/60 text-[var(--accent)] font-semibold text-xs cursor-pointer">
-            <span class="hidden md:inline">Admin</span>
-            <span id="nav-unread-badge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-mono">0</span>
-          </button>
-
-          <button id="nav-auth-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/8 hover:bg-white/15 border border-white/15 text-xs font-medium text-white cursor-pointer transition">
-            <span id="nav-auth-label" class="max-w-[100px] truncate">Đăng nhập</span>
-          </button>
-
-          <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-xl bg-white/5 border border-white/12 text-slate-100 cursor-pointer" aria-label="Menu">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
-          </button>
-        </div>
-      </div>
-
-      <div id="mobile-menu" class="hidden lg:hidden mt-3 pt-3 border-t border-white/10 flex-col gap-1">
-        <a href="#hero" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-sm text-slate-100 hover:bg-white/10">Trang chủ</a>
-        <a href="#bento" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-sm text-slate-100 hover:bg-white/10">Liên kết</a>
-        <a href="#direct-chat" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-sm text-slate-100 hover:bg-white/10">Nhắn tin Admin</a>
-      </div>
-    </nav>
-  </header>
-
-  <div id="guest-preview-banner" class="hidden fixed bottom-5 left-5 z-50 liquid-nav rounded-2xl px-4 py-2.5 flex items-center gap-3 text-xs">
-    <span class="text-[var(--accent)] font-semibold">Đang xem như Khách</span>
-    <button id="exit-guest-preview-btn" type="button" class="px-2.5 py-1 rounded-lg btn-primary text-[11px] cursor-pointer">Thoát</button>
+  <!-- Single Fixed Travelling Object (keyframed theo vị trí cuộn, đảo chiều khi cuộn ngược) -->
+  <div id="travelling-artifact" aria-hidden="true">
+    <svg viewBox="0 0 200 200" fill="none" class="w-full h-full">
+      <defs>
+        <linearGradient id="art-grad" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.9" />
+          <stop offset="100%" stop-color="var(--accent-secondary)" stop-opacity="0.35" />
+        </linearGradient>
+      </defs>
+      <!-- Khối đĩa quang học / âm thanh tối giản -->
+      <circle cx="100" cy="100" r="90" stroke="url(#art-grad)" stroke-width="1.4" stroke-dasharray="6 8" />
+      <circle cx="100" cy="100" r="72" stroke="var(--accent)" stroke-opacity="0.55" stroke-width="1" />
+      <circle cx="100" cy="100" r="54" fill="rgba(12,10,17,0.36)" stroke="var(--accent)" stroke-opacity="0.7" stroke-width="1.2" />
+      <path d="M52 100 C 66 74, 80 126, 94 100 C 106 78, 120 122, 134 100 C 140 90, 145 96, 148 100"
+            stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" fill="none" />
+      <circle cx="100" cy="100" r="5" fill="var(--accent)" />
+      <line x1="100" y1="10" x2="100" y2="28" stroke="var(--accent)" stroke-width="1.2" />
+      <line x1="100" y1="172" x2="100" y2="190" stroke="var(--accent)" stroke-width="1.2" />
+      <line x1="10" y1="100" x2="28" y2="100" stroke="var(--accent)" stroke-width="1.2" />
+      <line x1="172" y1="100" x2="190" y2="100" stroke="var(--accent)" stroke-width="1.2" />
+    </svg>
   </div>
 
-  <!-- MAIN -->
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-28 sm:pt-36 pb-28 space-y-24 sm:space-y-28">
-    <!-- HERO -->
-    <section id="hero" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-      <div class="lg:col-span-7 space-y-6 order-2 lg:order-1">
-        <div class="liquid-nav inline-flex flex-wrap items-center gap-2.5 px-4 py-1.5 rounded-full text-xs sm:text-sm">
-          <span class="flex items-center gap-2 font-medium text-white">
-            <span id="live-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span id="live-status-text">Online — Sẵn sàng sáng tạo</span>
-          </span>
-          <span class="text-white/25">|</span>
-          <span class="font-mono text-slate-200"><span id="vn-clock">--:--:--</span> GMT+7</span>
-        </div>
+  <!-- =====================================================================
+       NAVIGATION (58px FIXED, TRANSLUCENT BLUR + HAIRLINE)
+       ===================================================================== -->
+  <header class="fixed top-0 inset-x-0 z-50 px-3 sm:px-5 pt-2.5">
+    <nav class="liquid-nav max-w-6xl mx-auto h-[58px] rounded-2xl px-3.5 sm:px-5 flex items-center justify-between gap-2">
+      <a href="#hero" class="flex items-center gap-2 shrink-0">
+        <span class="font-serifEditorial font-semibold tracking-tight text-[19px] text-white">
+          HNNAM<span class="text-[var(--accent)]">.</span>
+        </span>
+      </a>
 
-        <div class="space-y-2">
-          <p class="font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-[var(--accent)]">Personal Hub</p>
-          <h1 class="hero-name font-display font-bold">Hoàng Nhật Nam</h1>
-        </div>
-
-        <div class="flex items-center gap-2 font-mono text-sm sm:text-base text-slate-200 min-h-[26px]">
-          <span class="text-[var(--accent)] font-bold">&gt;</span>
-          <span id="typing-role" class="font-medium"></span>
-        </div>
-
-        <p id="live-bio-text" class="text-slate-200/85 text-sm sm:text-base leading-relaxed max-w-2xl">
-          Đam mê công nghệ, âm nhạc, tự động hóa trình duyệt và tinh chỉnh giao diện chuẩn từng chi tiết.
-        </p>
-
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <a href="#direct-chat" class="btn-primary cc-sweep-btn inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm">Nhắn tin cho Nam</a>
-          <button id="like-btn" type="button" class="btn-glass inline-flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-semibold cursor-pointer">
-            <span class="text-[var(--accent)]">♥</span>
-            <span id="like-count-display" class="font-mono text-xs sm:text-sm">0</span>
-          </button>
-        </div>
+      <div class="hidden lg:flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-slate-200/90">
+        <a href="#hero" class="px-3 py-2 rounded-xl hover:text-[var(--accent)] transition">Trang chủ</a>
+        <a href="#bento" class="px-3 py-2 rounded-xl hover:text-[var(--accent)] transition">Liên kết</a>
+        <a href="#craft-demo" class="px-3 py-2 rounded-xl hover:text-[var(--accent)] transition">Trình diễn</a>
+        <a href="#gallery" class="px-3 py-2 rounded-xl hover:text-[var(--accent)] transition">Bộ sưu tập</a>
+        <a href="#measurements" class="px-3 py-2 rounded-xl hover:text-[var(--accent)] transition">Thông số</a>
+        <a href="#direct-chat" class="px-3 py-2 rounded-xl hover:text-[var(--accent)] transition">Nhắn tin</a>
       </div>
 
-      <!-- Profile Card Liquid Glass -->
-      <div class="lg:col-span-5 order-1 lg:order-2 flex justify-center">
-        <div class="liquid-glass tilt-card w-full max-w-sm p-6 sm:p-7 flex flex-col items-center text-center">
-          <div class="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center mb-5">
-            <svg class="orbit-ring absolute inset-0 w-full h-full" viewBox="0 0 220 220" fill="none">
-              <circle cx="110" cy="110" r="104" stroke="var(--accent)" stroke-opacity="0.38" stroke-width="1.2" stroke-dasharray="10 12" />
-            </svg>
-            <svg class="orbit-ring-reverse absolute inset-3 w-[calc(100%-24px)] h-[calc(100%-24px)]" viewBox="0 0 200 200" fill="none">
-              <circle cx="100" cy="100" r="92" stroke="var(--accent-secondary)" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="4 10" />
-            </svg>
-            <div class="relative w-36 h-36 sm:w-40 sm:h-40 rounded-full overflow-hidden border border-white/30 bg-black/40 flex items-center justify-center shadow-[0_12px_32px_rgba(0,0,0,0.5)]">
-              <img id="live-avatar-img" src="" alt="Hoàng Nhật Nam" class="hidden w-full h-full object-cover" />
-              <span id="live-avatar-fallback" class="font-display font-bold text-4xl text-[var(--accent)]">N</span>
-            </div>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- 4 bảng màu Liquid Glass + 1 chế độ Warm Stationery -->
+        <div class="hidden sm:flex items-center gap-1.5 bg-white/5 border border-[var(--hairline)] rounded-full px-2.5 py-1.5">
+          <button data-set-theme="rose" title="Dusty Rose (Liquid Glass)" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#e0b1be] ring-2 ring-offset-2 ring-offset-[#120f17] ring-white cursor-pointer"></button>
+          <button data-set-theme="pearl" title="Champagne Pearl (Liquid Glass)" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#e7ddd3] ring-offset-2 ring-offset-[#120f17] cursor-pointer"></button>
+          <button data-set-theme="slate" title="Mist Slate (Liquid Glass)" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#9db8cc] ring-offset-2 ring-offset-[#120f17] cursor-pointer"></button>
+          <button data-set-theme="sage" title="Muted Sage (Liquid Glass)" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#a6c4b5] ring-offset-2 ring-offset-[#120f17] cursor-pointer"></button>
+          <span class="w-px h-3 bg-[var(--hairline)] mx-0.5"></span>
+          <button data-set-theme="stationery" title="Warm Stationery (Giấy Ấm)" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#EFE9DD] border border-[#2C4A8F] ring-offset-2 ring-offset-[#120f17] cursor-pointer"></button>
+        </div>
+
+        <button id="perf-mode-btn" type="button" title="Bật/Tắt chế độ mượt" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-[var(--hairline)] text-slate-200 cursor-pointer transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+        </button>
+
+        <button id="nav-admin-btn" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/60 text-[var(--accent)] font-semibold text-xs cursor-pointer">
+          <span class="hidden md:inline">Admin</span>
+          <span id="nav-unread-badge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-mono">0</span>
+        </button>
+
+        <button id="nav-auth-btn" type="button" class="btn-glass inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium cursor-pointer">
+          <span id="nav-auth-label" class="max-w-[95px] truncate">Đăng nhập</span>
+        </button>
+
+        <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-xl bg-white/5 border border-[var(--hairline)] text-slate-100 cursor-pointer" aria-label="Menu">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden lg:hidden max-w-6xl mx-auto mt-2 liquid-nav rounded-2xl p-3 flex-col gap-1">
+      <a href="#hero" class="mobile-nav-link block px-3.5 py-2 rounded-xl text-sm text-slate-100 hover:bg-white/10">Trang chủ</a>
+      <a href="#bento" class="mobile-nav-link block px-3.5 py-2 rounded-xl text-sm text-slate-100 hover:bg-white/10">Liên kết & Hồ sơ</a>
+      <a href="#craft-demo" class="mobile-nav-link block px-3.5 py-2 rounded-xl text-sm text-slate-100 hover:bg-white/10">Trình diễn SVG</a>
+      <a href="#gallery" class="mobile-nav-link block px-3.5 py-2 rounded-xl text-sm text-slate-100 hover:bg-white/10">Bộ sưu tập</a>
+      <a href="#measurements" class="mobile-nav-link block px-3.5 py-2 rounded-xl text-sm text-slate-100 hover:bg-white/10">Thông số</a>
+      <a href="#direct-chat" class="mobile-nav-link block px-3.5 py-2 rounded-xl text-sm text-slate-100 hover:bg-white/10">Nhắn tin 1-1</a>
+      <div class="flex items-center gap-2 px-3.5 pt-2 mt-1 border-t border-[var(--hairline)]">
+        <span class="font-mono text-[11px] text-slate-300">Giao diện:</span>
+        <button data-set-theme="rose" class="theme-dot w-4 h-4 rounded-full bg-[#e0b1be] cursor-pointer"></button>
+        <button data-set-theme="pearl" class="theme-dot w-4 h-4 rounded-full bg-[#e7ddd3] cursor-pointer"></button>
+        <button data-set-theme="slate" class="theme-dot w-4 h-4 rounded-full bg-[#9db8cc] cursor-pointer"></button>
+        <button data-set-theme="sage" class="theme-dot w-4 h-4 rounded-full bg-[#a6c4b5] cursor-pointer"></button>
+        <button data-set-theme="stationery" class="theme-dot w-4 h-4 rounded-full bg-[#EFE9DD] border border-[#2C4A8F] cursor-pointer"></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Guest Preview Banner -->
+  <div id="guest-preview-banner" class="hidden fixed bottom-24 left-4 z-50 liquid-nav rounded-2xl px-4 py-2.5 flex items-center gap-3 text-xs">
+    <span class="text-[var(--accent)] font-semibold">Đang xem như Khách</span>
+    <button id="exit-guest-preview-btn" type="button" class="px-2.5 py-1 btn-primary text-[11px] cursor-pointer">Thoát</button>
+  </div>
+
+  <!-- =====================================================================
+       SECTION 01: HERO (FULL-VIEWPORT RHYTHM + SPEC STRIP + SPREAD WORDMARK)
+       ===================================================================== -->
+  <section id="hero" class="hero-surface relative min-h-[calc(100vh-12px)] pt-24 sm:pt-28 flex flex-col overflow-hidden">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-between">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center my-auto py-6">
+        <!-- Hero Copy -->
+        <div class="lg:col-span-7 space-y-5 order-2 lg:order-1">
+          <div class="liquid-nav inline-flex flex-wrap items-center gap-2.5 px-4 py-1.5 rounded-full text-xs">
+            <span class="flex items-center gap-2 font-medium text-white">
+              <span id="live-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="live-status-text">Online — Sẵn sàng sáng tạo</span>
+            </span>
+            <span class="text-white/25">|</span>
+            <span class="font-mono text-slate-200"><span id="vn-clock">--:--:--</span> GMT+7</span>
           </div>
 
-          <h2 class="font-display font-bold text-lg text-white">Hoàng Nhật Nam</h2>
-          <p class="font-mono text-xs text-slate-300/80 mt-0.5">@nnam • Ho Chi Minh City</p>
+          <div class="space-y-2">
+            <p class="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">Personal Hub // Edition 2027</p>
+            <h1 class="hero-name font-display font-bold">
+              Hoàng Nhật Nam <span class="editorial-italic block sm:inline font-normal">— tinh gọn & có chiều sâu.</span>
+            </h1>
+          </div>
 
-          <div class="w-full grid grid-cols-2 gap-2.5 mt-5 pt-4 border-t border-white/12 text-xs">
-            <div class="p-2.5 rounded-xl bg-white/[0.05] border border-white/10">
-              <div id="hero-visits-count" class="font-mono font-bold text-base text-[var(--accent)]">1</div>
-              <div class="text-slate-300/80 text-[11px]">Lượt ghé thăm</div>
+          <div class="flex items-center gap-2 font-mono text-sm text-slate-200 min-h-[26px]">
+            <span class="text-[var(--accent)] font-bold">&gt;</span>
+            <span id="typing-role" class="font-medium"></span>
+          </div>
+
+          <p id="live-bio-text" class="text-slate-200/85 text-sm sm:text-base leading-relaxed max-w-xl">
+            Đam mê công nghệ, âm nhạc, tự động hóa trình duyệt và tinh chỉnh giao diện chuẩn từng chi tiết.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#direct-chat" class="btn-primary cc-sweep-btn inline-flex items-center gap-2 px-6 py-3 text-sm">Nhắn tin cho Nam</a>
+            <a href="#craft-demo" class="btn-glass inline-flex items-center gap-2 px-5 py-3 text-sm font-medium">Xem trình diễn</a>
+            <button id="like-btn" type="button" class="btn-glass inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold cursor-pointer">
+              <span class="text-[var(--accent)]">♥</span>
+              <span id="like-count-display" class="font-mono text-xs sm:text-sm tabular-nums">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Profile Card Liquid Glass -->
+        <div class="lg:col-span-5 order-1 lg:order-2 flex justify-center">
+          <div class="liquid-glass tilt-card w-full max-w-sm p-6 sm:p-7 flex flex-col items-center text-center">
+            <div class="relative w-40 h-40 sm:w-48 sm:h-48 flex items-center justify-center mb-5">
+              <svg class="orbit-ring absolute inset-0 w-full h-full" viewBox="0 0 220 220" fill="none">
+                <circle cx="110" cy="110" r="104" stroke="var(--accent)" stroke-opacity="0.4" stroke-width="1.2" stroke-dasharray="10 12" />
+              </svg>
+              <svg class="orbit-ring-reverse absolute inset-3 w-[calc(100%-24px)] h-[calc(100%-24px)]" viewBox="0 0 200 200" fill="none">
+                <circle cx="100" cy="100" r="92" stroke="var(--accent-secondary)" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="4 10" />
+              </svg>
+              <div class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full overflow-hidden border border-[var(--hairline)] bg-black/40 flex items-center justify-center">
+                <img id="live-avatar-img" src="" alt="Hoàng Nhật Nam" class="hidden w-full h-full object-cover" />
+                <span id="live-avatar-fallback" class="font-display font-bold text-4xl text-[var(--accent)]">N</span>
+              </div>
             </div>
-            <div class="p-2.5 rounded-xl bg-white/[0.05] border border-white/10">
-              <div class="font-mono font-bold text-base text-white">Realtime</div>
-              <div class="text-slate-300/80 text-[11px]">Kết nối 1-1</div>
+
+            <h2 class="font-display font-bold text-lg text-white">Hoàng Nhật Nam</h2>
+            <p class="font-mono text-xs text-slate-300/80 mt-0.5">@nnam • Ho Chi Minh City</p>
+
+            <div class="w-full grid grid-cols-2 gap-2.5 mt-5 pt-4 border-t border-[var(--hairline)] text-xs">
+              <div class="p-2.5 rounded-xl bg-white/[0.05] border border-[var(--hairline)]">
+                <div id="hero-visits-count" class="font-mono font-bold text-base text-[var(--accent)] tabular-nums">1</div>
+                <div class="text-slate-300/80 text-[11px]">Lượt ghé thăm</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/[0.05] border border-[var(--hairline)]">
+                <div class="font-mono font-bold text-base text-white">Realtime</div>
+                <div class="text-slate-300/80 text-[11px]">Kết nối 1-1</div>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- BENTO -->
-    <section id="bento" class="space-y-8">
-      <div class="reveal">
-        <span class="font-mono text-xs uppercase tracking-[0.22em] text-[var(--accent)]">01 // Personal Hub</span>
-        <h2 class="section-title font-display font-bold text-white mt-1">Liên Kết & Thông Tin</h2>
+      <!-- Hairline Spec Strip (bottom of Hero) -->
+      <div class="mt-auto border-t border-[var(--hairline)] py-3.5 grid grid-cols-2 md:grid-cols-4 gap-3 font-mono text-[11px] uppercase tracking-[0.09em] text-slate-300/85">
+        <div><span class="text-[var(--accent)]">Múi giờ:</span> GMT+7 (HCM)</div>
+        <div><span class="text-[var(--accent)]">Kênh MXH:</span> 5 Nền tảng</div>
+        <div><span class="text-[var(--accent)]">Trò chuyện:</span> Firestore 1-1</div>
+        <div class="md:text-right"><span class="text-[var(--accent)]">Email:</span> hnnammusic@gmail.com</div>
       </div>
+    </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-5">
-        <article class="liquid-glass reveal md:col-span-6 lg:col-span-7 p-6 sm:p-7 space-y-3">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-mono font-medium">Thông báo từ Admin</div>
-          <h3 class="font-display text-xl sm:text-2xl font-bold text-white">Tinh gọn, chỉn chu & có chiều sâu</h3>
-          <p id="live-announcement-text" class="text-slate-200/85 text-sm sm:text-base leading-relaxed">
+    <!-- Full-Width Spread Wordmark (Revealed on load, spreads outward on scroll) -->
+    <div id="hero-wordmark" class="spread-wordmark" aria-hidden="true">
+      <span class="wm-char">H</span>
+      <span class="wm-char">N</span>
+      <span class="wm-char">N</span>
+      <span class="wm-char">A</span>
+      <span class="wm-char">M</span>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       MAIN CONTENT (SECTIONS 02 → 06)
+       ===================================================================== -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 sm:pt-28 pb-28 space-y-24 sm:space-y-32">
+
+    <!-- SECTION 02: ARGUMENT / PERSONAL HUB & SOCIALS -->
+    <section id="bento" class="space-y-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5 space-y-3 reveal">
+          <span class="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">01 // Personal Hub</span>
+          <h2 class="section-title font-display font-bold text-white">
+            Liên Kết & <span class="editorial-italic font-normal">Thông Tin</span>
+          </h2>
+          <p id="live-announcement-text" class="text-slate-200/85 text-sm leading-relaxed">
             Chào mừng bạn đến với trang cá nhân của Hoàng Nhật Nam. Đăng nhập để nhắn tin trực tiếp 1-1 với mình.
           </p>
-        </article>
+        </div>
 
-        <article class="liquid-glass reveal md:col-span-6 lg:col-span-5 p-6 sm:p-7 space-y-3 flex flex-col justify-center">
-          <div class="inline-flex w-fit items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-mono font-medium">Liên hệ công việc</div>
-          <p class="text-xs text-slate-300/80">Email trực tiếp</p>
-          <a href="mailto:hnnammusic@gmail.com" class="block font-mono text-sm sm:text-base text-[var(--accent)] hover:underline break-all">hnnammusic@gmail.com</a>
-        </article>
+        <!-- Two-Column Hairline Argument Rows -->
+        <div class="lg:col-span-7 reveal">
+          <div class="hairline-row">
+            <span class="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--accent)]">Tập trung</span>
+            <p class="row-desc text-sm text-slate-200/85">Tối ưu trải nghiệm trình duyệt, tự động hóa tác vụ và tinh chỉnh chi tiết giao diện.</p>
+            <span class="font-mono text-xs text-slate-300 tabular-nums">UI / JS</span>
+          </div>
+          <div class="hairline-row">
+            <span class="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--accent)]">Âm thanh</span>
+            <p class="row-desc text-sm text-slate-200/85">Phát nhạc nền trực tiếp trên trang với điều chỉnh âm lượng độc lập và bộ cân bằng nhịp.</p>
+            <span class="font-mono text-xs text-slate-300 tabular-nums">Audio Dock</span>
+          </div>
+          <div class="hairline-row">
+            <span class="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--accent)]">Liên hệ</span>
+            <p class="row-desc text-sm text-slate-200/85">Hộp thư công việc và trao đổi trực tiếp không qua trung gian.</p>
+            <a href="mailto:hnnammusic@gmail.com" class="font-mono text-xs text-[var(--accent)] hover:underline break-all">hnnammusic@gmail.com</a>
+          </div>
+        </div>
+      </div>
 
-        <div id="social-grid" class="md:col-span-6 lg:col-span-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+      <!-- Kinetic H3 + 5 Social Links -->
+      <div class="space-y-4">
+        <h3 data-kinetic-h3 class="kinetic-h3 font-display font-semibold text-xl sm:text-2xl tracking-tight text-white">
+          Kết nối qua 5 kênh chính thức
+        </h3>
+        <div id="social-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
       </div>
     </section>
 
-    <!-- DIRECT CHAT -->
-    <section id="direct-chat" class="space-y-8">
+    <!-- SECTION 03: SELF-DRAWING SVG DEMONSTRATION WITH VARIANT PICKER -->
+    <section id="craft-demo" class="space-y-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 reveal">
+        <div class="space-y-2">
+          <span class="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">02 // Interactive Demonstration</span>
+          <h2 class="section-title font-display font-bold text-white">
+            Đường Nét <span class="editorial-italic font-normal">Tự Vẽ</span>
+          </h2>
+          <h3 data-kinetic-h3 class="kinetic-h3 font-display font-medium text-base sm:text-lg tracking-tight text-slate-200/85">
+            Chọn một biến thể để quan sát nét vẽ SVG và thông số thay đổi đồng bộ
+          </h3>
+        </div>
+
+        <!-- Variant Picker (aria-pressed) -->
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Chọn biến thể trình diễn">
+          <button type="button" class="variant-btn" data-demo-variant="wave" aria-pressed="true">01 · Sóng Âm</button>
+          <button type="button" class="variant-btn" data-demo-variant="refract" aria-pressed="false">02 · Khúc Xạ</button>
+          <button type="button" class="variant-btn" data-demo-variant="flow" aria-pressed="false">03 · Tự Động</button>
+        </div>
+      </div>
+
+      <!-- Fixed Bordered Panel Holding the Self-Drawing SVG -->
+      <div id="demo-panel" class="liquid-glass reveal p-6 sm:p-8 space-y-6">
+        <div class="relative w-full h-56 sm:h-64 border border-[var(--hairline)] bg-black/25 flex items-center justify-center overflow-hidden">
+          <!-- Reference Grid Lines -->
+          <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-20" viewBox="0 0 800 260" preserveAspectRatio="none">
+            <line x1="0" y1="130" x2="800" y2="130" stroke="var(--hairline)" stroke-dasharray="4 6" />
+            <line x1="200" y1="0" x2="200" y2="260" stroke="var(--hairline)" stroke-dasharray="4 6" />
+            <line x1="400" y1="0" x2="400" y2="260" stroke="var(--hairline)" stroke-dasharray="4 6" />
+            <line x1="600" y1="0" x2="600" y2="260" stroke="var(--hairline)" stroke-dasharray="4 6" />
+          </svg>
+
+          <!-- THE SAME SVG PATH wired to all variants -->
+          <svg id="demo-svg" class="relative w-full h-full max-w-3xl px-4" viewBox="0 0 760 220" fill="none" aria-label="Đồ họa tự vẽ theo biến thể">
+            <path id="demo-draw-path"
+                  d="M 28 110 C 80 110, 92 42, 136 42 C 180 42, 192 178, 236 178 C 280 178, 294 26, 342 26 C 390 26, 404 194, 452 194 C 500 194, 514 56, 560 56 C 606 56, 618 152, 662 152 C 696 152, 710 110, 732 110"
+                  stroke="var(--accent)"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <!-- 3 Synchronized Monospaced Facts -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-[var(--hairline)] font-mono text-xs">
+          <div>
+            <div class="text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">Cấu trúc nét</div>
+            <div id="demo-fact-1" class="text-slate-100 mt-1">Harmonic Sine · 2.4px</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">Thời gian vẽ</div>
+            <div id="demo-fact-2" class="text-slate-100 mt-1 tabular-nums">2.0s · ease-out</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">Chiều dài đường SVG</div>
+            <div id="demo-fact-3" class="text-slate-100 mt-1 tabular-nums">Đang đo...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: GSAP MASONRY GALLERY -->
+    <section id="gallery" class="space-y-8">
+      <div class="flex flex-wrap items-end justify-between gap-4 reveal">
+        <div class="space-y-2">
+          <span class="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">03 // Visual Archive</span>
+          <h2 class="section-title font-display font-bold text-white">
+            Bộ Sưu Tập <span class="editorial-italic font-normal">Masonry</span>
+          </h2>
+          <h3 data-kinetic-h3 class="kinetic-h3 font-display font-medium text-base sm:text-lg tracking-tight text-slate-200/85">
+            Khung ảnh động GSAP tự cân cột — nhấn vào từng ảnh để xem phóng to
+          </h3>
+        </div>
+
+        <button id="masonry-shuffle-btn" type="button" class="btn-glass inline-flex items-center gap-2 px-4 py-2.5 text-xs font-mono uppercase tracking-[0.08em] cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Sắp xếp lại
+        </button>
+      </div>
+
+      <div id="masonry-container" class="relative w-full min-h-[320px]"></div>
+    </section>
+
+    <!-- SECTION 05: MEASUREMENTS (SINGLE-COLUMN TABULAR FIGURES, EVIDENCE-ONLY) -->
+    <section id="measurements" class="space-y-8">
+      <div class="reveal space-y-2">
+        <span class="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">04 // Specifications & Telemetry</span>
+        <h2 class="section-title font-display font-bold text-white">
+          Thông Số <span class="editorial-italic font-normal">Hệ Thống</span>
+        </h2>
+        <h3 data-kinetic-h3 class="kinetic-h3 font-display font-medium text-base sm:text-lg tracking-tight text-slate-200/85">
+          Các chỉ số thực tế đang chạy trực tiếp trên phiên hiện tại
+        </h3>
+      </div>
+
       <div class="reveal">
-        <span class="font-mono text-xs uppercase tracking-[0.22em] text-[var(--accent)]">02 // Direct Realtime Chat</span>
-        <h2 class="section-title font-display font-bold text-white mt-1">Nhắn Tin Trực Tiếp</h2>
+        <div class="hairline-row">
+          <span class="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--accent)]">Lượt ghé thăm</span>
+          <p class="row-desc text-sm text-slate-200/85">Tổng lượt truy cập ghi nhận qua Firestore (khớp với thẻ hồ sơ đầu trang).</p>
+          <span id="meas-visits" class="font-mono text-sm text-white tabular-nums">1</span>
+        </div>
+        <div class="hairline-row">
+          <span class="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--accent)]">Lượt thả tim</span>
+          <p class="row-desc text-sm text-slate-200/85">Tương tác lưu trữ đồng bộ thời gian thực cùng nút thả tim ở phần Hero.</p>
+          <span id="meas-likes" class="font-mono text-sm text-white tabular-nums">0</span>
+        </div>
+        <div class="hairline-row">
+          <span class="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--accent)]">Giao diện</span>
+          <p class="row-desc text-sm text-slate-200/85">4 bảng màu Dark Liquid Glass (WebGL Fluid) và 1 chế độ Warm Stationery phẳng.</p>
+          <span id="meas-theme" class="font-mono text-sm text-white uppercase tabular-nums">ROSE</span>
+        </div>
+        <div class="hairline-row">
+          <span class="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--accent)]">Xác thực</span>
+          <p class="row-desc text-sm text-slate-200/85">Hỗ trợ đăng nhập bằng Email/Mật khẩu hoặc tài khoản Google qua Firebase Auth.</p>
+          <span class="font-mono text-sm text-white tabular-nums">2 Phương thức</span>
+        </div>
+        <div class="hairline-row">
+          <span class="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--accent)]">Múi giờ chuẩn</span>
+          <p class="row-desc text-sm text-slate-200/85">Hiển thị đồng hồ đồng bộ tại Thành phố Hồ Chí Minh, Việt Nam.</p>
+          <span class="font-mono text-sm text-white tabular-nums">UTC+07:00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 06: DIRECT REALTIME CHAT 1-1 -->
+    <section id="direct-chat" class="space-y-8">
+      <div class="reveal space-y-2">
+        <span class="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">05 // Direct Realtime Chat</span>
+        <h2 class="section-title font-display font-bold text-white">
+          Nhắn Tin <span class="editorial-italic font-normal">Trực Tiếp</span>
+        </h2>
       </div>
 
       <div id="chat-guest-gate" class="liquid-glass reveal p-8 sm:p-10 text-center space-y-4">
-        <h3 class="font-display text-xl font-bold text-white">Kết nối trực tiếp 1-1 với Hoàng Nhật Nam</h3>
-        <p class="text-sm text-slate-200/85 max-w-md mx-auto">Đăng nhập bằng Email hoặc Google để gửi tin nhắn và nhận phản hồi theo thời gian thực.</p>
-        <button id="gate-open-login-btn" type="button" class="btn-primary cc-sweep-btn px-6 py-3 rounded-2xl text-sm cursor-pointer">Đăng nhập / Đăng ký</button>
+        <h3 data-kinetic-h3 class="kinetic-h3 font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
+          Kết nối trực tiếp 1-1 với Hoàng Nhật Nam
+        </h3>
+        <p class="text-sm text-slate-200/85 max-w-md mx-auto">
+          Đăng nhập bằng Email hoặc Google để gửi tin nhắn và nhận phản hồi theo thời gian thực.
+        </p>
+        <button id="gate-open-login-btn" type="button" class="btn-primary cc-sweep-btn px-6 py-3 text-sm cursor-pointer">
+          Đăng nhập / Đăng ký
+        </button>
       </div>
 
       <div id="chat-user-panel" class="hidden liquid-glass reveal overflow-hidden">
-        <div class="px-5 py-4 bg-white/[0.04] border-b border-white/12 flex flex-wrap items-center justify-between gap-3">
+        <div class="px-5 py-4 bg-white/[0.04] border-b border-[var(--hairline)] flex flex-wrap items-center justify-between gap-3">
           <div class="font-display font-bold text-sm sm:text-base text-white">Hoàng Nhật Nam (Admin)</div>
-          <select id="user-chat-topic" class="bg-black/35 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-slate-100 outline-none">
-            <option value="Hỏi thăm" class="bg-[#120f17]">Chủ đề: Hỏi thăm</option>
-            <option value="Hợp tác" class="bg-[#120f17]">Chủ đề: Hợp tác</option>
-            <option value="Góp ý" class="bg-[#120f17]">Chủ đề: Góp ý</option>
+          <select id="user-chat-topic" class="bg-black/35 border border-[var(--hairline)] rounded-xl px-3 py-1.5 text-xs text-slate-100 outline-none">
+            <option value="Hỏi thăm" class="bg-[#120f17] text-white">Chủ đề: Hỏi thăm</option>
+            <option value="Hợp tác" class="bg-[#120f17] text-white">Chủ đề: Hợp tác</option>
+            <option value="Góp ý" class="bg-[#120f17] text-white">Chủ đề: Góp ý</option>
           </select>
         </div>
 
@@ -496,22 +1203,136 @@
 
         <div id="user-chat-messages" class="p-5 h-80 overflow-y-auto space-y-3 bg-black/25"></div>
 
-        <form id="user-chat-form" class="p-4 bg-white/[0.04] border-t border-white/12 flex items-center gap-2.5">
-          <input id="user-chat-input" type="text" maxlength="500" placeholder="Nhập tin nhắn..." class="flex-1 px-4 py-3 rounded-xl bg-black/30 border border-white/12 text-sm text-white placeholder:text-slate-400 outline-none focus:border-[var(--accent)]/60" required />
-          <button id="user-chat-send-btn" type="submit" class="btn-primary px-5 py-3 rounded-xl text-sm cursor-pointer">Gửi</button>
+        <form id="user-chat-form" class="p-4 bg-white/[0.04] border-t border-[var(--hairline)] flex items-center gap-2.5">
+          <input id="user-chat-input" type="text" maxlength="500" placeholder="Nhập tin nhắn..." class="flex-1 px-4 py-3 rounded-xl bg-black/30 border border-[var(--hairline)] text-sm text-white placeholder:text-slate-400 outline-none focus:border-[var(--accent)]" required />
+          <button id="user-chat-send-btn" type="submit" class="btn-primary px-5 py-3 text-sm cursor-pointer">Gửi</button>
         </form>
       </div>
     </section>
   </main>
 
-  <!-- AUTH MODAL -->
+  <!-- =====================================================================
+       CLOSE FOOTER (EDITORIAL CLOSE + CROPPED FULL-WIDTH WORDMARK)
+       ===================================================================== -->
+  <footer class="relative border-t border-[var(--hairline)] pt-14 pb-20 overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div class="space-y-2 max-w-lg">
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">
+            Sẵn sàng cho <span class="editorial-italic font-normal">cuộc trò chuyện mới.</span>
+          </h2>
+          <p class="font-mono text-xs text-slate-300/80">
+            Vận hành độc lập bởi Hoàng Nhật Nam · Đồng bộ trực tiếp qua Firebase & GitHub Pages.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="mailto:hnnammusic@gmail.com" class="btn-glass px-5 py-2.5 text-xs font-mono uppercase tracking-[0.08em]">Gửi Email</a>
+          <a href="#hero" class="btn-primary px-5 py-2.5 text-xs font-mono uppercase tracking-[0.08em]">Lên đầu trang</a>
+        </div>
+      </div>
+
+      <div class="border-t border-[var(--hairline)] pt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-slate-400">
+        <span>© 2027 HOÀNG NHẬT NAM</span>
+        <span>HO CHI MINH CITY · GMT+7</span>
+      </div>
+    </div>
+
+    <div id="close-wordmark" class="spread-wordmark mt-6" aria-hidden="true">
+      <span class="wm-char">H</span>
+      <span class="wm-char">N</span>
+      <span class="wm-char">N</span>
+      <span class="wm-char">A</span>
+      <span class="wm-char">M</span>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MAGNIFICATION DOCK (SPRING PHYSICS + TÍCH HỢP MUSIC PLAYER)
+       ===================================================================== -->
+  <audio id="bg-music" loop preload="auto" playsinline></audio>
+
+  <div id="mac-dock-wrap" role="region" aria-label="Thanh điều hướng nhanh">
+    <!-- Mini Volume Popover ngay trên nút Nhạc -->
+    <div id="dock-music-vol-pop" class="hidden pointer-events-auto mb-2.5 mx-auto w-fit liquid-nav rounded-2xl px-3.5 py-2 flex items-center gap-3 text-xs">
+      <span id="music-status-text" class="font-mono text-[11px] text-slate-200 whitespace-nowrap">Nhạc nền</span>
+      <input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.55" aria-label="Âm lượng nhạc nền" class="vol-slider" />
+    </div>
+
+    <div id="mac-dock" class="dock-panel" role="toolbar" aria-label="Application dock">
+      <button type="button" class="dock-item" data-dock-scroll="#hero" aria-label="Trang chủ">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+        <span class="dock-tooltip">Trang chủ</span>
+      </button>
+
+      <button type="button" class="dock-item" data-dock-scroll="#bento" aria-label="Liên kết">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5m-1.172-4.828a4 4 0 005.656 0l3-3a4 4 0 10-5.656-5.656l-1.5 1.5"/></svg>
+        <span class="dock-tooltip">Liên kết</span>
+      </button>
+
+      <button type="button" class="dock-item" data-dock-scroll="#craft-demo" aria-label="Trình diễn SVG">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12c2.5-6 5.5 6 8 0s5.5 6 10-2"/></svg>
+        <span class="dock-tooltip">Trình diễn</span>
+      </button>
+
+      <button type="button" class="dock-item" data-dock-scroll="#gallery" aria-label="Bộ sưu tập">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h5v7H4V5zm10 0a1 1 0 011-1h5v5h-6V5zM4 15h6v5H5a1 1 0 01-1-1v-4zm10-2h6v6a1 1 0 01-1 1h-5v-7z"/></svg>
+        <span class="dock-tooltip">Bộ sưu tập</span>
+      </button>
+
+      <button type="button" class="dock-item" data-dock-scroll="#direct-chat" aria-label="Nhắn tin">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8m-8 4h5m-9 6l1.8-3.6A8.5 8.5 0 1120.5 12a8.5 8.5 0 01-11.9 7.8L4 20z"/></svg>
+        <span class="dock-tooltip">Nhắn tin 1-1</span>
+      </button>
+
+      <span class="dock-sep" aria-hidden="true"></span>
+
+      <!-- Music Toggle + Live Equalizer -->
+      <button id="dock-music-btn" type="button" class="dock-item" aria-label="Phát hoặc tạm dừng nhạc nền">
+        <div id="dock-music-eq" class="flex items-end gap-[2.5px] h-3.5">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </div>
+        <span class="dock-tooltip">Nhạc nền (Click phát / Giữ chỉnh âm)</span>
+      </button>
+
+      <!-- Cycle Theme (bao gồm Stationery) -->
+      <button id="dock-theme-btn" type="button" class="dock-item" aria-label="Đổi giao diện">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 100 18 2.5 2.5 0 002.2-3.7A2 2 0 0116 14.5h2a3 3 0 003-3A8.5 8.5 0 0012 3z"/></svg>
+        <span class="dock-tooltip">Đổi bảng màu / Giấy ấm</span>
+      </button>
+
+      <!-- Account / Admin -->
+      <button id="dock-account-btn" type="button" class="dock-item" aria-label="Tài khoản">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 7.5a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 19.5a7.5 7.5 0 0115 0"/></svg>
+        <span id="dock-unread-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+        <span class="dock-tooltip">Tài khoản / Admin</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       LIGHTBOX MODAL (XEM ẢNH GALLERY PHÓNG TO)
+       ===================================================================== -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-[140] bg-black/85 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="relative max-w-4xl w-full flex flex-col items-center gap-3">
+      <button id="lightbox-close" type="button" aria-label="Đóng ảnh" class="self-end w-9 h-9 rounded-full bg-white/15 text-white hover:bg-white/25 cursor-pointer text-lg">&times;</button>
+      <img id="lightbox-img" src="" alt="" class="max-h-[78vh] max-w-full object-contain rounded-2xl border border-white/20" />
+      <p id="lightbox-title" class="font-mono text-xs uppercase tracking-[0.12em] text-slate-200"></p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       AUTH MODAL (FIREBASE EMAIL + GOOGLE + CLAIM ADMIN)
+       ===================================================================== -->
   <div id="auth-modal" class="hidden fixed inset-0 z-[120] bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
     <div class="liquid-glass w-full max-w-md p-6 space-y-5 relative">
       <button id="auth-modal-close" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-white/10 text-slate-300 hover:text-white cursor-pointer">&times;</button>
 
       <div id="auth-guest-view" class="space-y-4">
         <h3 id="auth-modal-title" class="font-display text-xl font-bold text-white">Đăng nhập tài khoản</h3>
-        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/30 border border-white/10 text-xs font-semibold">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/30 border border-[var(--hairline)] text-xs font-semibold">
           <button id="tab-login-btn" type="button" class="py-2 rounded-lg bg-[var(--accent)] text-[#130f16] cursor-pointer transition">Đăng nhập</button>
           <button id="tab-register-btn" type="button" class="py-2 rounded-lg text-slate-300 hover:text-white cursor-pointer transition">Đăng ký</button>
         </div>
@@ -520,13 +1341,13 @@
 
         <form id="auth-email-form" class="space-y-3">
           <div id="auth-name-wrap" class="hidden">
-            <input id="auth-display-name" type="text" maxlength="40" placeholder="Tên hiển thị" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-white/12 text-sm text-white outline-none focus:border-[var(--accent)]/60" />
+            <input id="auth-display-name" type="text" maxlength="40" placeholder="Tên hiển thị" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-[var(--hairline)] text-sm text-white outline-none focus:border-[var(--accent)]" />
           </div>
-          <input id="auth-email" type="email" required placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-white/12 text-sm text-white outline-none focus:border-[var(--accent)]/60" />
-          <input id="auth-password" type="password" required minlength="6" placeholder="Mật khẩu (tối thiểu 6 ký tự)" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-white/12 text-sm text-white outline-none focus:border-[var(--accent)]/60" />
-          <button id="auth-submit-btn" type="submit" class="btn-primary w-full py-3 rounded-xl text-sm cursor-pointer">Đăng nhập</button>
+          <input id="auth-email" type="email" required placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-[var(--hairline)] text-sm text-white outline-none focus:border-[var(--accent)]" />
+          <input id="auth-password" type="password" required minlength="6" placeholder="Mật khẩu (tối thiểu 6 ký tự)" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-[var(--hairline)] text-sm text-white outline-none focus:border-[var(--accent)]" />
+          <button id="auth-submit-btn" type="submit" class="btn-primary w-full py-3 text-sm cursor-pointer">Đăng nhập</button>
         </form>
-        <button id="auth-google-btn" type="button" class="btn-glass w-full py-2.5 rounded-xl text-sm font-medium cursor-pointer">Tiếp tục với Google</button>
+        <button id="auth-google-btn" type="button" class="btn-glass w-full py-2.5 text-sm font-medium cursor-pointer">Tiếp tục với Google</button>
       </div>
 
       <div id="auth-user-view" class="hidden space-y-4">
@@ -537,44 +1358,48 @@
         </div>
         <div id="claim-admin-box" class="hidden p-4 rounded-2xl bg-[var(--accent-soft)] border border-[var(--accent)]/40 space-y-2">
           <p class="text-xs text-slate-100">Kích hoạt quyền Quản trị (Admin) cho tài khoản này.</p>
-          <button id="claim-admin-btn" type="button" class="btn-primary w-full py-2.5 rounded-xl text-xs cursor-pointer">Kích hoạt quyền Admin</button>
+          <button id="claim-admin-btn" type="button" class="btn-primary w-full py-2.5 text-xs cursor-pointer">Kích hoạt quyền Admin</button>
         </div>
         <div id="acc-admin-actions" class="hidden space-y-2">
-          <button id="acc-open-admin-btn" type="button" class="btn-primary w-full py-2.5 rounded-xl text-xs cursor-pointer">Mở Admin Panel</button>
-          <button id="acc-toggle-guest-btn" type="button" class="btn-glass w-full py-2.5 rounded-xl text-xs cursor-pointer">Xem như khách</button>
+          <button id="acc-open-admin-btn" type="button" class="btn-primary w-full py-2.5 text-xs cursor-pointer">Mở Admin Panel</button>
+          <button id="acc-toggle-guest-btn" type="button" class="btn-glass w-full py-2.5 text-xs cursor-pointer">Xem như khách</button>
         </div>
         <button id="auth-logout-btn" type="button" class="w-full py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-200 text-xs font-semibold cursor-pointer">Đăng xuất</button>
       </div>
     </div>
   </div>
 
-  <!-- ADMIN PANEL MODAL -->
+  <!-- =====================================================================
+       ADMIN PANEL MODAL (INBOX + LIVE CMS + GALLERY MANAGER + ANALYTICS)
+       ===================================================================== -->
   <div id="admin-panel-modal" class="hidden fixed inset-0 z-[130] bg-[#09070d]/95 backdrop-blur-2xl flex flex-col">
-    <div class="px-4 sm:px-6 py-3.5 bg-white/[0.04] border-b border-white/12 flex items-center justify-between gap-3">
+    <div class="px-4 sm:px-6 py-3.5 bg-white/[0.04] border-b border-[var(--hairline)] flex items-center justify-between gap-3">
       <h2 class="font-display font-bold text-sm sm:text-base text-white">HNNAM // Admin Center</h2>
       <div class="flex items-center gap-2">
-        <button id="admin-view-as-guest-btn" type="button" class="btn-glass px-3 py-1.5 rounded-xl text-xs cursor-pointer">Xem như khách</button>
+        <button id="admin-view-as-guest-btn" type="button" class="btn-glass px-3 py-1.5 text-xs cursor-pointer">Xem như khách</button>
         <button id="close-admin-panel-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-white/12 text-xs font-semibold text-white cursor-pointer">Đóng</button>
       </div>
     </div>
 
     <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
-      <aside class="lg:w-60 bg-black/25 border-b lg:border-b-0 lg:border-r border-white/10 p-3 flex lg:flex-col gap-2">
-        <button data-admin-tab="inbox" class="admin-tab-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/40 cursor-pointer text-left">Hộp thư Realtime</button>
-        <button data-admin-tab="cms" class="admin-tab-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-slate-300 hover:bg-white/5 border border-transparent cursor-pointer text-left">Live CMS</button>
-        <button data-admin-tab="analytics" class="admin-tab-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-slate-300 hover:bg-white/5 border border-transparent cursor-pointer text-left">Thống kê</button>
+      <aside class="lg:w-60 bg-black/25 border-b lg:border-b-0 lg:border-r border-[var(--hairline)] p-3 flex lg:flex-col gap-2 overflow-x-auto">
+        <button data-admin-tab="inbox" class="admin-tab-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/40 cursor-pointer text-left whitespace-nowrap">Hộp thư Realtime</button>
+        <button data-admin-tab="cms" class="admin-tab-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-slate-300 hover:bg-white/5 border border-transparent cursor-pointer text-left whitespace-nowrap">Live CMS & Ảnh</button>
+        <button data-admin-tab="analytics" class="admin-tab-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-slate-300 hover:bg-white/5 border border-transparent cursor-pointer text-left whitespace-nowrap">Thống kê</button>
       </aside>
 
       <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+        <!-- Tab 1: Inbox -->
         <div id="admin-tab-inbox" class="admin-tab-pane grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="lg:col-span-5 rounded-2xl bg-white/[0.04] border border-white/10 overflow-hidden">
-            <div class="p-3 border-b border-white/10">
-              <input id="admin-search-input" type="text" placeholder="Tìm hội thoại..." class="w-full px-3 py-2 rounded-xl bg-black/30 border border-white/10 text-xs text-white outline-none" />
+          <div class="lg:col-span-5 rounded-2xl bg-white/[0.04] border border-[var(--hairline)] overflow-hidden">
+            <div class="p-3 border-b border-[var(--hairline)]">
+              <input id="admin-search-input" type="text" placeholder="Tìm hội thoại..." class="w-full px-3 py-2 rounded-xl bg-black/30 border border-[var(--hairline)] text-xs text-white outline-none" />
             </div>
             <div id="admin-conv-list" class="max-h-[65vh] overflow-y-auto divide-y divide-white/5"></div>
           </div>
-          <div class="lg:col-span-7 flex flex-col rounded-2xl bg-white/[0.04] border border-white/10 overflow-hidden min-h-[380px]">
-            <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2">
+
+          <div class="lg:col-span-7 flex flex-col rounded-2xl bg-white/[0.04] border border-[var(--hairline)] overflow-hidden min-h-[380px]">
+            <div class="px-4 py-3 border-b border-[var(--hairline)] flex items-center justify-between gap-2">
               <div>
                 <div id="admin-active-user" class="font-display font-bold text-sm text-white">Chọn hội thoại</div>
                 <div id="admin-active-meta" class="font-mono text-[11px] text-slate-400"></div>
@@ -585,81 +1410,77 @@
               </div>
             </div>
             <div id="admin-chat-messages" class="flex-1 p-4 overflow-y-auto space-y-2.5 bg-black/30"></div>
-            <form id="admin-reply-form" class="hidden p-3 border-t border-white/10 flex gap-2">
-              <input id="admin-reply-input" type="text" maxlength="500" placeholder="Phản hồi..." class="flex-1 px-3.5 py-2 rounded-xl bg-black/30 border border-white/10 text-sm text-white outline-none" required />
-              <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-xs cursor-pointer">Gửi</button>
+            <form id="admin-reply-form" class="hidden p-3 border-t border-[var(--hairline)] flex gap-2">
+              <input id="admin-reply-input" type="text" maxlength="500" placeholder="Phản hồi..." class="flex-1 px-3.5 py-2 rounded-xl bg-black/30 border border-[var(--hairline)] text-sm text-white outline-none" required />
+              <button type="submit" class="btn-primary px-4 py-2 text-xs cursor-pointer">Gửi</button>
             </form>
           </div>
         </div>
 
-        <div id="admin-tab-cms" class="admin-tab-pane hidden max-w-2xl">
-          <form id="admin-cms-form" class="space-y-4 rounded-2xl bg-white/[0.04] border border-white/10 p-5">
-            <input id="cms-status-text" type="text" placeholder="Trạng thái" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-white/12 text-sm text-white outline-none" />
-            <select id="cms-status-color" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-white/12 text-sm text-white outline-none">
-              <option value="emerald" class="bg-[#120f17]">Xanh lá</option>
-              <option value="cyan" class="bg-[#120f17]">Xanh băng</option>
-              <option value="amber" class="bg-[#120f17]">Vàng</option>
-              <option value="rose" class="bg-[#120f17]">Đỏ hồng</option>
+        <!-- Tab 2: Live CMS + Gallery Manager -->
+        <div id="admin-tab-cms" class="admin-tab-pane hidden max-w-3xl space-y-6">
+          <form id="admin-cms-form" class="space-y-4 rounded-2xl bg-white/[0.04] border border-[var(--hairline)] p-5">
+            <h3 class="font-display font-bold text-base text-white">Thông tin cá nhân Live CMS</h3>
+            <input id="cms-status-text" type="text" placeholder="Trạng thái" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-[var(--hairline)] text-sm text-white outline-none" />
+            <select id="cms-status-color" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-[var(--hairline)] text-sm text-white outline-none">
+              <option value="emerald" class="bg-[#120f17] text-white">Xanh lá</option>
+              <option value="cyan" class="bg-[#120f17] text-white">Xanh băng</option>
+              <option value="amber" class="bg-[#120f17] text-white">Vàng</option>
+              <option value="rose" class="bg-[#120f17] text-white">Đỏ hồng</option>
             </select>
-            <textarea id="cms-bio-text" rows="2" placeholder="Bio" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-white/12 text-sm text-white outline-none"></textarea>
-            <textarea id="cms-announcement-text" rows="2" placeholder="Thông báo nổi" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-white/12 text-sm text-white outline-none"></textarea>
-            <input id="cms-avatar-url" type="url" placeholder="Avatar URL" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-white/12 text-sm text-white outline-none" />
-            <label class="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-white/10 text-sm">
+            <textarea id="cms-bio-text" rows="2" placeholder="Bio" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-[var(--hairline)] text-sm text-white outline-none"></textarea>
+            <textarea id="cms-announcement-text" rows="2" placeholder="Thông báo nổi" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-[var(--hairline)] text-sm text-white outline-none"></textarea>
+            <input id="cms-avatar-url" type="url" placeholder="Avatar URL" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-[var(--hairline)] text-sm text-white outline-none" />
+            <label class="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-[var(--hairline)] text-sm">
               <span>Cho phép nhận tin nhắn</span>
               <input id="cms-allow-messages" type="checkbox" checked class="w-4 h-4" />
             </label>
-            <button type="submit" class="btn-primary px-6 py-3 rounded-xl text-sm cursor-pointer">Lưu Live CMS</button>
+            <button type="submit" class="btn-primary px-6 py-3 text-sm cursor-pointer">Lưu Live CMS</button>
           </form>
+
+          <!-- Quản lý ảnh MasonryGallery -->
+          <div class="space-y-4 rounded-2xl bg-white/[0.04] border border-[var(--hairline)] p-5">
+            <h3 class="font-display font-bold text-base text-white">Quản lý Bộ Sưu Tập Masonry</h3>
+            <form id="cms-gallery-add-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <input id="cms-gal-title" type="text" required placeholder="Tiêu đề ảnh" class="sm:col-span-4 px-3 py-2 rounded-xl bg-black/30 border border-[var(--hairline)] text-xs text-white outline-none" />
+              <input id="cms-gal-img" type="url" required placeholder="Link ảnh (https://...)" class="sm:col-span-5 px-3 py-2 rounded-xl bg-black/30 border border-[var(--hairline)] text-xs text-white outline-none" />
+              <input id="cms-gal-height" type="number" min="220" max="640" value="380" placeholder="Chiều cao" class="sm:col-span-2 px-3 py-2 rounded-xl bg-black/30 border border-[var(--hairline)] text-xs text-white outline-none" />
+              <button type="submit" class="sm:col-span-1 btn-primary py-2 text-xs cursor-pointer">+</button>
+            </form>
+            <div id="cms-gallery-list" class="divide-y divide-white/10 text-xs"></div>
+          </div>
         </div>
 
+        <!-- Tab 3: Analytics -->
         <div id="admin-tab-analytics" class="admin-tab-pane hidden grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl">
-          <div class="p-5 rounded-2xl bg-white/[0.04] border border-white/10">
+          <div class="p-5 rounded-2xl bg-white/[0.04] border border-[var(--hairline)]">
             <div class="text-xs text-slate-400">Lượt truy cập</div>
-            <div id="stat-visits" class="font-display text-2xl font-bold text-[var(--accent)] mt-1">0</div>
+            <div id="stat-visits" class="font-display text-2xl font-bold text-[var(--accent)] mt-1 tabular-nums">0</div>
           </div>
-          <div class="p-5 rounded-2xl bg-white/[0.04] border border-white/10">
+          <div class="p-5 rounded-2xl bg-white/[0.04] border border-[var(--hairline)]">
             <div class="text-xs text-slate-400">Lượt thả tim</div>
-            <div id="stat-likes" class="font-display text-2xl font-bold text-rose-300 mt-1">0</div>
+            <div id="stat-likes" class="font-display text-2xl font-bold text-rose-300 mt-1 tabular-nums">0</div>
           </div>
-          <div class="p-5 rounded-2xl bg-white/[0.04] border border-white/10">
+          <div class="p-5 rounded-2xl bg-white/[0.04] border border-[var(--hairline)]">
             <div class="text-xs text-slate-400">Hội thoại</div>
-            <div id="stat-convs" class="font-display text-2xl font-bold text-white mt-1">0</div>
+            <div id="stat-convs" class="font-display text-2xl font-bold text-white mt-1 tabular-nums">0</div>
           </div>
-          <div class="p-5 rounded-2xl bg-white/[0.04] border border-white/10">
+          <div class="p-5 rounded-2xl bg-white/[0.04] border border-[var(--hairline)]">
             <div class="text-xs text-slate-400">Chưa đọc</div>
-            <div id="stat-unread" class="font-display text-2xl font-bold text-amber-300 mt-1">0</div>
+            <div id="stat-unread" class="font-display text-2xl font-bold text-amber-300 mt-1 tabular-nums">0</div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MUSIC DOCK LIQUID GLASS -->
-  <audio id="bg-music" loop preload="auto" playsinline></audio>
-    <source src="./bgm.m4a" type="audio/mp4" />
-    <source src="./bgm.mp3" type="audio/mpeg" />
-  </audio>
-
-  <div id="music-dock" class="liquid-nav fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-3.5 py-2 rounded-full">
-    <button id="music-toggle-btn" type="button" aria-label="Phát / Tạm dừng nhạc" class="w-8 h-8 rounded-full bg-[var(--accent-soft)] border border-[var(--accent)]/50 text-[var(--accent)] flex items-center justify-center cursor-pointer hover:scale-105 transition">
-      <svg id="music-icon-play" class="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-      <svg id="music-icon-pause" class="hidden w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-    </button>
-
-    <div id="music-eq" class="flex items-end gap-[3px] h-4" aria-hidden="true">
-      <span class="eq-bar"></span>
-      <span class="eq-bar"></span>
-      <span class="eq-bar"></span>
-      <span class="eq-bar"></span>
-    </div>
-
-    <span id="music-label" class="font-mono text-[11px] text-slate-100 select-none">Nhạc nền</span>
-    <input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.55" aria-label="Âm lượng" class="vol-slider hidden sm:block" />
-  </div>
-
   <div id="toast-container" aria-live="polite"></div>
 
+  <!-- =====================================================================
+       MODULE SCRIPT: THREE.JS LIQUID ETHER + FIREBASE + GSAP + MOTION ENGINE
+       ===================================================================== -->
   <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getAuth, onAuthStateChanged, signInWithEmailAndPassword,
@@ -672,6 +1493,13 @@
       collection, addDoc, onSnapshot, increment, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    /* ========= MOTION PREFERENCE GATE ========= */
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!prefersReducedMotion) {
+      document.documentElement.classList.add("motion-ready");
+    }
+
+    /* ========= CORE DATA ========= */
     const ADMIN_EMAILS = ["nnam140609@gmail.com"];
     const ROLES_LIST = [
       "Tech & Music Enthusiast",
@@ -686,6 +1514,27 @@
       { name: "TikTok", handle: "@nnambellvcl", url: "https://tiktok.com/@nnambellvcl", color: "#eba6b6" }
     ];
 
+    const THEME_ORDER = ["rose", "pearl", "slate", "sage", "stationery"];
+    const THEME_FLUID_PALETTES = {
+      rose:  ["#58324b", "#e0b1be", "#a594b8"],
+      pearl: ["#4e463e", "#e7ddd3", "#b7a99a"],
+      slate: ["#273b4f", "#9db8cc", "#7f94b0"],
+      sage:  ["#294139", "#a6c4b5", "#7da398"],
+      stationery: ["#EFE9DD", "#2C4A8F", "#141C2B"]
+    };
+
+    const DEFAULT_GALLERY_ITEMS = [
+      { id: "g1", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=700", height: 420, title: "Acoustic Studio" },
+      { id: "g2", img: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=700", height: 300, title: "Circuit Architecture" },
+      { id: "g3", img: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=700", height: 500, title: "Liquid Refraction" },
+      { id: "g4", img: "https://images.unsplash.com/photo-1507838153414-b4b713384a76?auto=format&fit=crop&q=80&w=700", height: 340, title: "Analog Notes" },
+      { id: "g5", img: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=700", height: 440, title: "Hardware Detail" },
+      { id: "g6", img: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=700", height: 320, title: "Night Atmosphere" },
+      { id: "g7", img: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&q=80&w=700", height: 460, title: "Resonance" },
+      { id: "g8", img: "https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?auto=format&fit=crop&q=80&w=700", height: 310, title: "Minimal Surface" }
+    ];
+
+    /* ========= FIREBASE INIT ========= */
     const firebaseConfig = {
       apiKey: "AIzaSyD91GNdjMMUUVhEFSq9SafI32QPd0Hke_4",
       authDomain: "nhatnam-349bd.firebaseapp.com",
@@ -695,15 +1544,14 @@
       appId: "1:720571608832:web:100b52c46660fb817f4de5",
       measurementId: "G-4MRZK1B3WN"
     };
-
     const appId = "nam39-personal-hub";
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-
     const pubDoc = (col, id) => doc(db, "artifacts", appId, "public", "data", col, id);
     const pubCol = (col) => collection(db, "artifacts", appId, "public", "data", col);
 
+    /* ========= HELPERS ========= */
     const escapeHTML = (s) =>
       String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
@@ -738,7 +1586,9 @@
       el.classList.remove("hidden");
     };
 
+    /* ========= STATE ========= */
     let currentUser = null, isRealUser = false, isAdmin = false, viewAsGuest = false;
+    let currentTheme = localStorage.getItem("hnn_theme") || "rose";
     let siteConfig = {
       statusText: "Online — Sẵn sàng sáng tạo",
       statusColor: "emerald",
@@ -748,28 +1598,999 @@
       allowMessages: true,
       adminUids: [],
       visits: 1,
-      likes: 0
+      likes: 0,
+      galleryItems: DEFAULT_GALLERY_ITEMS
     };
     let allConversations = [], activeAdminConvId = null;
     let unsubUserMsgs = null, unsubAdminMsgs = null, unsubAdminConvs = null;
-
     const STATUS_COLORS = { emerald: "bg-emerald-400", cyan: "bg-sky-400", amber: "bg-amber-400", rose: "bg-rose-400" };
 
-    /* ========= LIQUID GLASS MOUSE + SOFT TILT ========= */
+    /* =====================================================================
+       A. LIQUID ETHER WEBGL FLUID ENGINE (THREE.JS NAVIER-STOKES + BFECC)
+       ===================================================================== */
+    function createLiquidEther(container, initialColors) {
+      if (!container || prefersReducedMotion) return null;
+
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
+      } catch {
+        return null;
+      }
+
+      const gl = renderer.getContext();
+      const isIOS = /iP(ad|hone|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isSmall = window.innerWidth < 768;
+      const simRes = isSmall ? 0.32 : 0.48;
+      const poissonIters = isSmall ? 16 : 24;
+      const floatType = isIOS
+        ? THREE.HalfFloatType
+        : (gl.getExtension("EXT_color_buffer_float") ? THREE.HalfFloatType : THREE.UnsignedByteType);
+
+      renderer.autoClear = false;
+      renderer.setClearColor(0x000000, 0);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      container.innerHTML = "";
+      container.appendChild(renderer.domElement);
+
+      function makePaletteTexture(stops) {
+        const arr = (Array.isArray(stops) && stops.length > 0)
+          ? (stops.length === 1 ? [stops[0], stops[0]] : stops)
+          : ["#58324b", "#e0b1be", "#a594b8"];
+        const w = arr.length;
+        const data = new Uint8Array(w * 4);
+        for (let i = 0; i < w; i++) {
+          const c = new THREE.Color(arr[i]);
+          data[i * 4 + 0] = Math.round(c.r * 255);
+          data[i * 4 + 1] = Math.round(c.g * 255);
+          data[i * 4 + 2] = Math.round(c.b * 255);
+          data[i * 4 + 3] = 255;
+        }
+        const tex = new THREE.DataTexture(data, w, 1, THREE.RGBAFormat);
+        tex.magFilter = THREE.LinearFilter;
+        tex.minFilter = THREE.LinearFilter;
+        tex.wrapS = THREE.ClampToEdgeWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.generateMipmaps = false;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      let paletteTex = makePaletteTexture(initialColors);
+
+      const face_vert = `
+        attribute vec3 position;
+        uniform vec2 boundarySpace;
+        varying vec2 uv;
+        precision highp float;
+        void main(){
+          vec3 pos = position;
+          pos.xy *= (1.0 - boundarySpace * 2.0);
+          uv = vec2(0.5) + pos.xy * 0.5;
+          gl_Position = vec4(pos, 1.0);
+        }
+      `;
+      const mouse_vert = `
+        precision highp float;
+        attribute vec3 position;
+        attribute vec2 uv;
+        uniform vec2 center;
+        uniform vec2 scale;
+        uniform vec2 px;
+        varying vec2 vUv;
+        void main(){
+          vec2 pos = position.xy * scale * 2.0 * px + center;
+          vUv = uv;
+          gl_Position = vec4(pos, 0.0, 1.0);
+        }
+      `;
+      const advection_frag = `
+        precision highp float;
+        uniform sampler2D velocity;
+        uniform float dt;
+        uniform bool isBFECC;
+        uniform vec2 fboSize;
+        varying vec2 uv;
+        void main(){
+          vec2 ratio = max(fboSize.x, fboSize.y) / fboSize;
+          if(!isBFECC){
+            vec2 vel = texture2D(velocity, uv).xy;
+            vec2 newVel = texture2D(velocity, uv - vel * dt * ratio).xy;
+            gl_FragColor = vec4(newVel * 0.992, 0.0, 0.0);
+          } else {
+            vec2 spot_new = uv;
+            vec2 vel_old = texture2D(velocity, uv).xy;
+            vec2 spot_old = spot_new - vel_old * dt * ratio;
+            vec2 vel_new1 = texture2D(velocity, spot_old).xy;
+            vec2 spot_new2 = spot_old + vel_new1 * dt * ratio;
+            vec2 error = spot_new2 - spot_new;
+            vec2 spot_new3 = spot_new - error * 0.5;
+            vec2 vel_2 = texture2D(velocity, spot_new3).xy;
+            vec2 newVel2 = texture2D(velocity, spot_new3 - vel_2 * dt * ratio).xy;
+            gl_FragColor = vec4(newVel2 * 0.992, 0.0, 0.0);
+          }
+        }
+      `;
+      const externalForce_frag = `
+        precision highp float;
+        uniform vec2 force;
+        varying vec2 vUv;
+        void main(){
+          vec2 circle = (vUv - 0.5) * 2.0;
+          float d = 1.0 - min(length(circle), 1.0);
+          d *= d;
+          gl_FragColor = vec4(force * d, 0.0, 1.0);
+        }
+      `;
+      const divergence_frag = `
+        precision highp float;
+        uniform sampler2D velocity;
+        uniform float dt;
+        uniform vec2 px;
+        varying vec2 uv;
+        void main(){
+          float x0 = texture2D(velocity, uv - vec2(px.x, 0.0)).x;
+          float x1 = texture2D(velocity, uv + vec2(px.x, 0.0)).x;
+          float y0 = texture2D(velocity, uv - vec2(0.0, px.y)).y;
+          float y1 = texture2D(velocity, uv + vec2(0.0, px.y)).y;
+          gl_FragColor = vec4((x1 - x0 + y1 - y0) / (2.0 * dt));
+        }
+      `;
+      const poisson_frag = `
+        precision highp float;
+        uniform sampler2D pressure;
+        uniform sampler2D divergence;
+        uniform vec2 px;
+        varying vec2 uv;
+        void main(){
+          float p0 = texture2D(pressure, uv + vec2(px.x * 2.0, 0.0)).r;
+          float p1 = texture2D(pressure, uv - vec2(px.x * 2.0, 0.0)).r;
+          float p2 = texture2D(pressure, uv + vec2(0.0, px.y * 2.0)).r;
+          float p3 = texture2D(pressure, uv - vec2(0.0, px.y * 2.0)).r;
+          float div = texture2D(divergence, uv).r;
+          gl_FragColor = vec4((p0 + p1 + p2 + p3) * 0.25 - div);
+        }
+      `;
+      const pressure_frag = `
+        precision highp float;
+        uniform sampler2D pressure;
+        uniform sampler2D velocity;
+        uniform vec2 px;
+        uniform float dt;
+        varying vec2 uv;
+        void main(){
+          float p0 = texture2D(pressure, uv + vec2(px.x, 0.0)).r;
+          float p1 = texture2D(pressure, uv - vec2(px.x, 0.0)).r;
+          float p2 = texture2D(pressure, uv + vec2(0.0, px.y)).r;
+          float p3 = texture2D(pressure, uv - vec2(0.0, px.y)).r;
+          vec2 v = texture2D(velocity, uv).xy;
+          vec2 gradP = vec2(p0 - p1, p2 - p3) * 0.5;
+          gl_FragColor = vec4(v - gradP * dt, 0.0, 1.0);
+        }
+      `;
+      const color_frag = `
+        precision highp float;
+        uniform sampler2D velocity;
+        uniform sampler2D palette;
+        varying vec2 uv;
+        void main(){
+          vec2 vel = texture2D(velocity, uv).xy;
+          float lenv = clamp(length(vel) * 1.15, 0.0, 1.0);
+          vec3 c = texture2D(palette, vec2(lenv, 0.5)).rgb;
+          float alpha = smoothstep(0.02, 0.95, lenv) * 0.72;
+          gl_FragColor = vec4(c, alpha);
+        }
+      `;
+
+      let width = 1, height = 1;
+      const fboSize = new THREE.Vector2(1, 1);
+      const cellScale = new THREE.Vector2(1, 1);
+      const boundarySpace = new THREE.Vector2(0, 0);
+      const dt = 0.014;
+      const mouseForce = 18;
+      const cursorSize = 95;
+
+      const makeFBO = (w, h) => new THREE.WebGLRenderTarget(w, h, {
+        type: floatType,
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        depthBuffer: false,
+        stencilBuffer: false
+      });
+
+      let vel0, vel1, divFBO, pres0, pres1;
+      const createFBOs = () => {
+        [vel0, vel1, divFBO, pres0, pres1].forEach(f => f && f.dispose());
+        width = Math.max(1, window.innerWidth);
+        height = Math.max(1, window.innerHeight);
+        renderer.setSize(width, height, false);
+        const fw = Math.max(32, Math.round(width * simRes));
+        const fh = Math.max(32, Math.round(height * simRes));
+        fboSize.set(fw, fh);
+        cellScale.set(1 / fw, 1 / fh);
+        vel0 = makeFBO(fw, fh);
+        vel1 = makeFBO(fw, fh);
+        divFBO = makeFBO(fw, fh);
+        pres0 = makeFBO(fw, fh);
+        pres1 = makeFBO(fw, fh);
+      };
+      createFBOs();
+
+      const cam = new THREE.Camera();
+      const quadGeo = new THREE.PlaneGeometry(2, 2);
+      const makePass = (vertexShader, fragmentShader, uniforms, extra = {}) => {
+        const scene = new THREE.Scene();
+        const mat = new THREE.RawShaderMaterial({ vertexShader, fragmentShader, uniforms, ...extra });
+        const mesh = new THREE.Mesh(extra.geometry || quadGeo, mat);
+        scene.add(mesh);
+        return { scene, mat, uniforms };
+      };
+
+      const advPass = makePass(face_vert, advection_frag, {
+        boundarySpace: { value: cellScale },
+        fboSize: { value: fboSize },
+        velocity: { value: vel0.texture },
+        dt: { value: dt },
+        isBFECC: { value: true }
+      });
+
+      const forcePass = makePass(mouse_vert, externalForce_frag, {
+        px: { value: cellScale },
+        force: { value: new THREE.Vector2(0, 0) },
+        center: { value: new THREE.Vector2(0, 0) },
+        scale: { value: new THREE.Vector2(cursorSize, cursorSize) }
+      }, {
+        geometry: new THREE.PlaneGeometry(1, 1),
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+
+      const divPass = makePass(face_vert, divergence_frag, {
+        boundarySpace: { value: boundarySpace },
+        velocity: { value: vel1.texture },
+        px: { value: cellScale },
+        dt: { value: dt }
+      });
+
+      const poisPass = makePass(face_vert, poisson_frag, {
+        boundarySpace: { value: boundarySpace },
+        pressure: { value: pres0.texture },
+        divergence: { value: divFBO.texture },
+        px: { value: cellScale }
+      });
+
+      const presPass = makePass(face_vert, pressure_frag, {
+        boundarySpace: { value: boundarySpace },
+        pressure: { value: pres0.texture },
+        velocity: { value: vel1.texture },
+        px: { value: cellScale },
+        dt: { value: dt }
+      });
+
+      const outPass = makePass(face_vert, color_frag, {
+        boundarySpace: { value: boundarySpace },
+        velocity: { value: vel0.texture },
+        palette: { value: paletteTex }
+      }, { transparent: true });
+
+      const renderTo = (pass, target) => {
+        renderer.setRenderTarget(target);
+        renderer.render(pass.scene, cam);
+        renderer.setRenderTarget(null);
+      };
+
+      // Pointer + AutoDemo Driver
+      const coords = new THREE.Vector2(0, 0);
+      const coordsOld = new THREE.Vector2(0, 0);
+      const diff = new THREE.Vector2(0, 0);
+      let lastInteract = 0;
+      let autoCurr = new THREE.Vector2(0, 0);
+      let autoTarget = new THREE.Vector2(0.35, -0.2);
+      let lastFrame = performance.now();
+
+      const pickTarget = () => {
+        autoTarget.set((Math.random() * 2 - 1) * 0.72, (Math.random() * 2 - 1) * 0.72);
+      };
+      const setPointer = (x, y) => {
+        const nx = (x / Math.max(1, window.innerWidth)) * 2 - 1;
+        const ny = -((y / Math.max(1, window.innerHeight)) * 2 - 1);
+        coords.set(nx, ny);
+        lastInteract = performance.now();
+      };
+      window.addEventListener("mousemove", e => setPointer(e.clientX, e.clientY), { passive: true });
+      window.addEventListener("touchmove", e => {
+        if (e.touches.length === 1) setPointer(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          createFBOs();
+          advPass.uniforms.velocity.value = vel0.texture;
+          divPass.uniforms.velocity.value = vel1.texture;
+          poisPass.uniforms.divergence.value = divFBO.texture;
+          presPass.uniforms.velocity.value = vel1.texture;
+          outPass.uniforms.velocity.value = vel0.texture;
+        }, 160);
+      });
+
+      let rafId = null;
+      let running = false;
+
+      const step = (now) => {
+        if (!running) return;
+        const dtSec = Math.min(0.05, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        const isAuto = (now - lastInteract) > 1600;
+        if (isAuto) {
+          const dir = new THREE.Vector2().subVectors(autoTarget, autoCurr);
+          if (dir.length() < 0.04) pickTarget();
+          else {
+            dir.normalize();
+            autoCurr.addScaledVector(dir, 0.38 * dtSec);
+            coords.copy(autoCurr);
+          }
+        } else {
+          autoCurr.copy(coords);
+        }
+
+        diff.subVectors(coords, coordsOld);
+        coordsOld.copy(coords);
+        if (isAuto) diff.multiplyScalar(2.1);
+
+        // 1. Advection
+        advPass.uniforms.velocity.value = vel0.texture;
+        renderTo(advPass, vel1);
+
+        // 2. External Force
+        forcePass.uniforms.force.value.set((diff.x / 2) * mouseForce, (diff.y / 2) * mouseForce);
+        forcePass.uniforms.center.value.copy(coords);
+        renderTo(forcePass, vel1);
+
+        // 3. Divergence
+        divPass.uniforms.velocity.value = vel1.texture;
+        renderTo(divPass, divFBO);
+
+        // 4. Poisson Pressure
+        let pOut = pres0;
+        for (let i = 0; i < poissonIters; i++) {
+          const pIn = i % 2 === 0 ? pres0 : pres1;
+          pOut = i % 2 === 0 ? pres1 : pres0;
+          poisPass.uniforms.pressure.value = pIn.texture;
+          renderTo(poisPass, pOut);
+        }
+
+        // 5. Subtract Pressure Gradient
+        presPass.uniforms.pressure.value = pOut.texture;
+        presPass.uniforms.velocity.value = vel1.texture;
+        renderTo(presPass, vel0);
+
+        // 6. Composite to Screen
+        renderer.clear();
+        outPass.uniforms.velocity.value = vel0.texture;
+        renderTo(outPass, null);
+
+        rafId = requestAnimationFrame(step);
+      };
+
+      const start = () => {
+        if (running) return;
+        running = true;
+        lastFrame = performance.now();
+        rafId = requestAnimationFrame(step);
+      };
+      const pause = () => {
+        running = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+      };
+      const setPalette = (stops) => {
+        const nextTex = makePaletteTexture(stops);
+        outPass.uniforms.palette.value = nextTex;
+        paletteTex.dispose();
+        paletteTex = nextTex;
+      };
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) pause();
+        else if (!document.body.classList.contains("perf-mode") && currentTheme !== "stationery") start();
+      });
+
+      if (currentTheme !== "stationery") start();
+      return { start, pause, setPalette };
+    }
+
+    const liquidEther = createLiquidEther(
+      document.getElementById("liquid-ether-wrap"),
+      THEME_FLUID_PALETTES[currentTheme] || THEME_FLUID_PALETTES.rose
+    );
+
+    /* =====================================================================
+       B. KINETIC H3 PER-LETTER FADE + SLIDE-UP + BLUR-REDUCE (SAFE TIẾNG VIỆT)
+       ===================================================================== */
+    function initKineticH3() {
+      const segmenter = typeof Intl !== "undefined" && Intl.Segmenter
+        ? new Intl.Segmenter("vi", { granularity: "grapheme" })
+        : null;
+
+      const splitGraphemes = (word) => segmenter
+        ? Array.from(segmenter.segment(word), s => s.segment)
+        : Array.from(word);
+
+      const h3s = document.querySelectorAll("[data-kinetic-h3]");
+      h3s.forEach(el => {
+        const raw = el.textContent.trim().normalize("NFC");
+        el.setAttribute("aria-label", raw);
+        el.textContent = "";
+
+        const words = raw.split(/\s+/);
+        let charIdx = 0;
+
+        words.forEach((w, wIdx) => {
+          const wordSpan = document.createElement("span");
+          wordSpan.className = "kh3-word";
+          wordSpan.setAttribute("aria-hidden", "true");
+
+          splitGraphemes(w).forEach(ch => {
+            const cSpan = document.createElement("span");
+            cSpan.className = "kh3-char";
+            cSpan.textContent = ch;
+            cSpan.style.setProperty("--d", `${Math.min(charIdx * 22, 620)}ms`);
+            wordSpan.appendChild(cSpan);
+            charIdx++;
+          });
+
+          el.appendChild(wordSpan);
+          if (wIdx < words.length - 1) el.appendChild(document.createTextNode(" "));
+        });
+
+        el.dataset.totalDelay = String(Math.min(charIdx * 22, 620) + 820);
+      });
+
+      if (prefersReducedMotion) {
+        h3s.forEach(el => el.classList.add("is-visible", "settled"));
+        return;
+      }
+
+      const obs = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          el.classList.add("is-visible");
+          setTimeout(() => el.classList.add("settled"), Number(el.dataset.totalDelay || 1100));
+          observer.unobserve(el); // One-shot: không un-reveal
+        });
+      }, { threshold: 0.15 });
+
+      h3s.forEach(el => obs.observe(el));
+    }
+
+    /* =====================================================================
+       C. TRAVELLING ARTIFACT & SPREAD WORDMARK (REVERSIBLE SCROLL POSITION)
+       ===================================================================== */
+    function initScrollChoreography() {
+      const artifact = document.getElementById("travelling-artifact");
+      const heroWm = document.getElementById("hero-wordmark");
+      const heroChars = heroWm ? Array.from(heroWm.querySelectorAll(".wm-char")) : [];
+      const progressBar = document.getElementById("scroll-progress");
+
+      // Keyframes theo % viewport: Hero → Bento/Argument → Demo → ẩn hẳn trước Gallery
+      const stops = [
+        { p: 0.00, x: 76, y: 18, rot: -8,  scale: 0.92, op: 0.22 },
+        { p: 0.16, x: 84, y: 52, rot: 28,  scale: 1.05, op: 0.85 },
+        { p: 0.34, x: 10, y: 56, rot: 112, scale: 0.96, op: 0.78 },
+        { p: 0.50, x: 78, y: 40, rot: 196, scale: 0.84, op: 0.52 },
+        { p: 0.62, x: 86, y: 24, rot: 240, scale: 0.65, op: 0.00 }
+      ];
+
+      const easeInOut = (t) => t * t * (3 - 2 * t);
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      const updateScroll = () => {
+        const scrollY = window.scrollY || 0;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
+        progressBar.style.width = `${progress * 100}%`;
+
+        // 1. Spread Wordmark (dịch chuyển >100px rõ rệt trong 700px cuộn đầu, đảo chiều khi cuộn lên)
+        if (!prefersReducedMotion && heroChars.length) {
+          const heroT = Math.min(1, scrollY / 700);
+          const mid = (heroChars.length - 1) / 2;
+          const sinkY = heroT * 124; // > 100px travel across first 700px
+          heroChars.forEach((ch, idx) => {
+            const distFromCenter = idx - mid;
+            const spreadX = distFromCenter * heroT * (window.innerWidth < 640 ? 22 : 52);
+            ch.style.transform = `translate3d(${spreadX.toFixed(1)}px, ${sinkY.toFixed(1)}px, 0)`;
+            ch.style.opacity = String(Math.max(0.08, 1 - heroT * 0.75).toFixed(3));
+          });
+        }
+
+        // 2. Travelling Fixed Object
+        if (!artifact || prefersReducedMotion || document.body.classList.contains("perf-mode")) {
+          if (artifact) { artifact.style.opacity = "0"; artifact.style.visibility = "hidden"; }
+          return;
+        }
+
+        let seg = stops[stops.length - 1];
+        if (progress <= stops[0].p) {
+          seg = stops[0];
+        } else {
+          for (let i = 0; i < stops.length - 1; i++) {
+            if (progress >= stops[i].p && progress <= stops[i + 1].p) {
+              const localT = easeInOut((progress - stops[i].p) / (stops[i + 1].p - stops[i].p));
+              seg = {
+                x: lerp(stops[i].x, stops[i + 1].x, localT),
+                y: lerp(stops[i].y, stops[i + 1].y, localT),
+                rot: lerp(stops[i].rot, stops[i + 1].rot, localT),
+                scale: lerp(stops[i].scale, stops[i + 1].scale, localT),
+                op: lerp(stops[i].op, stops[i + 1].op, localT)
+              };
+              break;
+            }
+          }
+        }
+
+        const px = (seg.x / 100) * window.innerWidth;
+        const py = (seg.y / 100) * window.innerHeight;
+        artifact.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${seg.rot.toFixed(1)}deg) scale(${seg.scale.toFixed(3)})`;
+        artifact.style.opacity = seg.op.toFixed(3);
+        artifact.style.visibility = seg.op <= 0.01 ? "hidden" : "visible";
+      };
+
+      let ticking = false;
+      const onScroll = () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(() => { updateScroll(); ticking = false; });
+        }
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll, { passive: true });
+      updateScroll();
+    }
+
+    /* =====================================================================
+       D. SELF-DRAWING SVG DEMONSTRATION (SAME PATH + VARIANT PICKER)
+       ===================================================================== */
+    function initSelfDrawingDemo() {
+      const path = document.getElementById("demo-draw-path");
+      const panel = document.getElementById("demo-panel");
+      const f1 = document.getElementById("demo-fact-1");
+      const f2 = document.getElementById("demo-fact-2");
+      const f3 = document.getElementById("demo-fact-3");
+      const btns = document.querySelectorAll("[data-demo-variant]");
+
+      const VARIANTS = {
+        wave: {
+          d: "M 28 110 C 80 110, 92 42, 136 42 C 180 42, 192 178, 236 178 C 280 178, 294 26, 342 26 C 390 26, 404 194, 452 194 C 500 194, 514 56, 560 56 C 606 56, 618 152, 662 152 C 696 152, 710 110, 732 110",
+          strokeWidth: "2.4",
+          fact1: "Harmonic Sine · 2.4px",
+          fact2: "2.0s · ease-out"
+        },
+        refract: {
+          d: "M 36 168 Q 160 22, 310 112 T 572 78 C 632 48, 682 146, 728 62",
+          strokeWidth: "1.9",
+          fact1: "Optical Bezier · 1.9px",
+          fact2: "1.8s · refraction"
+        },
+        flow: {
+          d: "M 36 156 L 144 156 L 188 64 L 316 64 L 360 156 L 478 156 L 522 52 L 636 52 L 680 124 L 728 124",
+          strokeWidth: "2.1",
+          fact1: "Logic Step Signal · 2.1px",
+          fact2: "2.1s · automation"
+        }
+      };
+
+      let activeKey = "wave";
+      let hasEntered = false;
+
+      const drawVariant = (key, animate = true) => {
+        const v = VARIANTS[key] || VARIANTS.wave;
+        activeKey = key;
+        path.setAttribute("d", v.d);
+        path.setAttribute("stroke-width", v.strokeWidth);
+
+        const totalLen = Math.round(path.getTotalLength());
+        f1.textContent = v.fact1;
+        f2.textContent = v.fact2;
+        f3.textContent = `${totalLen} px`;
+
+        if (!animate || prefersReducedMotion) {
+          path.style.transition = "none";
+          path.style.strokeDasharray = "none";
+          path.style.strokeDashoffset = "0";
+          return;
+        }
+
+        path.style.transition = "none";
+        path.style.strokeDasharray = `${totalLen}`;
+        path.style.strokeDashoffset = `${totalLen}`;
+        path.getBoundingClientRect(); // Force reflow
+        path.style.transition = "stroke-dashoffset 2s cubic-bezier(0.22, 1, 0.36, 1)";
+        path.style.strokeDashoffset = "0";
+      };
+
+      btns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.demoVariant;
+          btns.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+          drawVariant(k, true);
+        });
+      });
+
+      // Đo sẵn giá trị ban đầu và ẩn nét cho tới khi cuộn tới
+      if (!prefersReducedMotion) {
+        const initLen = Math.round(path.getTotalLength());
+        path.style.strokeDasharray = `${initLen}`;
+        path.style.strokeDashoffset = `${initLen}`;
+        f3.textContent = `${initLen} px`;
+      } else {
+        drawVariant("wave", false);
+      }
+
+      const obs = new IntersectionObserver((entries, observer) => {
+        entries.forEach(e => {
+          if (e.isIntersecting && !hasEntered) {
+            hasEntered = true;
+            drawVariant(activeKey, true);
+            observer.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.22 });
+      obs.observe(panel);
+    }
+
+    /* =====================================================================
+       E. GSAP MASONRY GALLERY + LIGHTBOX
+       ===================================================================== */
+    const MasonryController = (() => {
+      const container = document.getElementById("masonry-container");
+      const lbModal = document.getElementById("lightbox-modal");
+      const lbImg = document.getElementById("lightbox-img");
+      const lbTitle = document.getElementById("lightbox-title");
+
+      let items = [...DEFAULT_GALLERY_ITEMS];
+      let hasAnimatedIn = false;
+      let isInView = false;
+
+      const getCols = () => {
+        const w = window.innerWidth;
+        if (w >= 1180) return 4;
+        if (w >= 820) return 3;
+        if (w >= 460) return 2;
+        return 1;
+      };
+
+      const preload = (list) => Promise.race([
+        Promise.all(list.map(it => new Promise(res => {
+          const im = new Image();
+          im.src = it.img;
+          im.onload = im.onerror = () => res();
+        }))),
+        new Promise(res => setTimeout(res, 2600))
+      ]);
+
+      const openLightbox = (item) => {
+        lbImg.src = item.img;
+        lbImg.alt = item.title || "";
+        lbTitle.textContent = item.title || "";
+        lbModal.classList.remove("hidden");
+      };
+      document.getElementById("lightbox-close").addEventListener("click", () => lbModal.classList.add("hidden"));
+      lbModal.addEventListener("click", e => { if (e.target === lbModal) lbModal.classList.add("hidden"); });
+
+      const buildDOM = () => {
+        container.innerHTML = items.map(it => `
+          <div class="masonry-card" data-m-id="${escapeHTML(it.id)}" role="button" tabindex="0">
+            <div class="w-full h-full bg-cover bg-center bg-no-repeat" style="background-image:url('${escapeHTML(it.img)}')">
+              <div class="color-overlay"></div>
+            </div>
+            ${it.title ? `<div class="masonry-caption"><p class="text-white text-xs font-mono uppercase tracking-wider">${escapeHTML(it.title)}</p></div>` : ""}
+          </div>
+        `).join("");
+
+        container.querySelectorAll(".masonry-card").forEach(card => {
+          const item = items.find(x => x.id === card.dataset.mId);
+          card.addEventListener("click", () => {
+            if (item?.url) window.open(item.url, "_blank", "noopener");
+            else if (item) openLightbox(item);
+          });
+          card.addEventListener("mouseenter", () => {
+            if (!window.gsap || prefersReducedMotion || document.body.classList.contains("perf-mode")) return;
+            window.gsap.to(card, { scale: 0.96, duration: 0.35, ease: "power2.out" });
+            const ov = card.querySelector(".color-overlay");
+            if (ov) window.gsap.to(ov, { opacity: 0.34, duration: 0.35 });
+          });
+          card.addEventListener("mouseleave", () => {
+            if (!window.gsap || prefersReducedMotion) return;
+            window.gsap.to(card, { scale: 1, duration: 0.35, ease: "power2.out" });
+            const ov = card.querySelector(".color-overlay");
+            if (ov) window.gsap.to(ov, { opacity: 0, duration: 0.35 });
+          });
+        });
+      };
+
+      const layout = (forceEntrance = false) => {
+        const width = container.clientWidth;
+        if (!width || !items.length) return;
+        const cols = getCols();
+        const gap = window.innerWidth < 640 ? 14 : 18;
+        const colW = (width - (cols - 1) * gap) / cols;
+        const colH = new Array(cols).fill(0);
+
+        const grid = items.map(it => {
+          const col = colH.indexOf(Math.min(...colH));
+          const x = col * (colW + gap);
+          const h = Math.max(160, ((Number(it.height) || 360) / 380) * colW);
+          const y = colH[col];
+          colH[col] += h + gap;
+          return { ...it, x, y, w: colW, h };
+        });
+
+        container.style.height = `${Math.max(...colH)}px`;
+        const canAnim = !!window.gsap && !prefersReducedMotion;
+        const useBlur = !document.body.classList.contains("perf-mode") && currentTheme !== "stationery";
+
+        grid.forEach((it, idx) => {
+          const el = container.querySelector(`[data-m-id="${CSS.escape(it.id)}"]`);
+          if (!el) return;
+
+          if (!canAnim) {
+            el.style.transform = `translate3d(${it.x}px, ${it.y}px, 0)`;
+            el.style.width = `${it.w}px`;
+            el.style.height = `${it.h}px`;
+            el.style.opacity = "1";
+            el.style.filter = "none";
+            return;
+          }
+
+          if ((!hasAnimatedIn && isInView) || forceEntrance) {
+            window.gsap.fromTo(el, {
+              opacity: 0,
+              x: it.x,
+              y: it.y + 95,
+              width: it.w,
+              height: it.h,
+              ...(useBlur ? { filter: "blur(14px)" } : {})
+            }, {
+              opacity: 1,
+              x: it.x,
+              y: it.y,
+              width: it.w,
+              height: it.h,
+              ...(useBlur ? { filter: "blur(0px)" } : {}),
+              duration: 0.95,
+              ease: "power3.out",
+              delay: idx * 0.055,
+              clearProps: "filter"
+            });
+          } else if (hasAnimatedIn) {
+            window.gsap.to(el, {
+              x: it.x, y: it.y, width: it.w, height: it.h,
+              opacity: 1, duration: 0.55, ease: "power3.out", overwrite: "auto"
+            });
+          } else {
+            window.gsap.set(el, { x: it.x, y: it.y + 40, width: it.w, height: it.h, opacity: 0 });
+          }
+        });
+
+        if (isInView) hasAnimatedIn = true;
+      };
+
+      const setItems = async (nextItems, reanimate = false) => {
+        items = Array.isArray(nextItems) && nextItems.length ? [...nextItems] : [...DEFAULT_GALLERY_ITEMS];
+        await preload(items);
+        buildDOM();
+        layout(reanimate);
+      };
+
+      const shuffle = () => {
+        items = [...items].sort(() => Math.random() - 0.5);
+        layout(false);
+        showToast("Đã sắp xếp lại bộ sưu tập");
+      };
+
+      const ro = new ResizeObserver(() => layout(false));
+      ro.observe(container);
+
+      const io = new IntersectionObserver((entries, observer) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            isInView = true;
+            layout(true);
+            observer.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      io.observe(container);
+
+      document.getElementById("masonry-shuffle-btn").addEventListener("click", shuffle);
+      setItems(DEFAULT_GALLERY_ITEMS, false);
+
+      return { setItems };
+    })();
+
+    /* =====================================================================
+       F. MAGNIFICATION DOCK (MACOS SPRING PHYSICS: mass 0.1, stiff 150, damp 12)
+       ===================================================================== */
+    function initMagnificationDock() {
+      const dock = document.getElementById("mac-dock");
+      const items = Array.from(dock.querySelectorAll(".dock-item"));
+      const baseSize = 44;
+      const maxSize = 68;
+      const distance = 185;
+      const stiffness = 150;
+      const damping = 12;
+      const mass = 0.1;
+
+      const states = items.map(() => ({ cur: baseSize, target: baseSize, vel: 0 }));
+      let mouseX = Infinity;
+      let animId = null;
+
+      const isDesktopPointer = () =>
+        window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+        window.innerWidth > 640 &&
+        !prefersReducedMotion &&
+        !document.body.classList.contains("perf-mode");
+
+      const tick = () => {
+        let moving = false;
+        const dt = 0.016;
+        items.forEach((el, i) => {
+          const st = states[i];
+          if (mouseX === Infinity || !isDesktopPointer()) {
+            st.target = baseSize;
+          } else {
+            const rect = el.getBoundingClientRect();
+            const center = rect.left + rect.width / 2;
+            const d = Math.abs(mouseX - center);
+            const ratio = Math.max(0, 1 - d / distance);
+            st.target = baseSize + (maxSize - baseSize) * (ratio * ratio * (3 - 2 * ratio));
+          }
+          const force = (st.target - st.cur) * stiffness;
+          const damp = st.vel * damping;
+          const acc = (force - damp) / (mass * 10);
+          st.vel += acc * dt;
+          st.cur += st.vel * dt;
+          if (Math.abs(st.target - st.cur) > 0.08 || Math.abs(st.vel) > 0.08) {
+            moving = true;
+          } else {
+            st.cur = st.target;
+            st.vel = 0;
+          }
+          el.style.width = `${st.cur.toFixed(1)}px`;
+          el.style.height = `${st.cur.toFixed(1)}px`;
+        });
+        if (moving) animId = requestAnimationFrame(tick);
+        else animId = null;
+      };
+
+      const startLoop = () => { if (!animId) animId = requestAnimationFrame(tick); };
+
+      dock.addEventListener("mousemove", e => {
+        if (!isDesktopPointer()) return;
+        mouseX = e.clientX;
+        startLoop();
+      });
+      dock.addEventListener("mouseleave", () => {
+        mouseX = Infinity;
+        startLoop();
+      });
+
+      // Scroll bindings
+      dock.querySelectorAll("[data-dock-scroll]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = document.querySelector(btn.dataset.dockScroll);
+          if (target) target.scrollIntoView({ behavior: "smooth" });
+        });
+      });
+
+      document.getElementById("dock-theme-btn").addEventListener("click", () => {
+        const idx = THEME_ORDER.indexOf(currentTheme);
+        const next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+        applyTheme(next);
+        showToast(next === "stationery" ? "Chế độ Warm Stationery (Giấy ấm)" : `Giao diện: ${next.toUpperCase()}`);
+      });
+
+      document.getElementById("dock-account-btn").addEventListener("click", () => {
+        if (isAdmin && !viewAsGuest) document.getElementById("admin-panel-modal").classList.remove("hidden");
+        else openAuthModal();
+      });
+    }
+
+    /* =====================================================================
+       G. MUSIC PLAYER (ĐÃ SỬA LỖI THẺ AUDIO + TÍCH HỢP DOCK)
+       ===================================================================== */
+    function initMusicPlayer() {
+      const bgm = document.getElementById("bg-music");
+      const btn = document.getElementById("dock-music-btn");
+      const eq = document.getElementById("dock-music-eq");
+      const volPop = document.getElementById("dock-music-vol-pop");
+      const vol = document.getElementById("music-volume");
+      const statusText = document.getElementById("music-status-text");
+
+      const candidates = ["./bgm.m4a", "./bgm.m4a.m4a", "./bgm.mp3", "./bgm.mp4"];
+      let idx = 0, loaded = false, popTimer = null;
+      bgm.volume = parseFloat(vol.value);
+
+      const tryLoad = (i) => {
+        if (i >= candidates.length) {
+          statusText.textContent = "Chưa có file ./bgm.m4a";
+          return;
+        }
+        idx = i;
+        bgm.src = candidates[i];
+        bgm.load();
+      };
+
+      bgm.addEventListener("canplay", () => {
+        loaded = true;
+        statusText.textContent = bgm.paused ? "Nhạc nền" : "Đang phát";
+      });
+      bgm.addEventListener("error", () => {
+        if (!loaded && idx + 1 < candidates.length) tryLoad(idx + 1);
+        else if (!loaded) statusText.textContent = "Không tìm thấy file nhạc";
+      });
+
+      const syncUI = () => {
+        const playing = !bgm.paused;
+        eq.classList.toggle("eq-playing", playing);
+        if (!bgm.error) statusText.textContent = playing ? "Đang phát" : "Tạm dừng";
+      };
+
+      const showVolPop = () => {
+        volPop.classList.remove("hidden");
+        clearTimeout(popTimer);
+        popTimer = setTimeout(() => volPop.classList.add("hidden"), 4200);
+      };
+
+      btn.addEventListener("click", async () => {
+        showVolPop();
+        if (!bgm.src) tryLoad(0);
+        if (bgm.paused) {
+          try {
+            await bgm.play();
+            syncUI();
+          } catch (err) {
+            showToast(`Không phát được nhạc (${candidates[idx]}): ${err?.name || "lỗi file"}`);
+          }
+        } else {
+          bgm.pause();
+          syncUI();
+        }
+      });
+
+      volPop.addEventListener("pointerenter", () => clearTimeout(popTimer));
+      volPop.addEventListener("pointerleave", () => {
+        popTimer = setTimeout(() => volPop.classList.add("hidden"), 1800);
+      });
+      vol.addEventListener("input", () => { bgm.volume = parseFloat(vol.value); });
+      bgm.addEventListener("play", syncUI);
+      bgm.addEventListener("pause", syncUI);
+
+      tryLoad(0);
+    }
+
+    /* =====================================================================
+       H. LIQUID GLASS MOUSE SHEEN & BOKEH DUST
+       ===================================================================== */
     function bindLiquidGlassEffects() {
       if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
       document.querySelectorAll(".liquid-glass").forEach(card => {
         if (card.dataset.glassBound) return;
         card.dataset.glassBound = "1";
         card.addEventListener("pointermove", (e) => {
+          if (currentTheme === "stationery") return;
           const rect = card.getBoundingClientRect();
           const x = e.clientX - rect.left;
           const y = e.clientY - rect.top;
           card.style.setProperty("--mx", `${x}px`);
           card.style.setProperty("--my", `${y}px`);
           if (card.classList.contains("tilt-card") && !document.body.classList.contains("perf-mode")) {
-            const rx = ((y / rect.height) - 0.5) * -4.2;
-            const ry = ((x / rect.width) - 0.5) * 4.2;
+            const rx = ((y / rect.height) - 0.5) * -4;
+            const ry = ((x / rect.width) - 0.5) * 4;
             card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
           }
         });
@@ -777,42 +2598,35 @@
       });
     }
 
-    /* ========= SOFT FLOATING BOKEH DUST ========= */
     function initBokeh() {
+      if (prefersReducedMotion) return;
       const canvas = document.getElementById("bokeh-canvas");
       const ctx = canvas.getContext("2d");
       let w, h;
-      const count = window.innerWidth < 768 ? 18 : 34;
+      const count = window.innerWidth < 768 ? 14 : 26;
       const resize = () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; };
       resize();
       window.addEventListener("resize", resize);
 
       const specks = Array.from({ length: count }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: Math.random() * 2.2 + 0.8,
-        vx: (Math.random() - 0.5) * 0.18,
-        vy: -Math.random() * 0.22 - 0.06,
-        alpha: Math.random() * 0.35 + 0.12,
-        phase: Math.random() * Math.PI * 2
+        x: Math.random() * w, y: Math.random() * h,
+        r: Math.random() * 2 + 0.7,
+        vx: (Math.random() - 0.5) * 0.16, vy: -Math.random() * 0.2 - 0.05,
+        alpha: Math.random() * 0.3 + 0.1, phase: Math.random() * Math.PI * 2
       }));
 
       const loop = () => {
-        if (!document.body.classList.contains("perf-mode")) {
+        if (!document.hidden && !document.body.classList.contains("perf-mode") && currentTheme !== "stationery") {
           ctx.clearRect(0, 0, w, h);
           const rgb = getComputedStyle(document.documentElement).getPropertyValue("--accent-rgb").trim() || "224, 177, 190";
           for (const s of specks) {
-            s.x += s.vx;
-            s.y += s.vy;
-            s.phase += 0.015;
+            s.x += s.vx; s.y += s.vy; s.phase += 0.014;
             if (s.y < -10) { s.y = h + 10; s.x = Math.random() * w; }
             if (s.x < -10) s.x = w + 10;
             if (s.x > w + 10) s.x = -10;
             const a = s.alpha * (0.65 + 0.35 * Math.sin(s.phase));
             ctx.fillStyle = `rgba(${rgb}, ${a.toFixed(3)})`;
-            ctx.beginPath();
-            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
           }
         }
         requestAnimationFrame(loop);
@@ -820,86 +2634,72 @@
       requestAnimationFrame(loop);
     }
 
-    /* ========= MUSIC PLAYER ========= */
-function initMusicPlayer() {
-  const bgm = document.getElementById("bg-music");
-  const btn = document.getElementById("music-toggle-btn");
-  const iconPlay = document.getElementById("music-icon-play");
-  const iconPause = document.getElementById("music-icon-pause");
-  const eq = document.getElementById("music-eq");
-  const label = document.getElementById("music-label");
-  const vol = document.getElementById("music-volume");
+    /* =====================================================================
+       I. THEME SWITCHER (4 DARK LIQUID GLASS + WARM STATIONERY)
+       ===================================================================== */
+    function applyTheme(t) {
+      currentTheme = THEME_ORDER.includes(t) ? t : "rose";
+      if (currentTheme === "rose") document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", currentTheme);
 
-  const candidates = ["./bgm.m4a", "./bgm.m4a.m4a", "./bgm.mp3", "./bgm.mp4"];
-  let idx = 0;
-  let loaded = false;
+      document.querySelectorAll(".theme-dot").forEach(d => {
+        const active = d.dataset.setTheme === currentTheme;
+        d.classList.toggle("ring-2", active);
+        d.classList.toggle("ring-white", active && currentTheme !== "stationery");
+        d.classList.toggle("ring-[#2C4A8F]", active && currentTheme === "stationery");
+      });
 
-  bgm.volume = parseFloat(vol.value);
+      const measTheme = document.getElementById("meas-theme");
+      if (measTheme) measTheme.textContent = currentTheme.toUpperCase();
 
-  const tryLoadSource = (i) => {
-    if (i >= candidates.length) {
-      label.textContent = "Lỗi file nhạc";
-      return;
-    }
-    idx = i;
-    bgm.src = candidates[i];
-    bgm.load();
-  };
-
-  bgm.addEventListener("canplay", () => {
-    loaded = true;
-    label.textContent = bgm.paused ? "Nhạc nền" : "Đang phát";
-  });
-
-  bgm.addEventListener("error", () => {
-    if (!loaded && idx + 1 < candidates.length) {
-      tryLoadSource(idx + 1);
-    } else if (!loaded) {
-      label.textContent = "404 / sai codec";
-    }
-  });
-
-  const syncUI = () => {
-    const playing = !bgm.paused;
-    iconPlay.classList.toggle("hidden", playing);
-    iconPause.classList.toggle("hidden", !playing);
-    eq.classList.toggle("eq-playing", playing);
-    if (!bgm.error) label.textContent = playing ? "Đang phát" : "Nhạc nền";
-  };
-
-  btn.addEventListener("click", async (e) => {
-    e.stopPropagation();
-    if (!bgm.src) tryLoadSource(0);
-    if (bgm.paused) {
-      try {
-        await bgm.play();
-        syncUI();
-      } catch (err) {
-        showToast(`Lỗi phát: ${err?.name || "không đọc được file"} (${candidates[idx]})`);
+      if (liquidEther) {
+        if (currentTheme === "stationery" || document.body.classList.contains("perf-mode")) {
+          liquidEther.pause();
+        } else {
+          liquidEther.setPalette(THEME_FLUID_PALETTES[currentTheme] || THEME_FLUID_PALETTES.rose);
+          liquidEther.start();
+        }
       }
-    } else {
-      bgm.pause();
-      syncUI();
+      localStorage.setItem("hnn_theme", currentTheme);
     }
-  });
 
-  vol.addEventListener("input", () => { bgm.volume = parseFloat(vol.value); });
-  bgm.addEventListener("play", syncUI);
-  bgm.addEventListener("pause", syncUI);
-
-  tryLoadSource(0);
-}
-
-    /* ========= RENDERERS ========= */
+    /* =====================================================================
+       J. SOCIALS, LIVE CMS, AUTH, CHAT & ADMIN PANEL (FIREBASE)
+       ===================================================================== */
     function renderSocials() {
       document.getElementById("social-grid").innerHTML = SOCIAL_LINKS.map(s => `
         <a href="${s.url}" target="_blank" rel="noopener noreferrer"
            class="liquid-glass tilt-card p-4 flex flex-col items-center text-center gap-1.5 group">
-          <div class="font-display font-bold text-sm" style="color:${s.color}">${s.name}</div>
+          <div class="font-display font-bold text-sm" style="color:${currentTheme === "stationery" ? "#2C4A8F" : s.color}">${s.name}</div>
           <div class="font-mono text-xs text-slate-300 group-hover:text-white truncate max-w-full transition">${s.handle}</div>
         </a>
       `).join("");
       bindLiquidGlassEffects();
+    }
+
+    function renderCmsGalleryList() {
+      const box = document.getElementById("cms-gallery-list");
+      const list = Array.isArray(siteConfig.galleryItems) ? siteConfig.galleryItems : DEFAULT_GALLERY_ITEMS;
+      box.innerHTML = list.map((it, idx) => `
+        <div class="py-2 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="${escapeHTML(it.img)}" alt="" class="w-9 h-9 object-cover rounded-lg border border-[var(--hairline)] shrink-0" />
+            <div class="truncate">
+              <div class="text-white font-medium truncate">${escapeHTML(it.title || "Không tiêu đề")}</div>
+              <div class="text-slate-400 font-mono text-[10px]">${it.height || 360}px</div>
+            </div>
+          </div>
+          <button type="button" data-del-gal="${idx}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 cursor-pointer shrink-0">Xóa</button>
+        </div>
+      `).join("");
+
+      box.querySelectorAll("[data-del-gal]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const next = list.filter((_, i) => i !== Number(btn.dataset.delGal));
+          await setDoc(pubDoc("site_config", "main"), { galleryItems: next }, { merge: true });
+          showToast("Đã xóa ảnh khỏi Bộ sưu tập");
+        });
+      });
     }
 
     function renderSiteConfig() {
@@ -908,10 +2708,16 @@ function initMusicPlayer() {
         `w-2.5 h-2.5 rounded-full animate-pulse ${STATUS_COLORS[siteConfig.statusColor] || "bg-emerald-400"}`;
       document.getElementById("live-bio-text").textContent = siteConfig.bioText || "";
       document.getElementById("live-announcement-text").textContent = siteConfig.announcementText || "";
-      document.getElementById("hero-visits-count").textContent = siteConfig.visits || 1;
-      document.getElementById("like-count-display").textContent = siteConfig.likes || 0;
-      document.getElementById("stat-visits").textContent = siteConfig.visits || 1;
-      document.getElementById("stat-likes").textContent = siteConfig.likes || 0;
+
+      const visits = siteConfig.visits || 1;
+      const likes = siteConfig.likes || 0;
+      document.getElementById("hero-visits-count").textContent = visits;
+      document.getElementById("meas-visits").textContent = visits;
+      document.getElementById("stat-visits").textContent = visits;
+
+      document.getElementById("like-count-display").textContent = likes;
+      document.getElementById("meas-likes").textContent = likes;
+      document.getElementById("stat-likes").textContent = likes;
 
       const img = document.getElementById("live-avatar-img");
       const fb = document.getElementById("live-avatar-fallback");
@@ -933,6 +2739,10 @@ function initMusicPlayer() {
       document.getElementById("user-chat-input").disabled = disabled;
       document.getElementById("user-chat-send-btn").disabled = disabled;
 
+      if (Array.isArray(siteConfig.galleryItems) && siteConfig.galleryItems.length) {
+        MasonryController.setItems(siteConfig.galleryItems, false);
+      }
+      renderCmsGalleryList();
       evaluateAdmin();
     }
 
@@ -961,6 +2771,7 @@ function initMusicPlayer() {
           const badge = document.getElementById("nav-unread-badge");
           badge.textContent = unread;
           badge.classList.toggle("hidden", unread === 0);
+          document.getElementById("dock-unread-dot").classList.toggle("hidden", unread === 0);
           renderAdminConvList();
         });
       } else if (!isAdmin && unsubAdminConvs) {
@@ -994,7 +2805,7 @@ function initMusicPlayer() {
           const box = document.getElementById("user-chat-messages");
           box.innerHTML = msgs.length ? msgs.map(m => `
             <div class="flex ${m.senderRole === "user" ? "justify-end" : "justify-start"}">
-              <div class="max-w-[82%] rounded-2xl px-4 py-2.5 text-sm ${m.senderRole === "user" ? "bg-[var(--accent)] text-[#130f16] font-medium" : "bg-white/12 text-slate-100"}">${escapeHTML(m.text)}</div>
+              <div class="max-w-[82%] rounded-2xl px-4 py-2.5 text-sm ${m.senderRole === "user" ? "chat-bubble-self bg-[var(--accent)] text-[#130f16] font-medium" : "bg-white/12 text-slate-100"}">${escapeHTML(m.text)}</div>
             </div>
           `).join("") : `<div class="text-center text-xs text-slate-400 py-10">Chưa có tin nhắn nào. Hãy gửi lời chào nhé!</div>`;
           box.scrollTop = box.scrollHeight;
@@ -1038,65 +2849,14 @@ function initMusicPlayer() {
         const box = document.getElementById("admin-chat-messages");
         box.innerHTML = msgs.map(m => `
           <div class="flex ${m.senderRole === "admin" ? "justify-end" : "justify-start"}">
-            <div class="max-w-[82%] rounded-2xl px-3.5 py-2 text-sm ${m.senderRole === "admin" ? "bg-[var(--accent)] text-[#130f16] font-medium" : "bg-white/12 text-slate-100"}">${escapeHTML(m.text)}</div>
+            <div class="max-w-[82%] rounded-2xl px-3.5 py-2 text-sm ${m.senderRole === "admin" ? "chat-bubble-self bg-[var(--accent)] text-[#130f16] font-medium" : "bg-white/12 text-slate-100"}">${escapeHTML(m.text)}</div>
           </div>
         `).join("");
         box.scrollTop = box.scrollHeight;
       });
     }
 
-    /* ========= BOOTSTRAP ========= */
-    renderSocials();
-    bindLiquidGlassEffects();
-    initBokeh();
-    initMusicPlayer();
-
-    window.addEventListener("scroll", () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      document.getElementById("scroll-progress").style.width = max > 0 ? `${(window.scrollY / max) * 100}%` : "0%";
-    }, { passive: true });
-
-    const applyTheme = (t) => {
-      if (!t || t === "rose") document.documentElement.removeAttribute("data-theme");
-      else document.documentElement.setAttribute("data-theme", t);
-      document.querySelectorAll(".theme-dot").forEach(d => {
-        d.classList.toggle("ring-2", d.dataset.setTheme === (t || "rose"));
-        d.classList.toggle("ring-white", d.dataset.setTheme === (t || "rose"));
-      });
-      localStorage.setItem("hnn_theme", t || "rose");
-    };
-    applyTheme(localStorage.getItem("hnn_theme") || "rose");
-    document.querySelectorAll(".theme-dot").forEach(b => b.addEventListener("click", () => applyTheme(b.dataset.setTheme)));
-
-    document.getElementById("perf-mode-btn").addEventListener("click", () => {
-      const on = document.body.classList.toggle("perf-mode");
-      showToast(on ? "Đã bật chế độ mượt" : "Đã bật đầy đủ hiệu ứng Liquid Glass");
-    });
-
-    const mobileMenu = document.getElementById("mobile-menu");
-    document.getElementById("mobile-menu-btn").addEventListener("click", () => mobileMenu.classList.toggle("hidden"));
-    document.querySelectorAll(".mobile-nav-link").forEach(a => a.addEventListener("click", () => mobileMenu.classList.add("hidden")));
-
-    const clockEl = document.getElementById("vn-clock");
-    const tickClock = () => {
-      clockEl.textContent = new Intl.DateTimeFormat("vi-VN", {
-        timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-      }).format(new Date());
-    };
-    tickClock();
-    setInterval(tickClock, 1000);
-
-    const roleEl = document.getElementById("typing-role");
-    let ri = 0, ci = 0;
-    setInterval(() => {
-      roleEl.textContent = ROLES_LIST[ri].slice(0, ++ci);
-      if (ci > ROLES_LIST[ri].length + 14) { ci = 0; ri = (ri + 1) % ROLES_LIST.length; }
-    }, 85);
-
-    const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add("is-visible"); }), { threshold: 0.08 });
-    document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
-
-    // Auth Modal
+    /* ========= MODAL & EVENT BINDINGS ========= */
     const authModal = document.getElementById("auth-modal");
     const openAuthModal = () => { showAuthError(""); authModal.classList.remove("hidden"); };
     document.getElementById("nav-auth-btn").addEventListener("click", openAuthModal);
@@ -1197,10 +2957,11 @@ function initMusicPlayer() {
     document.getElementById("like-btn").addEventListener("click", () => {
       siteConfig.likes = (siteConfig.likes || 0) + 1;
       document.getElementById("like-count-display").textContent = siteConfig.likes;
+      document.getElementById("meas-likes").textContent = siteConfig.likes;
       setDoc(pubDoc("site_config", "main"), { likes: increment(1) }, { merge: true }).catch(() => {});
     });
 
-    // Admin Panel
+    // Admin Panel Bindings
     const adminModal = document.getElementById("admin-panel-modal");
     document.getElementById("nav-admin-btn").addEventListener("click", () => adminModal.classList.remove("hidden"));
     document.getElementById("acc-open-admin-btn").addEventListener("click", () => { authModal.classList.add("hidden"); adminModal.classList.remove("hidden"); });
@@ -1224,8 +2985,8 @@ function initMusicPlayer() {
       document.querySelectorAll(".admin-tab-btn").forEach(b => {
         const active = b.dataset.adminTab === t;
         b.className = active
-          ? "admin-tab-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/40 cursor-pointer text-left"
-          : "admin-tab-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-slate-300 hover:bg-white/5 border border-transparent cursor-pointer text-left";
+          ? "admin-tab-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/40 cursor-pointer text-left whitespace-nowrap"
+          : "admin-tab-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-slate-300 hover:bg-white/5 border border-transparent cursor-pointer text-left whitespace-nowrap";
       });
     }));
 
@@ -1274,7 +3035,79 @@ function initMusicPlayer() {
       showToast("Đã lưu Live CMS!");
     });
 
-    // Firestore Realtime
+    document.getElementById("cms-gallery-add-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("cms-gal-title").value.trim();
+      const img = document.getElementById("cms-gal-img").value.trim();
+      const height = Number(document.getElementById("cms-gal-height").value) || 380;
+      const cur = Array.isArray(siteConfig.galleryItems) ? siteConfig.galleryItems : DEFAULT_GALLERY_ITEMS;
+      const next = [...cur, { id: "g" + Date.now(), title, img, height }];
+      await setDoc(pubDoc("site_config", "main"), { galleryItems: next }, { merge: true });
+      e.target.reset();
+      showToast("Đã thêm ảnh vào Bộ sưu tập!");
+    });
+
+    /* ========= BOOTSTRAP ALL SYSTEMS ========= */
+    applyTheme(currentTheme);
+    renderSocials();
+    bindLiquidGlassEffects();
+    initBokeh();
+    initKineticH3();
+    initScrollChoreography();
+    initSelfDrawingDemo();
+    initMagnificationDock();
+    initMusicPlayer();
+
+    document.querySelectorAll(".theme-dot").forEach(b => {
+      b.addEventListener("click", () => {
+        applyTheme(b.dataset.setTheme);
+        renderSocials();
+      });
+    });
+
+    document.getElementById("perf-mode-btn").addEventListener("click", () => {
+      const on = document.body.classList.toggle("perf-mode");
+      if (liquidEther) {
+        if (on) liquidEther.pause();
+        else if (currentTheme !== "stationery") liquidEther.start();
+      }
+      showToast(on ? "Đã bật chế độ mượt (tắt WebGL & Blur nặng)" : "Đã bật đầy đủ hiệu ứng Liquid Glass");
+    });
+
+    const mobileMenu = document.getElementById("mobile-menu");
+    document.getElementById("mobile-menu-btn").addEventListener("click", () => mobileMenu.classList.toggle("hidden"));
+    document.querySelectorAll(".mobile-nav-link").forEach(a => a.addEventListener("click", () => mobileMenu.classList.add("hidden")));
+
+    const clockEl = document.getElementById("vn-clock");
+    const tickClock = () => {
+      clockEl.textContent = new Intl.DateTimeFormat("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+      }).format(new Date());
+    };
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    const roleEl = document.getElementById("typing-role");
+    let ri = 0, ci = 0;
+    setInterval(() => {
+      roleEl.textContent = ROLES_LIST[ri].slice(0, ++ci);
+      if (ci > ROLES_LIST[ri].length + 14) { ci = 0; ri = (ri + 1) % ROLES_LIST.length; }
+    }, 85);
+
+    // One-shot Reveal Observer
+    if (!prefersReducedMotion) {
+      const revObs = new IntersectionObserver((entries, observer) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-visible");
+            observer.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      document.querySelectorAll(".reveal").forEach(el => revObs.observe(el));
+    }
+
+    // Firestore Realtime Sync
     const cfgRef = pubDoc("site_config", "main");
     (async () => {
       if (!sessionStorage.getItem("hnn_visited")) {

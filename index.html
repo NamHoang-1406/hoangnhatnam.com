@@ -4,15 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Hoàng Nhật Nam // Personal Hub</title>
-  <meta name="description" content="Trang cá nhân, thư viện hình ảnh và không gian kết nối trực tiếp của Hoàng Nhật Nam." />
+  <meta name="description" content="Trang cá nhân, hiệu ứng WebGL Liquid Glass và không gian kết nối trực tiếp của Hoàng Nhật Nam." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
+  <!-- Core libs: Tailwind, html2canvas (Liquid Glass), Three.js (LiquidEther), GSAP (Masonry) -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://unpkg.com/three@0.170.0/build/three.min.js"></script>
   <script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js"></script>
+
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -33,7 +36,7 @@
     /* ========= PALETTE: MATURE EDITORIAL ========= */
     :root {
       --bg-base: #060a0d;
-      --accent: #8ad8de;          /* Aqua Mist — hợp nền mặt nước hoa trắng */
+      --accent: #8ad8de;          /* Aqua Mist */
       --accent-rgb: 138, 216, 222;
       --accent-secondary: #b9e3e8;
       --accent-glow: rgba(138, 216, 222, 0.28);
@@ -106,20 +109,18 @@
     .bg-vignette {
       position: absolute; inset: 0;
       background:
-        radial-gradient(circle at 20% 18%, rgba(var(--accent-rgb), 0.14), transparent 48%),
+        radial-gradient(circle at 20% 18%, rgba(var(--accent-rgb), 0.16), transparent 48%),
         radial-gradient(circle at 82% 80%, rgba(120, 145, 168, 0.14), transparent 52%),
         linear-gradient(180deg, rgba(6, 9, 13, 0.44) 0%, rgba(6, 9, 13, 0.62) 60%, rgba(6, 9, 13, 0.86) 100%);
     }
 
-    /* LiquidEther WebGL Canvas Layer */
     #liquid-ether-layer {
       position: fixed; inset: 0; width: 100%; height: 100%;
       z-index: -2; pointer-events: none;
-      opacity: 0.52;
+      opacity: 0.48;
       mix-blend-mode: screen;
       transition: opacity 0.45s ease;
     }
-
     #bokeh-canvas {
       position: fixed; inset: 0; width: 100%; height: 100%;
       z-index: -1; pointer-events: none; transition: opacity 0.45s ease;
@@ -127,10 +128,13 @@
 
     body.perf-mode #bokeh-canvas,
     body.perf-mode #liquid-ether-layer,
-    body.perf-mode #audio-spectrum { opacity: 0 !important; }
+    body.perf-mode #audio-spectrum,
+    body.perf-mode .lg-webgl-canvas { opacity: 0 !important; }
     body.perf-mode .bg-wallpaper-img { animation: none !important; filter: blur(10px) brightness(0.42); }
     body.perf-mode .liquid-glass,
-    body.perf-mode .liquid-nav {
+    body.perf-mode .liquid-nav,
+    body.perf-mode .lg-container,
+    body.perf-mode .lg-button {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
       background: rgba(14, 16, 22, 0.92) !important;
@@ -144,12 +148,90 @@
       transition: width 0.08s linear;
     }
 
-    /* ========= TRUE iOS LIQUID GLASS + SVG REFRACTION ========= */
+    /* ========= WEBGL LIQUID GLASS JS (glass.css tích hợp) ========= */
+    .lg-container {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 10px;
+      overflow: hidden;
+      isolation: isolate;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-top-color: rgba(255, 255, 255, 0.48);
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.1),
+        0 18px 40px -14px rgba(0, 0, 0, 0.65);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .lg-container:hover {
+      border-color: rgba(var(--accent-rgb), 0.55);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+        0 20px 44px -12px rgba(0, 0, 0, 0.7),
+        0 0 28px -10px var(--accent-glow);
+    }
+
+    .lg-button {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-top-color: rgba(255, 255, 255, 0.54);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f7f9fb;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      overflow: hidden;
+      isolation: isolate;
+      text-decoration: none;
+      user-select: none;
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.52),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.18),
+        0 10px 24px -10px rgba(0, 0, 0, 0.55);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, filter 0.25s ease;
+    }
+    .lg-button:hover {
+      transform: translateY(-1.5px) scale(1.02);
+      border-color: rgba(var(--accent-rgb), 0.72);
+      filter: brightness(1.08);
+    }
+    .lg-button:active {
+      transform: scale(0.96);
+    }
+    .lg-webgl-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      border-radius: inherit;
+    }
+    .lg-content {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ========= TRUE iOS LIQUID GLASS CARDS & NAV ========= */
     .liquid-nav {
       background: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03));
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-top-color: rgba(255, 255, 255, 0.36);
-      backdrop-filter: blur(26px) saturate(185%) brightness(1.06) url(#liquid-glass-refract);
+      backdrop-filter: blur(26px) saturate(185%) brightness(1.06);
       -webkit-backdrop-filter: blur(26px) saturate(185%) brightness(1.06);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.34),
@@ -160,8 +242,8 @@
       position: relative;
       background: linear-gradient(
         152deg,
-        rgba(255, 255, 255, 0.12) 0%,
-        rgba(255, 255, 255, 0.045) 45%,
+        rgba(255, 255, 255, 0.11) 0%,
+        rgba(255, 255, 255, 0.04) 45%,
         rgba(255, 255, 255, 0.02) 78%,
         rgba(var(--accent-rgb), 0.065) 100%
       );
@@ -185,7 +267,7 @@
       content: "";
       position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
       background: radial-gradient(380px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.13), rgba(var(--accent-rgb), 0.08) 38%, transparent 68%);
-      opacity: 0; transition: opacity 0.5s ease; z-index: 0;
+      opacity: 0; transition: opacity 0.5s ease; z-index: 1;
     }
     .liquid-glass::after {
       content: "";
@@ -217,7 +299,7 @@
       .liquid-glass:hover::before { opacity: 1; }
       .liquid-glass:hover::after { left: 155%; }
     }
-    .liquid-glass > * { position: relative; z-index: 2; }
+    .liquid-glass > *:not(.lg-webgl-canvas) { position: relative; z-index: 2; }
 
     /* ========= SOFT & SLOW CC LIGHT SWEEP ========= */
     .hero-name {
@@ -245,7 +327,7 @@
       50% { background-position: 0% 50%; }
     }
 
-    /* ========= ANIMATED H3 LETTER-BY-LETTER (FADE + SLIDE-UP + BLUR) ========= */
+    /* ========= ANIMATED H3 LETTER-BY-LETTER ========= */
     .motion-ready .h3-char {
       display: inline-block;
       opacity: 0;
@@ -299,7 +381,7 @@
     .orbit-ring-reverse { animation: spinOrbit 36s linear infinite reverse; }
     @keyframes spinOrbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-    /* One-shot Reveal */
+    /* Reveal */
     .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1); }
     .reveal.is-visible { opacity: 1; transform: translateY(0); }
 
@@ -381,17 +463,6 @@
 </head>
 
 <body class="selection:bg-[var(--accent)] selection:text-[#0f1318]">
-  <!-- Bộ lọc SVG khúc xạ quang học Liquid Glass -->
-  <svg aria-hidden="true" width="0" height="0" style="position:fixed;pointer-events:none;opacity:0;">
-    <defs>
-      <filter id="liquid-glass-refract" x="-10%" y="-10%" width="120%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="2" seed="9" result="noise" />
-        <feGaussianBlur in="noise" stdDeviation="1.4" result="softNoise" />
-        <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="6" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-    </defs>
-  </svg>
-
   <div id="scroll-progress" aria-hidden="true"></div>
 
   <!-- Nền ảnh làm mờ + LiquidEther WebGL + Bokeh nhẹ -->
@@ -402,7 +473,7 @@
   <div id="liquid-ether-layer" aria-hidden="true"></div>
   <canvas id="bokeh-canvas" aria-hidden="true"></canvas>
 
-  <!-- Navbar Liquid Glass (Đã bỏ hoàn toàn Login/Admin) -->
+  <!-- Navbar Liquid Glass -->
   <header class="fixed top-0 inset-x-0 z-50 px-3 sm:px-5 pt-3">
     <nav class="liquid-nav max-w-6xl mx-auto rounded-2xl px-3.5 sm:px-5 py-2.5">
       <div class="flex items-center justify-between gap-2">
@@ -419,7 +490,7 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2">
-          <!-- 5 bảng màu (Aqua mặc định + 4 tông gốc) -->
+          <!-- 5 bảng màu -->
           <div class="hidden sm:flex items-center gap-1.5 bg-white/5 border border-white/12 rounded-full px-2.5 py-1.5">
             <button data-set-theme="aqua" title="Aqua Mist" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#8ad8de] ring-2 ring-offset-2 ring-offset-[#0c1116] ring-white cursor-pointer"></button>
             <button data-set-theme="rose" title="Dusty Rose" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#e0b1be] ring-offset-2 ring-offset-[#0c1116] cursor-pointer"></button>
@@ -479,19 +550,13 @@
           Đam mê công nghệ, âm nhạc, tự động hóa trình duyệt và tinh chỉnh giao diện chuẩn từng chi tiết.
         </p>
 
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <a href="#direct-note" class="btn-primary cc-sweep-btn inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm">Gửi lời nhắn cho Nam</a>
-          <a href="#bento" class="btn-glass inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-medium">Khám phá kênh</a>
-          <button id="like-btn" type="button" class="btn-glass inline-flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-semibold cursor-pointer">
-            <span class="text-[var(--accent)]">♥</span>
-            <span id="like-count-display" class="font-mono text-xs sm:text-sm">0</span>
-          </button>
-        </div>
+        <!-- Nơi gắn cụm Liquid Glass Container & Button (tạo bằng new Container / new Button) -->
+        <div id="hero-glass-mount" class="flex flex-wrap items-center gap-3 pt-1"></div>
       </div>
 
-      <!-- Profile Card Liquid Glass -->
+      <!-- Profile Card Liquid Glass (tự nâng cấp khúc xạ WebGL) -->
       <div class="lg:col-span-5 order-1 lg:order-2 flex justify-center">
-        <div class="liquid-glass tilt-card w-full max-w-sm p-6 sm:p-7 flex flex-col items-center text-center">
+        <div data-webgl-glass="28" class="liquid-glass tilt-card w-full max-w-sm p-6 sm:p-7 flex flex-col items-center text-center">
           <div class="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center mb-5">
             <svg class="orbit-ring absolute inset-0 w-full h-full" viewBox="0 0 220 220" fill="none">
               <circle cx="110" cy="110" r="104" stroke="var(--accent)" stroke-opacity="0.38" stroke-width="1.2" stroke-dasharray="10 12" />
@@ -514,8 +579,8 @@
               <div class="text-slate-300/80 text-[11px]">Lượt ghé thăm</div>
             </div>
             <div class="p-2.5 rounded-xl bg-white/[0.05] border border-white/10">
-              <div class="font-mono font-bold text-base text-white">06 Kênh</div>
-              <div class="text-slate-300/80 text-[11px]">Kết nối trực tiếp</div>
+              <div id="hero-likes-stat" class="font-mono font-bold text-base text-white">0</div>
+              <div class="text-slate-300/80 text-[11px]">Lượt yêu thích</div>
             </div>
           </div>
         </div>
@@ -535,7 +600,7 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-5">
-        <article class="liquid-glass reveal md:col-span-6 lg:col-span-7 p-6 sm:p-7 space-y-3">
+        <article data-webgl-glass="28" class="liquid-glass reveal md:col-span-6 lg:col-span-7 p-6 sm:p-7 space-y-3">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-mono font-medium">Ghi chú cá nhân</div>
           <h4 class="font-display text-xl sm:text-2xl font-bold text-white">Tinh gọn, chỉn chu &amp; có chiều sâu</h4>
           <p id="live-announcement-text" class="text-slate-200/85 text-sm sm:text-base leading-relaxed">
@@ -543,49 +608,50 @@
           </p>
         </article>
 
-        <article class="liquid-glass reveal md:col-span-6 lg:col-span-5 p-6 sm:p-7 space-y-3 flex flex-col justify-center">
+        <article data-webgl-glass="28" class="liquid-glass reveal md:col-span-6 lg:col-span-5 p-6 sm:p-7 space-y-3 flex flex-col justify-center">
           <div class="inline-flex w-fit items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-mono font-medium">Liên hệ công việc</div>
           <p class="text-xs text-slate-300/80">Email trực tiếp</p>
           <a href="mailto:hnnammusic@gmail.com" class="block font-mono text-sm sm:text-base text-[var(--accent)] hover:underline break-all">hnnammusic@gmail.com</a>
           <a href="mailto:2k9nhatnam@gmail.com" class="block font-mono text-xs text-slate-300/80 hover:text-white transition break-all">2k9nhatnam@gmail.com</a>
         </article>
 
-        <!-- MagnificationDock (macOS Spring Physics) -->
+        <!-- MagnificationDock (macOS Spring Physics + WebGL Liquid Glass) -->
         <div class="md:col-span-6 lg:col-span-12 reveal flex flex-col items-center gap-3 pt-2">
           <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-300/75">Rê chuột qua thanh Dock để chọn kênh</span>
           <div class="h-[96px] flex items-end justify-center w-full">
             <div
               id="magnification-dock"
-              class="liquid-nav rounded-3xl flex items-end gap-2.5 sm:gap-3.5 px-4 py-2.5 h-[66px]"
+              data-webgl-glass="24"
+              class="liquid-nav relative overflow-visible rounded-3xl flex items-end gap-2.5 sm:gap-3.5 px-4 py-2.5 h-[66px]"
               role="toolbar"
               aria-label="Kênh mạng xã hội"
             >
-              <a href="https://www.youtube.com/@Nnamdz1406" target="_blank" rel="noopener noreferrer" class="dock-item relative inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[#f3a6a6] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="YouTube">
+              <a href="https://www.youtube.com/@Nnamdz1406" target="_blank" rel="noopener noreferrer" class="dock-item relative z-10 inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[#f3a6a6] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="YouTube">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/></svg>
                 <span class="dock-tooltip">YouTube · @Nnamdz1406</span>
               </a>
 
-              <a href="https://facebook.com/namhoangdz.1406" target="_blank" rel="noopener noreferrer" class="dock-item relative inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[#a5c4f3] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="Facebook">
+              <a href="https://facebook.com/namhoangdz.1406" target="_blank" rel="noopener noreferrer" class="dock-item relative z-10 inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[#a5c4f3] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="Facebook">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
                 <span class="dock-tooltip">Facebook · namhoangdz.1406</span>
               </a>
 
-              <a href="https://locket.cam/namhoang1406" target="_blank" rel="noopener noreferrer" class="dock-item relative inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[#f2d694] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="Locket">
+              <a href="https://locket.cam/namhoang1406" target="_blank" rel="noopener noreferrer" class="dock-item relative z-10 inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[#f2d694] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="Locket">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 <span class="dock-tooltip">Locket · namhoang1406</span>
               </a>
 
-              <a href="https://instagram.com/namhnht/" target="_blank" rel="noopener noreferrer" class="dock-item relative inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[#e8a8c7] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="Instagram">
+              <a href="https://instagram.com/namhnht/" target="_blank" rel="noopener noreferrer" class="dock-item relative z-10 inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[#e8a8c7] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="Instagram">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
                 <span class="dock-tooltip">Instagram · @namhnht</span>
               </a>
 
-              <a href="https://tiktok.com/@nnambellvcl" target="_blank" rel="noopener noreferrer" class="dock-item relative inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[#eba6b6] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="TikTok">
+              <a href="https://tiktok.com/@nnambellvcl" target="_blank" rel="noopener noreferrer" class="dock-item relative z-10 inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[#eba6b6] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="TikTok">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
                 <span class="dock-tooltip">TikTok · @nnambellvcl</span>
               </a>
 
-              <a href="mailto:hnnammusic@gmail.com" class="dock-item relative inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[var(--accent)] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="Email">
+              <a href="mailto:hnnammusic@gmail.com" class="dock-item relative z-10 inline-flex items-center justify-center rounded-2xl bg-white/[0.08] border border-white/20 text-[var(--accent)] hover:border-[var(--accent)] transition-colors" style="width:46px;height:46px;" aria-label="Email">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><polyline points="22,6 12,13 2,6"/></svg>
                 <span class="dock-tooltip">Email · hnnammusic@gmail.com</span>
               </a>
@@ -610,9 +676,8 @@
             Góc Nhìn &amp; Cảm Hứng
           </h3>
         </div>
-        <button id="shuffle-gallery-btn" type="button" class="btn-glass px-4 py-2 rounded-xl text-xs font-mono cursor-pointer">
-          Xếp lại khung ↻
-        </button>
+        <!-- Nút Liquid Glass JS gắn tại đây -->
+        <div id="gallery-glass-actions"></div>
       </div>
 
       <div id="masonry-gallery" class="relative w-full min-h-[360px]"></div>
@@ -630,7 +695,7 @@
         </h3>
       </div>
 
-      <div class="liquid-glass reveal overflow-hidden">
+      <div data-webgl-glass="28" class="liquid-glass reveal overflow-hidden">
         <div class="px-5 py-4 bg-white/[0.04] border-b border-white/12 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="font-display font-bold text-sm sm:text-base text-white">Không cần tài khoản — nhắn thẳng cho Nam</div>
@@ -695,10 +760,10 @@
     </div>
   </footer>
 
-  <!-- DẢI AUDIO SPECTRUM SIÊU MẢNH ĐÁY MÀN HÌNH (KHÔNG CHE NỘI DUNG) -->
+  <!-- DẢI AUDIO SPECTRUM SIÊU MẢNH ĐÁY MÀN HÌNH -->
   <canvas id="audio-spectrum" aria-hidden="true"></canvas>
 
-  <!-- MUSIC DOCK LIQUID GLASS (ĐÃ VÁ LỖI THẺ AUDIO + AUTOPLAY) -->
+  <!-- MUSIC DOCK LIQUID GLASS -->
   <audio id="bg-music" loop preload="auto" playsinline crossorigin="anonymous"></audio>
 
   <div id="music-dock" class="liquid-nav fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-3.5 py-2 rounded-full">
@@ -720,6 +785,475 @@
 
   <div id="toast-container" aria-live="polite"></div>
 
+  <!-- =========================================================
+       LIQUID GLASS JS ENGINE (container.js + button.js tích hợp)
+       Hỗ trợ đúng API: new Container({...}), new Button({...}), addChild(...)
+       ========================================================= -->
+  <script>
+    (function (global) {
+      const VERT_SRC = `
+        attribute vec2 a_pos;
+        varying vec2 v_uv;
+        void main() {
+          v_uv = vec2(a_pos.x * 0.5 + 0.5, 0.5 - a_pos.y * 0.5);
+          gl_Position = vec4(a_pos, 0.0, 1.0);
+        }
+      `;
+
+      const FRAG_SRC = `
+        precision highp float;
+        uniform sampler2D u_bg;
+        uniform vec2 u_viewport;
+        uniform vec4 u_rect;
+        uniform float u_radius;
+        uniform float u_tintOpacity;
+        uniform vec3 u_tintColor;
+        uniform float u_isNested;
+        varying vec2 v_uv;
+
+        float roundedRectSDF(vec2 p, vec2 halfSize, float r) {
+          vec2 q = abs(p) - halfSize + vec2(r);
+          return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+        }
+
+        vec3 sampleBlurred(vec2 uv, vec2 texel) {
+          vec3 acc = texture2D(u_bg, clamp(uv, 0.002, 0.998)).rgb * 0.22;
+          float r1 = 2.4;
+          float r2 = 5.2;
+          acc += texture2D(u_bg, clamp(uv + vec2( texel.x,  0.0) * r1, 0.002, 0.998)).rgb * 0.085;
+          acc += texture2D(u_bg, clamp(uv + vec2(-texel.x,  0.0) * r1, 0.002, 0.998)).rgb * 0.085;
+          acc += texture2D(u_bg, clamp(uv + vec2( 0.0,  texel.y) * r1, 0.002, 0.998)).rgb * 0.085;
+          acc += texture2D(u_bg, clamp(uv + vec2( 0.0, -texel.y) * r1, 0.002, 0.998)).rgb * 0.085;
+          acc += texture2D(u_bg, clamp(uv + vec2( texel.x,  texel.y) * r2, 0.002, 0.998)).rgb * 0.06;
+          acc += texture2D(u_bg, clamp(uv + vec2(-texel.x,  texel.y) * r2, 0.002, 0.998)).rgb * 0.06;
+          acc += texture2D(u_bg, clamp(uv + vec2( texel.x, -texel.y) * r2, 0.002, 0.998)).rgb * 0.06;
+          acc += texture2D(u_bg, clamp(uv + vec2(-texel.x, -texel.y) * r2, 0.002, 0.998)).rgb * 0.06;
+          acc += texture2D(u_bg, clamp(uv + vec2( texel.x * 1.4, -texel.y * 0.6) * r2, 0.002, 0.998)).rgb * 0.05;
+          acc += texture2D(u_bg, clamp(uv + vec2(-texel.x * 1.4,  texel.y * 0.6) * r2, 0.002, 0.998)).rgb * 0.05;
+          acc += texture2D(u_bg, clamp(uv + vec2( texel.x * 0.6,  texel.y * 1.4) * r2, 0.002, 0.998)).rgb * 0.05;
+          acc += texture2D(u_bg, clamp(uv + vec2(-texel.x * 0.6, -texel.y * 1.4) * r2, 0.002, 0.998)).rgb * 0.05;
+          return acc;
+        }
+
+        void main() {
+          vec2 size = max(u_rect.zw, vec2(1.0));
+          float r = min(u_radius, min(size.x, size.y) * 0.5);
+          vec2 localPx = (v_uv - 0.5) * size;
+          float d = roundedRectSDF(localPx, size * 0.5, r);
+
+          float mask = 1.0 - smoothstep(-1.0, 0.8, d);
+          if (mask <= 0.001) discard;
+
+          // Pháp tuyến bề mặt cong ở mép kính (bezel)
+          float eps = 1.5;
+          float dx = roundedRectSDF(localPx + vec2(eps, 0.0), size * 0.5, r) - roundedRectSDF(localPx - vec2(eps, 0.0), size * 0.5, r);
+          float dy = roundedRectSDF(localPx + vec2(0.0, eps), size * 0.5, r) - roundedRectSDF(localPx - vec2(0.0, eps), size * 0.5, r);
+          vec2 normal = normalize(vec2(dx, dy) + vec2(1e-5));
+
+          // 3 vùng khúc xạ: mép ngoài (edge), viền vát (rim) và lòng kính (base)
+          float edgeDepth = clamp(-d / max(14.0, min(size.x, size.y) * 0.34), 0.0, 1.0);
+          float lensBend = pow(1.0 - edgeDepth, 2.2);
+          float refractPx = lensBend * (u_isNested > 0.5 ? 20.0 : 15.0);
+
+          vec2 screenPx = u_rect.xy + v_uv * size;
+          vec2 baseUv = screenPx / max(u_viewport, vec2(1.0));
+          vec2 offsetUv = (normal * refractPx) / max(u_viewport, vec2(1.0));
+          vec2 texel = 1.0 / max(u_viewport, vec2(1.0));
+
+          // Tán sắc nhẹ theo 3 kênh R/G/B ở viền kính
+          vec3 colR = sampleBlurred(baseUv - offsetUv * 1.12, texel);
+          vec3 colG = sampleBlurred(baseUv - offsetUv * 1.00, texel);
+          vec3 colB = sampleBlurred(baseUv - offsetUv * 0.88, texel);
+          vec3 refracted = vec3(colR.r, colG.g, colB.b);
+
+          // Phủ màu tint nhẹ & tăng độ trong
+          vec3 glassCol = mix(refracted * 1.14, u_tintColor, clamp(u_tintOpacity, 0.0, 0.65));
+
+          // Ánh sáng Fresnel + phản chiếu cạnh trên
+          float rimSpec = smoothstep(0.55, 1.0, 1.0 - edgeDepth);
+          float topLight = clamp(dot(normal, normalize(vec2(-0.35, -0.92))), 0.0, 1.0);
+          glassCol += vec3(0.95, 0.98, 1.0) * (rimSpec * 0.16 + topLight * rimSpec * 0.34);
+
+          gl_FragColor = vec4(glassCol, mask * 0.96);
+        }
+      `;
+
+      class LiquidGlassEngine {
+        constructor() {
+          this.instances = new Set();
+          this.glCanvas = document.createElement("canvas");
+          this.gl = this.glCanvas.getContext("webgl", { alpha: true, antialias: true, preserveDrawingBuffer: true });
+          this.ready = false;
+          this.bgCanvas = document.createElement("canvas");
+          this.bgImg = null;
+          this.dirty = true;
+
+          if (this.gl) {
+            this.initGL();
+            this.loadWallpaperSource();
+            this.startLoop();
+          }
+        }
+
+        initGL() {
+          const gl = this.gl;
+          const compile = (type, src) => {
+            const s = gl.createShader(type);
+            gl.shaderSource(s, src);
+            gl.compileShader(s);
+            return s;
+          };
+          const prog = gl.createProgram();
+          gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT_SRC));
+          gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG_SRC));
+          gl.linkProgram(prog);
+          gl.useProgram(prog);
+          this.prog = prog;
+
+          const buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+          const loc = gl.getAttribLocation(prog, "a_pos");
+          gl.enableVertexAttribArray(loc);
+          gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+          this.u = {
+            bg: gl.getUniformLocation(prog, "u_bg"),
+            viewport: gl.getUniformLocation(prog, "u_viewport"),
+            rect: gl.getUniformLocation(prog, "u_rect"),
+            radius: gl.getUniformLocation(prog, "u_radius"),
+            tintOpacity: gl.getUniformLocation(prog, "u_tintOpacity"),
+            tintColor: gl.getUniformLocation(prog, "u_tintColor"),
+            isNested: gl.getUniformLocation(prog, "u_isNested"),
+          };
+
+          this.tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, this.tex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          this.ready = true;
+        }
+
+        loadWallpaperSource() {
+          const candidates = ["./bg.jpg", "./bg-water.jpg"];
+          const tryNext = (i) => {
+            if (i >= candidates.length) {
+              this.rebuildBackdropTexture();
+              return;
+            }
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = () => {
+              this.bgImg = img;
+              this.rebuildBackdropTexture();
+            };
+            img.onerror = () => tryNext(i + 1);
+            img.src = candidates[i];
+          };
+          tryNext(0);
+
+          // Hỗ trợ chụp nền bổ sung qua html2canvas nếu cần
+          window.addEventListener("resize", () => this.rebuildBackdropTexture());
+        }
+
+        async captureWithHtml2Canvas() {
+          if (typeof global.html2canvas !== "function") return;
+          const wrap = document.querySelector(".bg-wallpaper-wrap");
+          if (!wrap) return;
+          try {
+            const shot = await global.html2canvas(wrap, {
+              backgroundColor: null,
+              scale: 0.5,
+              logging: false,
+              useCORS: true,
+            });
+            this.uploadCanvasTexture(shot);
+          } catch {
+            this.rebuildBackdropTexture();
+          }
+        }
+
+        rebuildBackdropTexture() {
+          if (!this.ready) return;
+          const w = Math.max(320, Math.floor(window.innerWidth * 0.5));
+          const h = Math.max(240, Math.floor(window.innerHeight * 0.5));
+          this.bgCanvas.width = w;
+          this.bgCanvas.height = h;
+          const ctx = this.bgCanvas.getContext("2d");
+
+          const accentRgb = (getComputedStyle(document.documentElement).getPropertyValue("--accent-rgb") || "138, 216, 222").trim();
+          ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--bg-base") || "#060a0d";
+          ctx.fillRect(0, 0, w, h);
+
+          if (this.bgImg) {
+            ctx.save();
+            ctx.filter = "blur(9px) saturate(1.18) brightness(0.58)";
+            const imgRatio = this.bgImg.width / this.bgImg.height;
+            const winRatio = w / h;
+            let dw = w, dh = h, dx = 0, dy = 0;
+            if (winRatio > imgRatio) {
+              dh = w / imgRatio;
+              dy = (h - dh) * 0.5;
+            } else {
+              dw = h * imgRatio;
+              dx = (w - dw) * 0.5;
+            }
+            ctx.drawImage(this.bgImg, dx, dy, dw, dh);
+            ctx.restore();
+          } else {
+            // Nền nước & ánh sáng giả lập nếu chưa có file ./bg.jpg
+            const g1 = ctx.createRadialGradient(w * 0.25, h * 0.22, 10, w * 0.25, h * 0.22, w * 0.55);
+            g1.addColorStop(0, `rgba(${accentRgb}, 0.42)`);
+            g1.addColorStop(1, "rgba(6, 10, 13, 0)");
+            ctx.fillStyle = g1;
+            ctx.fillRect(0, 0, w, h);
+
+            const g2 = ctx.createRadialGradient(w * 0.78, h * 0.72, 10, w * 0.78, h * 0.72, w * 0.5);
+            g2.addColorStop(0, "rgba(185, 227, 232, 0.26)");
+            g2.addColorStop(1, "rgba(6, 10, 13, 0)");
+            ctx.fillStyle = g2;
+            ctx.fillRect(0, 0, w, h);
+          }
+
+          // Phủ vignette trùng khớp với CSS
+          const vig = ctx.createLinearGradient(0, 0, 0, h);
+          vig.addColorStop(0, "rgba(6, 9, 13, 0.25)");
+          vig.addColorStop(1, "rgba(6, 9, 13, 0.65)");
+          ctx.fillStyle = vig;
+          ctx.fillRect(0, 0, w, h);
+
+          this.uploadCanvasTexture(this.bgCanvas);
+        }
+
+        uploadCanvasTexture(sourceCanvas) {
+          const gl = this.gl;
+          gl.bindTexture(gl.TEXTURE_2D, this.tex);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sourceCanvas);
+          this.dirty = true;
+        }
+
+        register(item) {
+          this.instances.add(item);
+          this.dirty = true;
+        }
+
+        renderItem(item) {
+          const el = item.element;
+          if (!el || !el.isConnected) return;
+          const rect = el.getBoundingClientRect();
+          if (rect.width < 2 || rect.height < 2) return;
+          if (rect.bottom < -40 || rect.top > window.innerHeight + 40) return;
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          const cw = Math.max(2, Math.round(rect.width * dpr));
+          const ch = Math.max(2, Math.round(rect.height * dpr));
+
+          if (this.glCanvas.width !== cw || this.glCanvas.height !== ch) {
+            this.glCanvas.width = cw;
+            this.glCanvas.height = ch;
+          }
+
+          const gl = this.gl;
+          gl.viewport(0, 0, cw, ch);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.useProgram(this.prog);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, this.tex);
+          gl.uniform1i(this.u.bg, 0);
+          gl.uniform2f(this.u.viewport, window.innerWidth, window.innerHeight);
+          gl.uniform4f(this.u.rect, rect.left, rect.top, rect.width, rect.height);
+
+          const radius = item.getRadius(rect);
+          gl.uniform1f(this.u.radius, radius);
+          gl.uniform1f(this.u.tintOpacity, item.tintOpacity);
+
+          const rgbParts = (getComputedStyle(document.documentElement).getPropertyValue("--accent-rgb") || "138, 216, 222")
+            .split(",").map((n) => parseFloat(n.trim()) / 255);
+          gl.uniform3f(this.u.tintColor, rgbParts[0] || 0.54, rgbParts[1] || 0.85, rgbParts[2] || 0.87);
+          gl.uniform1f(this.u.isNested, item.isNested ? 1.0 : 0.0);
+
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+          const out = item.canvas;
+          if (out.width !== cw || out.height !== ch) {
+            out.width = cw;
+            out.height = ch;
+          }
+          const ctx2d = out.getContext("2d");
+          ctx2d.clearRect(0, 0, cw, ch);
+          ctx2d.drawImage(this.glCanvas, 0, 0);
+        }
+
+        startLoop() {
+          const markDirty = () => { this.dirty = true; };
+          window.addEventListener("scroll", markDirty, { passive: true });
+          window.addEventListener("resize", markDirty, { passive: true });
+
+          const frame = () => {
+            requestAnimationFrame(frame);
+            if (!this.ready || document.hidden || document.body.classList.contains("perf-mode")) return;
+            if (!this.dirty) return;
+            this.dirty = false;
+            this.instances.forEach((item) => this.renderItem(item));
+          };
+          requestAnimationFrame(frame);
+        }
+      }
+
+      const engine = new LiquidGlassEngine();
+      global.LiquidGlassEngine = engine;
+
+      /* ========= API CHUẨN: Container ========= */
+      class Container {
+        constructor(options = {}) {
+          this.borderRadius = options.borderRadius ?? 24;
+          this.type = options.type || "rounded"; // 'rounded' | 'pill' | 'circle'
+          this.tintOpacity = options.tintOpacity ?? 0.22;
+          this.isNested = false;
+          this.children = [];
+
+          this.element = document.createElement("div");
+          this.element.className = `lg-container ${options.className || ""}`.trim();
+          this.applyShape();
+
+          this.canvas = document.createElement("canvas");
+          this.canvas.className = "lg-webgl-canvas";
+          this.canvas.setAttribute("aria-hidden", "true");
+          this.element.appendChild(this.canvas);
+
+          this.contentWrap = document.createElement("div");
+          this.contentWrap.className = "lg-content";
+          this.element.appendChild(this.contentWrap);
+
+          engine.register(this);
+        }
+
+        applyShape() {
+          if (this.type === "pill") this.element.style.borderRadius = "9999px";
+          else if (this.type === "circle") this.element.style.borderRadius = "50%";
+          else this.element.style.borderRadius = `${this.borderRadius}px`;
+        }
+
+        getRadius(rect) {
+          if (this.type === "pill" || this.type === "circle") return Math.min(rect.width, rect.height) * 0.5;
+          return this.borderRadius;
+        }
+
+        addChild(child) {
+          if (!child) return this;
+          if (child instanceof Button || child instanceof Container) {
+            child.isNested = true;
+            this.children.push(child);
+            this.contentWrap.appendChild(child.element);
+          } else if (child instanceof HTMLElement) {
+            this.contentWrap.appendChild(child);
+          }
+          engine.dirty = true;
+          return this;
+        }
+      }
+
+      /* ========= API CHUẨN: Button ========= */
+      class Button {
+        constructor(options = {}) {
+          this.text = options.text ?? "";
+          this.size = options.size ?? 24;
+          this.type = options.type || "rounded"; // 'rounded' | 'pill' | 'circle'
+          this.tintOpacity = options.tintOpacity ?? 0.26;
+          this.borderRadius = options.borderRadius ?? Math.round(this.size * 0.65);
+          this.isNested = false;
+
+          const isLink = Boolean(options.href);
+          this.element = document.createElement(isLink ? "a" : "button");
+          if (isLink) {
+            this.element.href = options.href;
+            if (options.target) {
+              this.element.target = options.target;
+              this.element.rel = "noopener noreferrer";
+            }
+          } else {
+            this.element.type = "button";
+          }
+
+          this.element.className = `lg-button ${options.className || ""}`.trim();
+          if (options.id) this.element.id = options.id;
+          if (options.title) this.element.title = options.title;
+
+          const fontSize = Math.max(12, Math.round(this.size * 0.58));
+          this.element.style.fontSize = `${fontSize}px`;
+          if (this.type === "circle") {
+            const dim = Math.max(38, Math.round(this.size * 1.85));
+            this.element.style.width = `${dim}px`;
+            this.element.style.height = `${dim}px`;
+            this.element.style.borderRadius = "50%";
+          } else {
+            this.element.style.padding = `${Math.round(this.size * 0.42)}px ${Math.round(this.size * 0.9)}px`;
+            this.element.style.borderRadius = this.type === "pill" ? "9999px" : `${this.borderRadius}px`;
+          }
+
+          this.canvas = document.createElement("canvas");
+          this.canvas.className = "lg-webgl-canvas";
+          this.canvas.setAttribute("aria-hidden", "true");
+          this.element.appendChild(this.canvas);
+
+          this.labelEl = document.createElement("span");
+          this.labelEl.className = "lg-content";
+          this.labelEl.textContent = this.text;
+          this.element.appendChild(this.labelEl);
+
+          if (typeof options.onClick === "function") {
+            this.element.addEventListener("click", (e) => options.onClick(e, this));
+          }
+
+          engine.register(this);
+        }
+
+        setText(newText) {
+          this.text = newText;
+          this.labelEl.textContent = newText;
+          engine.dirty = true;
+        }
+
+        getRadius(rect) {
+          if (this.type === "pill" || this.type === "circle") return Math.min(rect.width, rect.height) * 0.5;
+          return this.borderRadius;
+        }
+      }
+
+      /* Tự động gắn lớp khúc xạ WebGL cho các thẻ [data-webgl-glass] */
+      function attachWebGLGlassToExisting() {
+        document.querySelectorAll("[data-webgl-glass]").forEach((el) => {
+          if (el.dataset.webglAttached) return;
+          el.dataset.webglAttached = "1";
+          const radius = parseFloat(el.dataset.webglGlass) || 28;
+          const canvas = document.createElement("canvas");
+          canvas.className = "lg-webgl-canvas";
+          canvas.setAttribute("aria-hidden", "true");
+          el.prepend(canvas);
+          engine.register({
+            element: el,
+            canvas,
+            tintOpacity: 0.14,
+            isNested: false,
+            getRadius: () => radius,
+          });
+        });
+      }
+
+      global.Container = Container;
+      global.Button = Button;
+      global.attachWebGLGlassToExisting = attachWebGLGlassToExisting;
+    })(window);
+  </script>
+
+  <!-- =========================================================
+       ỨNG DỤNG CHÍNH (FIREBASE FIRESTORE, LIQUID ETHER, MASONRY,
+       MAGNIFICATION DOCK, AUDIO AUTOPLAY + SPECTRUM)
+       ========================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -743,7 +1277,6 @@
       { name: "TikTok", handle: "@nnambellvcl", url: "https://tiktok.com/@nnambellvcl", color: "#eba6b6" }
     ];
 
-    /* Thay đường dẫn ảnh của bạn tại đây cho MasonryGallery */
     const GALLERY_ITEMS = [
       { id: "g1", img: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&q=80&w=700", height: 420, title: "Mặt Nước Tĩnh" },
       { id: "g2", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=700", height: 290, title: "Giai Điệu Đêm" },
@@ -770,7 +1303,7 @@
     const pubCol = (col) => collection(db, "artifacts", appId, "public", "data", col);
 
     const escapeHTML = (s) =>
-      String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      String(s || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
     const showToast = (msg) => {
       const box = document.getElementById("toast-container");
@@ -791,6 +1324,86 @@
       likes: 0
     };
     const STATUS_COLORS = { emerald: "bg-emerald-400", cyan: "bg-sky-400", amber: "bg-amber-400", rose: "bg-rose-400" };
+
+    /* ========= KHỞI TẠO CỤM LIQUID GLASS CONTAINER & BUTTON ========= */
+    let likeGlassBtn = null;
+    function mountLiquidGlassControls(onShuffleGallery) {
+      const heroMount = document.getElementById("hero-glass-mount");
+      if (heroMount) {
+        // Container dạng pill chứa các Button lồng nhau đúng API bạn gửi
+        const heroContainer = new window.Container({
+          borderRadius: 24,
+          type: "pill",
+          tintOpacity: 0.28,
+        });
+
+        const msgBtn = new window.Button({
+          text: "Gửi lời nhắn cho Nam",
+          size: 24,
+          type: "pill",
+          tintOpacity: 0.34,
+          href: "#direct-note",
+        });
+
+        const linksBtn = new window.Button({
+          text: "Khám phá",
+          size: 24,
+          type: "pill",
+          tintOpacity: 0.2,
+          href: "#bento",
+        });
+
+        likeGlassBtn = new window.Button({
+          text: `♥ ${siteConfig.likes || 0}`,
+          size: 24,
+          type: "pill",
+          tintOpacity: 0.22,
+          title: "Thả tim",
+          onClick: () => {
+            siteConfig.likes = (siteConfig.likes || 0) + 1;
+            likeGlassBtn.setText(`♥ ${siteConfig.likes}`);
+            document.getElementById("hero-likes-stat").textContent = siteConfig.likes;
+            setDoc(pubDoc("site_config", "main"), { likes: increment(1) }, { merge: true }).catch(() => {});
+          },
+        });
+
+        const copyMailBtn = new window.Button({
+          text: "✓",
+          size: 24,
+          type: "circle",
+          tintOpacity: 0.24,
+          title: "Sao chép Email",
+          onClick: async () => {
+            try {
+              await navigator.clipboard.writeText("hnnammusic@gmail.com");
+              showToast("Đã sao chép hnnammusic@gmail.com");
+            } catch {
+              showToast("Email: hnnammusic@gmail.com");
+            }
+          },
+        });
+
+        heroContainer.addChild(msgBtn);
+        heroContainer.addChild(linksBtn);
+        heroContainer.addChild(likeGlassBtn);
+        heroContainer.addChild(copyMailBtn);
+        heroMount.appendChild(heroContainer.element);
+      }
+
+      const galleryMount = document.getElementById("gallery-glass-actions");
+      if (galleryMount) {
+        const shuffleBtn = new window.Button({
+          text: "Xếp lại khung ↻",
+          size: 22,
+          type: "rounded",
+          tintOpacity: 0.25,
+          onClick: () => onShuffleGallery && onShuffleGallery(),
+        });
+        galleryMount.appendChild(shuffleBtn.element);
+      }
+
+      window.attachWebGLGlassToExisting();
+    }
 
     /* ========= 1. ANIMATED H3 LETTER-BY-LETTER ========= */
     function initAnimatedH3() {
@@ -885,12 +1498,7 @@
       paletteTex.minFilter = THREE.LinearFilter;
       paletteTex.needsUpdate = true;
 
-      const resolution = 0.32;
-      const dt = 0.014;
-      const mouseForce = 18;
-      const cursorSize = 95;
-      const iterationsPoisson = 18;
-
+      const resolution = 0.3, dt = 0.014, mouseForce = 18, cursorSize = 95, iterationsPoisson = 16;
       let width = Math.max(1, window.innerWidth);
       let height = Math.max(1, window.innerHeight);
       let fboW = Math.max(32, Math.round(width * resolution));
@@ -899,11 +1507,8 @@
       const fboSize = new THREE.Vector2(fboW, fboH);
 
       const makeRT = () => new THREE.WebGLRenderTarget(fboW, fboH, {
-        type: THREE.HalfFloatType,
-        depthBuffer: false,
-        stencilBuffer: false,
-        minFilter: THREE.LinearFilter,
-        magFilter: THREE.LinearFilter
+        type: THREE.HalfFloatType, depthBuffer: false, stencilBuffer: false,
+        minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter
       });
 
       let vel0 = makeRT(), vel1 = makeRT(), divRT = makeRT(), press0 = makeRT(), press1 = makeRT();
@@ -912,30 +1517,20 @@
       const cam = new THREE.Camera();
 
       const baseVert = `
-        attribute vec3 position;
-        varying vec2 uv;
-        precision highp float;
-        void main() {
-          uv = vec2(0.5) + position.xy * 0.5;
-          gl_Position = vec4(position, 1.0);
-        }
+        attribute vec3 position; varying vec2 uv; precision highp float;
+        void main() { uv = vec2(0.5) + position.xy * 0.5; gl_Position = vec4(position, 1.0); }
       `;
 
       const advectMat = new THREE.RawShaderMaterial({
         vertexShader: baseVert,
         fragmentShader: `
-          precision highp float;
-          uniform sampler2D velocity;
-          uniform float dt;
-          uniform vec2 fboSize;
-          varying vec2 uv;
+          precision highp float; uniform sampler2D velocity; uniform float dt; uniform vec2 fboSize; varying vec2 uv;
           void main() {
             vec2 ratio = max(fboSize.x, fboSize.y) / fboSize;
             vec2 v0 = texture2D(velocity, uv).xy;
             vec2 back = uv - v0 * dt * ratio;
             vec2 v1 = texture2D(velocity, back).xy;
-            vec2 fwd = back + v1 * dt * ratio;
-            vec2 corr = uv - (fwd - uv) * 0.5;
+            vec2 corr = uv - (back + v1 * dt * ratio - uv) * 0.5;
             vec2 v2 = texture2D(velocity, corr).xy;
             gl_FragColor = vec4(texture2D(velocity, corr - v2 * dt * ratio).xy * 0.99, 0.0, 1.0);
           }
@@ -945,46 +1540,22 @@
 
       const forceMat = new THREE.RawShaderMaterial({
         vertexShader: `
-          precision highp float;
-          attribute vec3 position;
-          attribute vec2 uv;
-          uniform vec2 center;
-          uniform vec2 scale;
-          uniform vec2 px;
-          varying vec2 vUv;
-          void main() {
-            vUv = uv;
-            gl_Position = vec4(position.xy * scale * 2.0 * px + center, 0.0, 1.0);
-          }
+          precision highp float; attribute vec3 position; attribute vec2 uv;
+          uniform vec2 center; uniform vec2 scale; uniform vec2 px; varying vec2 vUv;
+          void main() { vUv = uv; gl_Position = vec4(position.xy * scale * 2.0 * px + center, 0.0, 1.0); }
         `,
         fragmentShader: `
-          precision highp float;
-          uniform vec2 force;
-          varying vec2 vUv;
-          void main() {
-            vec2 c = (vUv - 0.5) * 2.0;
-            float d = 1.0 - min(length(c), 1.0);
-            gl_FragColor = vec4(force * d * d, 0.0, 1.0);
-          }
+          precision highp float; uniform vec2 force; varying vec2 vUv;
+          void main() { float d = 1.0 - min(length((vUv - 0.5) * 2.0), 1.0); gl_FragColor = vec4(force * d * d, 0.0, 1.0); }
         `,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        uniforms: {
-          px: { value: cellScale },
-          center: { value: new THREE.Vector2(0, 0) },
-          scale: { value: new THREE.Vector2(cursorSize, cursorSize) },
-          force: { value: new THREE.Vector2(0, 0) }
-        }
+        blending: THREE.AdditiveBlending, depthWrite: false,
+        uniforms: { px: { value: cellScale }, center: { value: new THREE.Vector2(0, 0) }, scale: { value: new THREE.Vector2(cursorSize, cursorSize) }, force: { value: new THREE.Vector2(0, 0) } }
       });
 
       const divMat = new THREE.RawShaderMaterial({
         vertexShader: baseVert,
         fragmentShader: `
-          precision highp float;
-          uniform sampler2D velocity;
-          uniform vec2 px;
-          uniform float dt;
-          varying vec2 uv;
+          precision highp float; uniform sampler2D velocity; uniform vec2 px; uniform float dt; varying vec2 uv;
           void main() {
             float x0 = texture2D(velocity, uv - vec2(px.x, 0.0)).x;
             float x1 = texture2D(velocity, uv + vec2(px.x, 0.0)).x;
@@ -999,18 +1570,13 @@
       const poissonMat = new THREE.RawShaderMaterial({
         vertexShader: baseVert,
         fragmentShader: `
-          precision highp float;
-          uniform sampler2D pressure;
-          uniform sampler2D divergence;
-          uniform vec2 px;
-          varying vec2 uv;
+          precision highp float; uniform sampler2D pressure; uniform sampler2D divergence; uniform vec2 px; varying vec2 uv;
           void main() {
             float p0 = texture2D(pressure, uv + vec2(px.x * 2.0, 0.0)).r;
             float p1 = texture2D(pressure, uv - vec2(px.x * 2.0, 0.0)).r;
             float p2 = texture2D(pressure, uv + vec2(0.0, px.y * 2.0)).r;
             float p3 = texture2D(pressure, uv - vec2(0.0, px.y * 2.0)).r;
-            float d = texture2D(divergence, uv).r;
-            gl_FragColor = vec4((p0 + p1 + p2 + p3) * 0.25 - d);
+            gl_FragColor = vec4((p0 + p1 + p2 + p3) * 0.25 - texture2D(divergence, uv).r);
           }
         `,
         uniforms: { pressure: { value: press0.texture }, divergence: { value: divRT.texture }, px: { value: cellScale } }
@@ -1019,19 +1585,13 @@
       const projectMat = new THREE.RawShaderMaterial({
         vertexShader: baseVert,
         fragmentShader: `
-          precision highp float;
-          uniform sampler2D pressure;
-          uniform sampler2D velocity;
-          uniform vec2 px;
-          uniform float dt;
-          varying vec2 uv;
+          precision highp float; uniform sampler2D pressure; uniform sampler2D velocity; uniform vec2 px; uniform float dt; varying vec2 uv;
           void main() {
             float p0 = texture2D(pressure, uv + vec2(px.x, 0.0)).r;
             float p1 = texture2D(pressure, uv - vec2(px.x, 0.0)).r;
             float p2 = texture2D(pressure, uv + vec2(0.0, px.y)).r;
             float p3 = texture2D(pressure, uv - vec2(0.0, px.y)).r;
-            vec2 v = texture2D(velocity, uv).xy - vec2(p0 - p1, p2 - p3) * 0.5 * dt;
-            gl_FragColor = vec4(v, 0.0, 1.0);
+            gl_FragColor = vec4(texture2D(velocity, uv).xy - vec2(p0 - p1, p2 - p3) * 0.5 * dt, 0.0, 1.0);
           }
         `,
         uniforms: { pressure: { value: press0.texture }, velocity: { value: vel1.texture }, px: { value: cellScale }, dt: { value: dt } }
@@ -1040,15 +1600,10 @@
       const displayMat = new THREE.RawShaderMaterial({
         vertexShader: baseVert,
         fragmentShader: `
-          precision highp float;
-          uniform sampler2D velocity;
-          uniform sampler2D palette;
-          varying vec2 uv;
+          precision highp float; uniform sampler2D velocity; uniform sampler2D palette; varying vec2 uv;
           void main() {
-            vec2 v = texture2D(velocity, uv).xy;
-            float mag = clamp(length(v) * 1.15, 0.0, 1.0);
-            vec3 col = texture2D(palette, vec2(mag, 0.5)).rgb;
-            gl_FragColor = vec4(col, mag * 0.45);
+            float mag = clamp(length(texture2D(velocity, uv).xy) * 1.15, 0.0, 1.0);
+            gl_FragColor = vec4(texture2D(palette, vec2(mag, 0.5)).rgb, mag * 0.44);
           }
         `,
         transparent: true,
@@ -1073,13 +1628,10 @@
       }, { passive: true });
 
       window.addEventListener("resize", () => {
-        width = Math.max(1, window.innerWidth);
-        height = Math.max(1, window.innerHeight);
+        width = Math.max(1, window.innerWidth); height = Math.max(1, window.innerHeight);
         renderer.setSize(width, height, false);
-        fboW = Math.max(32, Math.round(width * resolution));
-        fboH = Math.max(32, Math.round(height * resolution));
-        cellScale.set(1 / fboW, 1 / fboH);
-        fboSize.set(fboW, fboH);
+        fboW = Math.max(32, Math.round(width * resolution)); fboH = Math.max(32, Math.round(height * resolution));
+        cellScale.set(1 / fboW, 1 / fboH); fboSize.set(fboW, fboH);
         [vel0, vel1, divRT, press0, press1].forEach((rt) => rt.setSize(fboW, fboH));
       });
 
@@ -1095,48 +1647,36 @@
         const isAuto = now - lastInteract > 1400;
         if (isAuto) {
           const toTarget = autoTarget.clone().sub(coords);
-          if (toTarget.length() < 0.05) {
-            autoTarget.set((Math.random() * 2 - 1) * 0.72, (Math.random() * 2 - 1) * 0.72);
-          } else {
-            toTarget.normalize().multiplyScalar(0.38 * dtSec);
-            coords.add(toTarget);
-          }
+          if (toTarget.length() < 0.05) autoTarget.set((Math.random() * 2 - 1) * 0.72, (Math.random() * 2 - 1) * 0.72);
+          else { toTarget.normalize().multiplyScalar(0.38 * dtSec); coords.add(toTarget); }
         }
 
-        diff.subVectors(coords, coordsOld);
-        coordsOld.copy(coords);
+        diff.subVectors(coords, coordsOld); coordsOld.copy(coords);
         const mult = isAuto ? 1.7 : 1;
 
         advectMat.uniforms.velocity.value = vel0.texture;
-        renderer.setRenderTarget(vel1);
-        renderer.render(sAdvect, cam);
+        renderer.setRenderTarget(vel1); renderer.render(sAdvect, cam);
 
         forceMat.uniforms.center.value.copy(coords);
         forceMat.uniforms.force.value.set(diff.x * 0.5 * mouseForce * mult, diff.y * 0.5 * mouseForce * mult);
-        renderer.setRenderTarget(vel1);
-        renderer.render(sForce, cam);
+        renderer.setRenderTarget(vel1); renderer.render(sForce, cam);
 
         divMat.uniforms.velocity.value = vel1.texture;
-        renderer.setRenderTarget(divRT);
-        renderer.render(sDiv, cam);
+        renderer.setRenderTarget(divRT); renderer.render(sDiv, cam);
 
         let pIn = press0, pOut = press1;
         for (let i = 0; i < iterationsPoisson; i++) {
           poissonMat.uniforms.pressure.value = pIn.texture;
-          renderer.setRenderTarget(pOut);
-          renderer.render(sPoisson, cam);
+          renderer.setRenderTarget(pOut); renderer.render(sPoisson, cam);
           [pIn, pOut] = [pOut, pIn];
         }
 
         projectMat.uniforms.pressure.value = pIn.texture;
         projectMat.uniforms.velocity.value = vel1.texture;
-        renderer.setRenderTarget(vel0);
-        renderer.render(sProject, cam);
+        renderer.setRenderTarget(vel0); renderer.render(sProject, cam);
 
         displayMat.uniforms.velocity.value = vel0.texture;
-        renderer.setRenderTarget(null);
-        renderer.clear();
-        renderer.render(sDisplay, cam);
+        renderer.setRenderTarget(null); renderer.clear(); renderer.render(sDisplay, cam);
       };
       requestAnimationFrame(loop);
     }
@@ -1154,10 +1694,8 @@
       const specks = Array.from({ length: count }, () => ({
         x: Math.random() * w, y: Math.random() * h,
         r: Math.random() * 2.1 + 0.7,
-        vx: (Math.random() - 0.5) * 0.16,
-        vy: -Math.random() * 0.2 - 0.05,
-        alpha: Math.random() * 0.32 + 0.1,
-        phase: Math.random() * Math.PI * 2
+        vx: (Math.random() - 0.5) * 0.16, vy: -Math.random() * 0.2 - 0.05,
+        alpha: Math.random() * 0.32 + 0.1, phase: Math.random() * Math.PI * 2
       }));
 
       const loop = () => {
@@ -1169,11 +1707,8 @@
             if (s.y < -10) { s.y = h + 10; s.x = Math.random() * w; }
             if (s.x < -10) s.x = w + 10;
             if (s.x > w + 10) s.x = -10;
-            const a = s.alpha * (0.65 + 0.35 * Math.sin(s.phase));
-            ctx.fillStyle = `rgba(${rgb}, ${a.toFixed(3)})`;
-            ctx.beginPath();
-            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.fillStyle = `rgba(${rgb}, ${(s.alpha * (0.65 + 0.35 * Math.sin(s.phase))).toFixed(3)})`;
+            ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
           }
         }
         requestAnimationFrame(loop);
@@ -1181,7 +1716,7 @@
       requestAnimationFrame(loop);
     }
 
-    /* ========= 5. MAGNIFICATION DOCK (SPRING PHYSICS) ========= */
+    /* ========= 5. MAGNIFICATION DOCK ========= */
     function initMagnificationDock() {
       const dock = document.getElementById("magnification-dock");
       if (!dock) return;
@@ -1190,10 +1725,11 @@
       const state = items.map(() => ({ size: baseSize, vel: 0, target: baseSize }));
       let mouseX = Infinity;
 
-      dock.addEventListener("mousemove", (e) => { mouseX = e.clientX; });
-      dock.addEventListener("mouseleave", () => { mouseX = Infinity; });
+      dock.addEventListener("mousemove", (e) => { mouseX = e.clientX; window.LiquidGlassEngine.dirty = true; });
+      dock.addEventListener("mouseleave", () => { mouseX = Infinity; window.LiquidGlassEngine.dirty = true; });
 
       const step = () => {
+        let moving = false;
         items.forEach((el, idx) => {
           const st = state[idx];
           if (mouseX === Infinity || prefersReducedMotion) {
@@ -1205,10 +1741,12 @@
             st.target = baseSize + (maxSize - baseSize) * (ratio * ratio * (3 - 2 * ratio));
           }
           st.vel = (st.vel + (st.target - st.size) * stiffness) * damping;
+          if (Math.abs(st.vel) > 0.03) moving = true;
           st.size += st.vel;
           el.style.width = `${st.size.toFixed(2)}px`;
           el.style.height = `${st.size.toFixed(2)}px`;
         });
+        if (moving) window.LiquidGlassEngine.dirty = true;
         requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
@@ -1217,45 +1755,41 @@
     /* ========= 6. MASONRY GALLERY (GSAP) ========= */
     function initMasonryGallery() {
       const container = document.getElementById("masonry-gallery");
-      const shuffleBtn = document.getElementById("shuffle-gallery-btn");
-      if (!container) return;
+      if (!container) return () => {};
 
       let currentItems = [...GALLERY_ITEMS];
       let hasEntered = false, imagesReady = false, hasAnimated = false;
-      let nodeMap = new Map();
+      const nodeMap = new Map();
 
-      const buildNodes = () => {
-        container.innerHTML = "";
-        nodeMap.clear();
-        currentItems.forEach((item) => {
-          const el = document.createElement("div");
-          el.className = "absolute overflow-hidden rounded-2xl border border-white/15 bg-black/30 cursor-pointer shadow-xl";
-          el.style.opacity = "0";
-          el.style.willChange = "transform, width, height, opacity, filter";
-          el.innerHTML = `
-            <div class="w-full h-full bg-cover bg-center bg-no-repeat transition-transform duration-500" style="background-image:url('${item.img}')">
-              <div class="color-overlay absolute inset-0 bg-gradient-to-tr from-[var(--accent)]/35 to-transparent opacity-0 pointer-events-none"></div>
-            </div>
-            <div class="absolute bottom-0 inset-x-0 px-4 py-3 bg-gradient-to-t from-black/80 via-black/35 to-transparent">
-              <p class="font-mono text-[11px] uppercase tracking-wider text-white/95">${escapeHTML(item.title)}</p>
-            </div>
-          `;
-          el.addEventListener("mouseenter", () => {
-            if (typeof gsap !== "undefined") {
-              gsap.to(el, { scale: 0.96, duration: 0.35, ease: "power2.out" });
-              gsap.to(el.querySelector(".color-overlay"), { opacity: 0.45, duration: 0.35 });
-            }
-          });
-          el.addEventListener("mouseleave", () => {
-            if (typeof gsap !== "undefined") {
-              gsap.to(el, { scale: 1, duration: 0.35, ease: "power2.out" });
-              gsap.to(el.querySelector(".color-overlay"), { opacity: 0, duration: 0.35 });
-            }
-          });
-          container.appendChild(el);
-          nodeMap.set(item.id, el);
+      container.innerHTML = "";
+      currentItems.forEach((item) => {
+        const el = document.createElement("div");
+        el.className = "absolute overflow-hidden rounded-2xl border border-white/15 bg-black/30 cursor-pointer shadow-xl";
+        el.style.opacity = "0";
+        el.style.willChange = "transform, width, height, opacity, filter";
+        el.innerHTML = `
+          <div class="w-full h-full bg-cover bg-center bg-no-repeat" style="background-image:url('${item.img}')">
+            <div class="color-overlay absolute inset-0 bg-gradient-to-tr from-[var(--accent)]/35 to-transparent opacity-0 pointer-events-none"></div>
+          </div>
+          <div class="absolute bottom-0 inset-x-0 px-4 py-3 bg-gradient-to-t from-black/80 via-black/35 to-transparent">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-white/95">${escapeHTML(item.title)}</p>
+          </div>
+        `;
+        el.addEventListener("mouseenter", () => {
+          if (typeof gsap !== "undefined") {
+            gsap.to(el, { scale: 0.96, duration: 0.35, ease: "power2.out" });
+            gsap.to(el.querySelector(".color-overlay"), { opacity: 0.45, duration: 0.35 });
+          }
         });
-      };
+        el.addEventListener("mouseleave", () => {
+          if (typeof gsap !== "undefined") {
+            gsap.to(el, { scale: 1, duration: 0.35, ease: "power2.out" });
+            gsap.to(el.querySelector(".color-overlay"), { opacity: 0, duration: 0.35 });
+          }
+        });
+        container.appendChild(el);
+        nodeMap.set(item.id, el);
+      });
 
       const getCols = () => (window.innerWidth >= 1024 ? 3 : window.innerWidth >= 560 ? 2 : 1);
 
@@ -1298,7 +1832,6 @@
         hasAnimated = true;
       };
 
-      buildNodes();
       Promise.all(currentItems.map((i) => new Promise((res) => { const im = new Image(); im.src = i.img; im.onload = im.onerror = res; })))
         .then(() => { imagesReady = true; layout(); });
 
@@ -1308,12 +1841,10 @@
 
       new ResizeObserver(() => layout(false)).observe(container);
 
-      if (shuffleBtn) {
-        shuffleBtn.addEventListener("click", () => {
-          currentItems = [...currentItems].sort(() => Math.random() - 0.5);
-          layout(true);
-        });
-      }
+      return () => {
+        currentItems = [...currentItems].sort(() => Math.random() - 0.5);
+        layout(true);
+      };
     }
 
     /* ========= 7. AUTOPLAY MUSIC + SUBTLE AUDIO SPECTRUM ========= */
@@ -1363,9 +1894,7 @@
       const tryPlay = async () => {
         if (userPaused) return false;
         attachAnalyser();
-        if (audioCtx && audioCtx.state === "suspended") {
-          await audioCtx.resume().catch(() => {});
-        }
+        if (audioCtx && audioCtx.state === "suspended") await audioCtx.resume().catch(() => {});
         try {
           await bgm.play();
           syncUI();
@@ -1377,10 +1906,7 @@
       };
 
       const tryLoadSource = (i) => {
-        if (i >= candidates.length) {
-          label.textContent = "Chưa có file nhạc";
-          return;
-        }
+        if (i >= candidates.length) { label.textContent = "Chưa có file nhạc"; return; }
         idx = i;
         bgm.src = candidates[i];
         bgm.load();
@@ -1390,12 +1916,10 @@
         loaded = true;
         if (!userPaused && bgm.paused) tryPlay();
       });
-
       bgm.addEventListener("error", () => {
         if (!loaded && idx + 1 < candidates.length) tryLoadSource(idx + 1);
       });
 
-      // Tự kích phát ngay ở lần chạm / cuộn / gõ phím đầu tiên nếu trình duyệt chặn autoplay
       const unlock = () => {
         if (userPaused) return;
         tryPlay().then((ok) => {
@@ -1430,7 +1954,6 @@
       bgm.addEventListener("pause", syncUI);
       tryLoadSource(0);
 
-      // Vẽ Audio Spectrum 56 vạch siêu mảnh ở sát đáy khung nhìn
       const bars = 56;
       const freqData = new Uint8Array(64);
       let phase = 0;
@@ -1477,7 +2000,7 @@
       requestAnimationFrame(drawSpec);
     }
 
-    /* ========= 8. RENDER SOCIAL GRID + SITE CONFIG ========= */
+    /* ========= 8. RENDER SOCIALS & SITE CONFIG ========= */
     function renderSocials() {
       document.getElementById("social-grid").innerHTML = SOCIAL_LINKS.map((s) => `
         <a href="${s.url}" target="_blank" rel="noopener noreferrer"
@@ -1496,7 +2019,8 @@
       document.getElementById("live-bio-text").textContent = siteConfig.bioText || "";
       document.getElementById("live-announcement-text").textContent = siteConfig.announcementText || "";
       document.getElementById("hero-visits-count").textContent = siteConfig.visits || 1;
-      document.getElementById("like-count-display").textContent = siteConfig.likes || 0;
+      document.getElementById("hero-likes-stat").textContent = siteConfig.likes || 0;
+      if (likeGlassBtn) likeGlassBtn.setText(`♥ ${siteConfig.likes || 0}`);
 
       const img = document.getElementById("live-avatar-img");
       const fb = document.getElementById("live-avatar-fallback");
@@ -1507,7 +2031,7 @@
       }
     }
 
-    /* ========= 9. OPEN GUESTBOOK (KHÔNG CẦN ĐĂNG NHẬP) ========= */
+    /* ========= 9. OPEN GUESTBOOK ========= */
     function initGuestbook() {
       const feedEl = document.getElementById("note-feed");
       const form = document.getElementById("note-form");
@@ -1584,11 +2108,11 @@
     initLiquidEther();
     initBokeh();
     initMagnificationDock();
-    initMasonryGallery();
+    const shuffleGallery = initMasonryGallery();
+    mountLiquidGlassControls(shuffleGallery);
     initMusicAndSpectrum();
     initGuestbook();
 
-    // Scroll Progress + Footer Wordmark Spread
     const fwChars = Array.from(document.querySelectorAll("#footer-wordmark .fw-char"));
     const fwMid = (fwChars.length - 1) / 2;
     window.addEventListener("scroll", () => {
@@ -1604,7 +2128,6 @@
       }
     }, { passive: true });
 
-    // Theme Switcher
     const applyTheme = (t) => {
       const active = t || "aqua";
       if (active === "aqua") document.documentElement.removeAttribute("data-theme");
@@ -1615,20 +2138,21 @@
         d.classList.toggle("ring-white", on);
       });
       localStorage.setItem("hnn_theme", active);
+      if (window.LiquidGlassEngine) window.LiquidGlassEngine.rebuildBackdropTexture();
     };
     applyTheme(localStorage.getItem("hnn_theme") || "aqua");
     document.querySelectorAll(".theme-dot").forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.setTheme)));
 
     document.getElementById("perf-mode-btn").addEventListener("click", () => {
       const on = document.body.classList.toggle("perf-mode");
-      showToast(on ? "Đã bật chế độ mượt" : "Đã bật đầy đủ hiệu ứng Liquid Glass");
+      if (!on && window.LiquidGlassEngine) window.LiquidGlassEngine.dirty = true;
+      showToast(on ? "Đã bật chế độ mượt" : "Đã bật đầy đủ hiệu ứng WebGL Liquid Glass");
     });
 
     const mobileMenu = document.getElementById("mobile-menu");
     document.getElementById("mobile-menu-btn").addEventListener("click", () => mobileMenu.classList.toggle("hidden"));
     document.querySelectorAll(".mobile-nav-link").forEach((a) => a.addEventListener("click", () => mobileMenu.classList.add("hidden")));
 
-    // GMT+7 Clock
     const clockEl = document.getElementById("vn-clock");
     const tickClock = () => {
       clockEl.textContent = new Intl.DateTimeFormat("vi-VN", {
@@ -1638,7 +2162,6 @@
     tickClock();
     setInterval(tickClock, 1000);
 
-    // Typing Role
     const roleEl = document.getElementById("typing-role");
     let ri = 0, ci = 0;
     setInterval(() => {
@@ -1646,18 +2169,14 @@
       if (ci > ROLES_LIST[ri].length + 14) { ci = 0; ri = (ri + 1) % ROLES_LIST.length; }
     }, 85);
 
-    // One-shot Reveal
     const revObs = new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add("is-visible"); revObs.unobserve(e.target); }
+      if (e.isIntersecting) {
+        e.target.classList.add("is-visible");
+        if (window.LiquidGlassEngine) window.LiquidGlassEngine.dirty = true;
+        revObs.unobserve(e.target);
+      }
     }), { threshold: 0.08 });
     document.querySelectorAll(".reveal").forEach((el) => revObs.observe(el));
-
-    // Like Counter
-    document.getElementById("like-btn").addEventListener("click", () => {
-      siteConfig.likes = (siteConfig.likes || 0) + 1;
-      document.getElementById("like-count-display").textContent = siteConfig.likes;
-      setDoc(pubDoc("site_config", "main"), { likes: increment(1) }, { merge: true }).catch(() => {});
-    });
 
     // Firestore Realtime Visits & Config
     const cfgRef = pubDoc("site_config", "main");

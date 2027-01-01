@@ -635,7 +635,7 @@
   </div>
 
   <!-- MUSIC DOCK LIQUID GLASS -->
-  <audio id="bg-music" loop preload="metadata">
+  <audio id="bg-music" loop preload="auto" playsinline></audio>
     <source src="./bgm.m4a" type="audio/mp4" />
     <source src="./bgm.mp3" type="audio/mpeg" />
   </audio>
@@ -821,44 +821,74 @@
     }
 
     /* ========= MUSIC PLAYER ========= */
-    function initMusicPlayer() {
-      const bgm = document.getElementById("bg-music");
-      const btn = document.getElementById("music-toggle-btn");
-      const iconPlay = document.getElementById("music-icon-play");
-      const iconPause = document.getElementById("music-icon-pause");
-      const eq = document.getElementById("music-eq");
-      const label = document.getElementById("music-label");
-      const vol = document.getElementById("music-volume");
+function initMusicPlayer() {
+  const bgm = document.getElementById("bg-music");
+  const btn = document.getElementById("music-toggle-btn");
+  const iconPlay = document.getElementById("music-icon-play");
+  const iconPause = document.getElementById("music-icon-pause");
+  const eq = document.getElementById("music-eq");
+  const label = document.getElementById("music-label");
+  const vol = document.getElementById("music-volume");
 
-      bgm.volume = parseFloat(vol.value);
+  const candidates = ["./bgm.m4a", "./bgm.m4a.m4a", "./bgm.mp3", "./bgm.mp4"];
+  let idx = 0;
+  let loaded = false;
 
-      const syncUI = () => {
-        const playing = !bgm.paused;
-        iconPlay.classList.toggle("hidden", playing);
-        iconPause.classList.toggle("hidden", !playing);
-        eq.classList.toggle("eq-playing", playing);
-        label.textContent = playing ? "Đang phát" : "Nhạc nền";
-      };
+  bgm.volume = parseFloat(vol.value);
 
-      btn.addEventListener("click", async (e) => {
-        e.stopPropagation();
-        if (bgm.paused) {
-          try {
-            await bgm.play();
-            syncUI();
-          } catch {
-            showToast("Không phát được nhạc — kiểm tra lại file bgm.m4a / bgm.mp3 cùng thư mục với index.html");
-          }
-        } else {
-          bgm.pause();
-          syncUI();
-        }
-      });
-
-      vol.addEventListener("input", () => { bgm.volume = parseFloat(vol.value); });
-      bgm.addEventListener("play", syncUI);
-      bgm.addEventListener("pause", syncUI);
+  const tryLoadSource = (i) => {
+    if (i >= candidates.length) {
+      label.textContent = "Lỗi file nhạc";
+      return;
     }
+    idx = i;
+    bgm.src = candidates[i];
+    bgm.load();
+  };
+
+  bgm.addEventListener("canplay", () => {
+    loaded = true;
+    label.textContent = bgm.paused ? "Nhạc nền" : "Đang phát";
+  });
+
+  bgm.addEventListener("error", () => {
+    if (!loaded && idx + 1 < candidates.length) {
+      tryLoadSource(idx + 1);
+    } else if (!loaded) {
+      label.textContent = "404 / sai codec";
+    }
+  });
+
+  const syncUI = () => {
+    const playing = !bgm.paused;
+    iconPlay.classList.toggle("hidden", playing);
+    iconPause.classList.toggle("hidden", !playing);
+    eq.classList.toggle("eq-playing", playing);
+    if (!bgm.error) label.textContent = playing ? "Đang phát" : "Nhạc nền";
+  };
+
+  btn.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    if (!bgm.src) tryLoadSource(0);
+    if (bgm.paused) {
+      try {
+        await bgm.play();
+        syncUI();
+      } catch (err) {
+        showToast(`Lỗi phát: ${err?.name || "không đọc được file"} (${candidates[idx]})`);
+      }
+    } else {
+      bgm.pause();
+      syncUI();
+    }
+  });
+
+  vol.addEventListener("input", () => { bgm.volume = parseFloat(vol.value); });
+  bgm.addEventListener("play", syncUI);
+  bgm.addEventListener("pause", syncUI);
+
+  tryLoadSource(0);
+}
 
     /* ========= RENDERERS ========= */
     function renderSocials() {

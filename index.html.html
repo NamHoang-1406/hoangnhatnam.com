@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hoàng Nhật Nam — Personal Hub</title>
+  <meta name="description" content="Trang giới thiệu cá nhân của Hoàng Nhật Nam — Công nghệ, Thiết kế Thị giác, Tự động hóa & Âm nhạc." />
+
+  <!-- Google Fonts hỗ trợ hoàn hảo tiếng Việt: Be Vietnam Pro & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       HỆ THỐNG BIẾN MÀU & CHỦ ĐỀ (LIVE THEME ACCENT SWITCHER)
+       ========================================================================== */
+    :root {
+      --bg-oled: #050508;
+      --bg-card: rgba(14, 15, 22, 0.65);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-primary: #f4f6fb;
+      --text-secondary: #9aa3b2;
+
+      /* Màu chủ đạo mặc định: Cyber Cyan */
+      --accent: #00f0ff;
+      --accent-rgb: 0, 240, 255;
+      --accent-secondary: #3b82f6;
+      --accent-glow: rgba(0, 240, 255, 0.35);
+    }
+
+    [data-theme="violet"] {
+      --accent: #a855f7;
+      --accent-rgb: 168, 85, 247;
+      --accent-secondary: #ec4899;
+      --accent-glow: rgba(168, 85, 247, 0.35);
+    }
+
+    [data-theme="emerald"] {
+      --accent: #10b981;
+      --accent-rgb: 16, 185, 129;
+      --accent-secondary: #06b6d4;
+      --accent-glow: rgba(16, 185, 129, 0.35);
+    }
+
+    [data-theme="crimson"] {
+      --accent: #f43f5e;
+      --accent-rgb: 244, 63, 94;
+      --accent-secondary: #f97316;
+      --accent-glow: rgba(244, 63, 94, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: var(--bg-oled);
+      color: var(--text-primary);
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Khoảng cách cuộn cho các section để không bị Navbar che tiêu đề */
+    section[id], div[id] {
+      scroll-margin-top: 96px;
+    }
+
+    /* Tùy chỉnh thanh cuộn */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050508;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(var(--accent-rgb), 0.35);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(var(--accent-rgb), 0.65);
+    }
+
+    /* ==========================================================================
+       THANH TIẾN TRÌNH ĐỌC TRANG (SCROLL PROGRESS BAR)
+       ========================================================================== */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+      box-shadow: 0 0 12px var(--accent), 0 0 4px var(--accent);
+      z-index: 100;
+      transition: width 0.08s linear;
+    }
+
+    /* ==========================================================================
+       NỀN CỰC QUANG (ANIMATED AURORA MESH)
+       ========================================================================== */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .aurora-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.16;
+      will-change: transform;
+      transition: background 0.8s ease;
+    }
+
+    .aurora-1 {
+      width: 55vw;
+      height: 55vw;
+      max-width: 680px;
+      max-height: 680px;
+      top: -15%;
+      left: -10%;
+      background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+      animation: auroraFloat1 18s ease-in-out infinite alternate;
+    }
+
+    .aurora-2 {
+      width: 50vw;
+      height: 50vw;
+      max-width: 620px;
+      max-height: 620px;
+      bottom: -15%;
+      right: -10%;
+      background: radial-gradient(circle, var(--accent-secondary) 0%, transparent 70%);
+      animation: auroraFloat2 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraFloat1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(8%, 10%) scale(1.12); }
+    }
+    @keyframes auroraFloat2 {
+      0% { transform: translate(0, 0) scale(1.05); }
+      100% { transform: translate(-8%, -10%) scale(0.95); }
+    }
+
+    /* Canvas hạt tương tác */
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    /* ==========================================================================
+       THẺ KÍNH MỜ BENTO + HIỆU ỨNG SPOTLIGHT & 3D TILT
+       ========================================================================== */
+    /* Lớp bọc ngoài dành riêng cho Scroll Reveal (không bị xung đột với 3D tilt) */
+    .reveal-wrapper {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-wrapper.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Lớp thẻ Bento bên trong xử lý Glassmorphism, Spotlight và 3D Tilt */
+    .bento-card {
+      position: relative;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.35s ease,
+                  box-shadow 0.35s ease;
+    }
+
+    .bento-card:hover {
+      border-color: rgba(var(--accent-rgb), 0.32);
+      box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.8),
+                  0 0 25px -10px rgba(var(--accent-rgb), 0.2);
+    }
+
+    /* Hiệu ứng ánh sáng Spotlight theo chuột */
+    .bento-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        480px circle at var(--mouse-x, -500px) var(--mouse-y, -500px),
+        rgba(var(--accent-rgb), 0.13),
+        transparent 55%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bento-card:hover::before {
+      opacity: 1;
+    }
+
+    .bento-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ==========================================================================
+       AVATAR VÒNG SÁNG XOAY CÔNG NGHỆ
+       ========================================================================== */
+    .avatar-ring {
+      position: relative;
+      padding: 4px;
+      border-radius: 9999px;
+      background: conic-gradient(
+        from 0deg,
+        var(--accent),
+        transparent 35%,
+        var(--accent-secondary) 65%,
+        transparent 85%,
+        var(--accent)
+      );
+      animation: spinRing 7s linear infinite;
+    }
+
+    .avatar-inner {
+      animation: spinRingReverse 7s linear infinite;
+    }
+
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinRingReverse {
+      to { transform: rotate(-360deg); }
+    }
+
+    /* Con trỏ Typewriter */
+    .type-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.15em;
+      background-color: var(--accent);
+      margin-left: 4px;
+      vertical-align: middle;
+      animation: blinkCursor 0.85s steps(2, start) infinite;
+    }
+    @keyframes blinkCursor {
+      to { opacity: 0; }
+    }
+
+    /* Nút chính phát sáng */
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      color: #050508;
+      font-weight: 700;
+      box-shadow: 0 8px 28px -6px var(--accent-glow);
+      transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+    }
+    .btn-accent:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 34px -4px var(--accent-glow);
+      filter: brightness(1.08);
+    }
+    .btn-accent:active {
+      transform: translateY(0);
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+      backdrop-filter: blur(12px);
+      transition: all 0.25s ease;
+    }
+    .btn-glass:hover {
+      background: rgba(var(--accent-rgb), 0.12);
+      border-color: rgba(var(--accent-rgb), 0.45);
+      transform: translateY(-2px);
+    }
+
+    /* Tag kỹ năng phát sáng */
+    .skill-tag {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.25s ease;
+    }
+    .skill-tag:hover {
+      background: rgba(var(--accent-rgb), 0.12);
+      border-color: rgba(var(--accent-rgb), 0.45);
+      color: #ffffff;
+      box-shadow: 0 0 16px -4px rgba(var(--accent-rgb), 0.4);
+      transform: translateY(-1px);
+    }
+
+    /* Mini Equalizer chỉ chạy khi có class .playing */
+    .eq-bar {
+      width: 3px;
+      border-radius: 999px;
+      background: var(--accent);
+      height: 5px;
+      transition: height 0.2s ease;
+    }
+    .eq-container.playing .eq-bar:nth-child(1) { animation: eqBounce 0.65s ease-in-out infinite alternate; }
+    .eq-container.playing .eq-bar:nth-child(2) { animation: eqBounce 0.45s ease-in-out 0.15s infinite alternate; }
+    .eq-container.playing .eq-bar:nth-child(3) { animation: eqBounce 0.75s ease-in-out 0.3s infinite alternate; }
+    .eq-container.playing .eq-bar:nth-child(4) { animation: eqBounce 0.55s ease-in-out 0.1s infinite alternate; }
+
+    @keyframes eqBounce {
+      0% { height: 4px; }
+      100% { height: 18px; }
+    }
+
+    /* Thanh trượt range (Volume & Progress) */
+    input[type="range"].custom-range {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.12);
+      height: 5px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].custom-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].custom-range::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    /* Màu nhận diện thương hiệu cho Social Hub khi hover */
+    .social-fb:hover { border-color: rgba(24, 119, 242, 0.6) !important; box-shadow: 0 12px 32px -12px rgba(24, 119, 242, 0.45) !important; }
+    .social-fb:hover .social-icon { color: #1877f2; }
+
+    .social-tt:hover { border-color: rgba(254, 44, 85, 0.6) !important; box-shadow: 0 12px 32px -12px rgba(254, 44, 85, 0.45) !important; }
+    .social-tt:hover .social-icon { color: #fe2c55; }
+
+    .social-yt:hover { border-color: rgba(255, 0, 0, 0.6) !important; box-shadow: 0 12px 32px -12px rgba(255, 0, 0, 0.45) !important; }
+    .social-yt:hover .social-icon { color: #ff0000; }
+
+    .social-ig:hover { border-color: rgba(225, 48, 108, 0.6) !important; box-shadow: 0 12px 32px -12px rgba(225, 48, 108, 0.45) !important; }
+    .social-ig:hover .social-icon { color: #e1306c; }
+
+    .social-sc:hover { border-color: rgba(255, 85, 0, 0.6) !important; box-shadow: 0 12px 32px -12px rgba(255, 85, 0, 0.45) !important; }
+    .social-sc:hover .social-icon { color: #ff5500; }
+
+    /* Toast thông báo */
+    #toast {
+      transform: translate(-50%, 120%);
+      opacity: 0;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    #toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="selection:bg-cyan-400/30 selection:text-white">
+
+  <!-- Thanh tiến trình đọc trang -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Nền cực quang mờ -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-blob aurora-1"></div>
+    <div class="aurora-blob aurora-2"></div>
+  </div>
+
+  <!-- Canvas hạt tương tác -->
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+  <!-- ==========================================================================
+       THANH ĐIỀU HƯỚNG KÍNH MỜ NỔI (FLOATING GLASS NAVBAR)
+       ========================================================================== -->
+  <header class="fixed top-3 sm:top-5 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none">
+    <nav class="pointer-events-auto max-w-5xl mx-auto rounded-2xl sm:rounded-full bg-[#0b0c12]/75 backdrop-blur-xl border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.6)] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <a href="#top" class="flex items-center gap-1.5 text-lg sm:text-xl font-extrabold tracking-tight text-white min-h-[44px] px-1">
+        <span>HNN</span><span style="color: var(--accent);">.</span>
+      </a>
+
+      <!-- Menu PC -->
+      <ul class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-300">
+        <li><a href="#about" class="px-3.5 py-2 rounded-full hover:text-white hover:bg-white/5 transition">Giới thiệu</a></li>
+        <li><a href="#skills" class="px-3.5 py-2 rounded-full hover:text-white hover:bg-white/5 transition">Kỹ năng</a></li>
+        <li><a href="#music" class="px-3.5 py-2 rounded-full hover:text-white hover:bg-white/5 transition">Âm nhạc</a></li>
+        <li><a href="#projects" class="px-3.5 py-2 rounded-full hover:text-white hover:bg-white/5 transition">Dự án</a></li>
+        <li><a href="#contact" class="px-3.5 py-2 rounded-full hover:text-white hover:bg-white/5 transition">Kết nối</a></li>
+      </ul>
+
+      <!-- Bộ công cụ: Đổi màu chủ đạo + Chế độ hiệu năng + Nút Menu Mobile -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Live Theme Accent Switcher -->
+        <div class="flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-2.5 py-1.5" role="group" aria-label="Chọn màu chủ đạo">
+          <button type="button" data-theme-btn="cyan" title="Cyber Cyan" class="theme-dot w-4 h-4 rounded-full bg-[#00f0ff] ring-2 ring-white ring-offset-2 ring-offset-[#0b0c12] transition-transform hover:scale-110"></button>
+          <button type="button" data-theme-btn="violet" title="Electric Violet" class="theme-dot w-4 h-4 rounded-full bg-[#a855f7] opacity-70 hover:opacity-100 transition-transform hover:scale-110"></button>
+          <button type="button" data-theme-btn="emerald" title="Emerald Pulse" class="theme-dot w-4 h-4 rounded-full bg-[#10b981] opacity-70 hover:opacity-100 transition-transform hover:scale-110"></button>
+          <button type="button" data-theme-btn="crimson" title="Crimson Glow" class="theme-dot w-4 h-4 rounded-full bg-[#f43f5e] opacity-70 hover:opacity-100 transition-transform hover:scale-110"></button>
+        </div>
+
+        <!-- Nút bật/tắt hiệu ứng hạt (Performance Mode) -->
+        <button id="perf-toggle" type="button" title="Bật/Tắt hiệu ứng hạt nền (Chế độ hiệu năng)" class="w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition" aria-pressed="true">
+          <svg id="perf-icon-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+          </svg>
+          <svg id="perf-icon-off" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+          </svg>
+        </button>
+
+        <!-- Nút mở Menu Mobile -->
+        <button id="mobile-menu-btn" type="button" aria-label="Mở menu điều hướng" class="md:hidden w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white">
+          <svg id="menu-open-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+          <svg id="menu-close-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Menu trượt xuống trên Mobile -->
+    <div id="mobile-menu" class="md:hidden pointer-events-auto max-w-5xl mx-auto mt-2 rounded-2xl bg-[#0b0c12]/90 backdrop-blur-2xl border border-white/10 shadow-2xl overflow-hidden max-h-0 opacity-0 transition-all duration-300">
+      <ul class="flex flex-col p-3 gap-1 text-sm font-medium text-slate-200">
+        <li><a href="#about" class="mobile-nav-link block px-4 py-3 rounded-xl hover:bg-white/10 transition">Giới thiệu</a></li>
+        <li><a href="#skills" class="mobile-nav-link block px-4 py-3 rounded-xl hover:bg-white/10 transition">Kỹ năng</a></li>
+        <li><a href="#music" class="mobile-nav-link block px-4 py-3 rounded-xl hover:bg-white/10 transition">Âm nhạc & Visualizer</a></li>
+        <li><a href="#projects" class="mobile-nav-link block px-4 py-3 rounded-xl hover:bg-white/10 transition">Dự án & Dấu ấn</a></li>
+        <li><a href="#contact" class="mobile-nav-link block px-4 py-3 rounded-xl hover:bg-white/10 transition">Kết nối</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       NỘI DUNG CHÍNH
+       ========================================================================== -->
+  <main id="top" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-20 space-y-20 sm:space-y-28">
+
+    <!-- ========================================================================
+         1. HERO SECTION
+         ======================================================================== -->
+    <section class="flex flex-col items-center text-center pt-4 sm:pt-8">
+      <!-- Huy hiệu trạng thái trực tuyến + Đồng hồ thời gian thực GMT+7 -->
+      <div class="inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md text-xs sm:text-sm text-slate-300 mb-8 shadow-lg">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+        </span>
+        <span class="font-medium text-slate-200">Sẵn sàng kết nối • TP.HCM</span>
+        <span class="text-white/20">|</span>
+        <span class="font-mono text-xs font-semibold tracking-wider" style="color: var(--accent);">
+          <span id="live-clock">--:--:--</span> <span class="text-slate-400 font-normal">GMT+7</span>
+        </span>
+      </div>
+
+      <!-- Khung Avatar công nghệ với vòng sáng xoay -->
+      <div class="relative mb-7">
+        <div class="avatar-ring w-32 h-32 sm:w-36 sm:h-36 shadow-[0_0_50px_-10px_var(--accent-glow)]">
+          <div class="avatar-inner w-full h-full rounded-full bg-[#0a0b10] flex items-center justify-center overflow-hidden border border-white/10">
+            <!--
+              HƯỚNG DẪN THAY ẢNH ĐẠI DIỆN:
+              Xóa thẻ <div> monogram bên dưới và thay bằng thẻ <img>:
+              <img src="link-anh-cua-ban.jpg" alt="Hoàng Nhật Nam" class="w-full h-full object-cover" />
+            -->
+            <div class="flex flex-col items-center justify-center select-none">
+              <span class="text-4xl sm:text-5xl font-extrabold tracking-tighter bg-clip-text text-transparent" style="background-image: linear-gradient(135deg, #ffffff 30%, var(--accent));">
+                HN
+              </span>
+              <span class="font-mono text-[10px] tracking-[0.25em] text-slate-400 mt-0.5 uppercase">SYS.ID</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tiêu đề chính (Dùng clamp() để không bao giờ gãy dòng xấu trên mobile) -->
+      <h1 class="font-extrabold tracking-tight text-white leading-[1.12] mb-4" style="font-size: clamp(2.1rem, 6.2vw, 4.5rem);">
+        <!-- BẠN CÓ THỂ ĐỔI TÊN TẠI ĐÂY -->
+        Hoàng Nhật Nam
+      </h1>
+
+      <!-- Dòng phụ Typewriter -->
+      <div class="min-h-[32px] sm:min-h-[36px] flex items-center justify-center mb-9 px-2">
+        <p class="text-base sm:text-xl font-medium text-slate-300">
+          <span id="typewriter-text"></span><span class="type-cursor" aria-hidden="true"></span>
+        </p>
+      </div>
+
+      <!-- 2 Nút hành động chính -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
+        <a href="#about" class="btn-accent w-full sm:w-auto min-h-[48px] px-7 py-3 rounded-2xl flex items-center justify-center gap-2 text-sm sm:text-base">
+          <span>Khám phá về tôi</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
+          </svg>
+        </a>
+        <a href="#music" id="hero-music-btn" class="btn-glass w-full sm:w-auto min-h-[48px] px-7 py-3 rounded-2xl flex items-center justify-center gap-2.5 text-sm sm:text-base font-semibold">
+          <svg class="w-4 h-4" style="color: var(--accent);" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <span>Bật sóng nhạc</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         2. BENTO GRID — TẤT TẦN TẬT VỀ TÔI (#about & #skills)
+         ======================================================================== -->
+    <section id="about" class="space-y-6">
+      <div class="flex items-end justify-between gap-4 px-1">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.2em] mb-1.5" style="color: var(--accent);">01 / Hồ sơ cá nhân</p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Tất tần tật về tôi</h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+        <!-- Thẻ Giới thiệu bản thân (Lớn - 8 cột trên PC) -->
+        <div class="reveal-wrapper md:col-span-7 lg:col-span-8">
+          <article class="bento-card tilt-card h-full p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-slate-300 mb-5">
+                <span class="w-1.5 h-1.5 rounded-full" style="background: var(--accent);"></span>
+                ABOUT_ME.MD
+              </div>
+              <h3 class="text-xl sm:text-2xl font-bold text-white mb-4 leading-snug">
+                Đam mê chiều sâu công nghệ, thẩm mỹ thị giác và những trải nghiệm mượt mà.
+              </h3>
+              <!-- BẠN CÓ THỂ SỬA ĐOẠN TIỂU SỬ TẠI ĐÂY -->
+              <p class="text-slate-300 leading-relaxed text-sm sm:text-base mb-4">
+                Mình là <strong class="text-white font-semibold">Hoàng Nhật Nam</strong> — một người thích mổ xẻ cách mọi thứ vận hành bên dưới bề mặt. Từ việc tinh chỉnh từng chi tiết nhỏ trong hệ thống, viết script tự động hóa trình duyệt cho đến việc tạo ra những giao diện sắc nét và phục chế hình ảnh đạt độ chi tiết cao.
+              </p>
+              <p class="text-slate-400 leading-relaxed text-sm sm:text-base">
+                Khi không ngồi trước màn hình với mã nguồn hay phần mềm đồ họa, mình thường đắm chìm trong những bản nhạc Electronic/Remix giàu năng lượng và khám phá thế giới cốt truyện sâu sắc của Manga & Comics.
+              </p>
+            </div>
+
+            <div class="pt-4 border-t border-white/10 flex flex-wrap items-center gap-3 text-xs font-mono text-slate-400">
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-slate-200">#Minimalist</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-slate-200">#TechEnthusiast</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-slate-200">#VisualCraft</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-slate-200">#AudioLover</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Thẻ Thông số & Trạng thái nhanh (4 cột trên PC) -->
+        <div class="reveal-wrapper md:col-span-5 lg:col-span-4" style="transition-delay: 80ms;">
+          <article class="bento-card tilt-card h-full p-6 sm:p-7 flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <span class="font-mono text-xs text-slate-400 uppercase tracking-wider">Thông số nhanh</span>
+                <svg class="w-4 h-4" style="color: var(--accent);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+                </svg>
+              </div>
+
+              <div class="space-y-3.5 text-sm">
+                <div class="flex items-center justify-between py-2 border-b border-white/[0.06]">
+                  <span class="text-slate-400">Vị trí</span>
+                  <span class="font-medium text-white">TP. Hồ Chí Minh, VN</span>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-white/[0.06]">
+                  <span class="text-slate-400">Múi giờ</span>
+                  <span class="font-mono text-xs px-2 py-0.5 rounded bg-white/5 text-slate-200">UTC / GMT +7</span>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-white/[0.06]">
+                  <span class="text-slate-400">Môi trường</span>
+                  <span class="font-medium text-white">PC & Mobile Sync</span>
+                </div>
+                <div class="flex items-center justify-between py-2">
+                  <span class="text-slate-400">Phong cách</span>
+                  <span class="font-medium" style="color: var(--accent);">OLED • Tối giản</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Số đếm động (Animated Counters) -->
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-3.5 text-center">
+                <div class="font-mono text-2xl font-bold text-white">
+                  <span class="counter" data-target="40">0</span><span style="color: var(--accent);">+</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Script & Tinh chỉnh</div>
+              </div>
+              <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-3.5 text-center">
+                <div class="font-mono text-2xl font-bold text-white">
+                  <span class="counter" data-target="100">0</span><span style="color: var(--accent);">%</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Đam mê chi tiết</div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Thẻ Kỹ năng & Hệ sinh thái (#skills - 7 cột) -->
+        <div id="skills" class="reveal-wrapper md:col-span-7" style="transition-delay: 120ms;">
+          <article class="bento-card tilt-card h-full p-6 sm:p-8 space-y-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-mono text-xs uppercase tracking-widest mb-1" style="color: var(--accent);">Hệ sinh thái</p>
+                <h3 class="text-xl font-bold text-white">Kỹ năng & Chuyên môn</h3>
+              </div>
+              <div class="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+                <svg class="w-5 h-5" style="color: var(--accent);" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Nhóm 1 -->
+            <div>
+              <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">Lập trình & Tự động hóa</h4>
+              <div class="flex flex-wrap gap-2">
+                <span class="skill-tag px-3.5 py-1.5 rounded-xl text-xs sm:text-sm text-slate-200">JavaScript</span>
+                <span class="skill-tag px-3.5 py-1.5 rounded-xl text-xs sm:text-sm text-slate-200">Userscripts</span>
+                <span class="skill-tag px-3.5 py-1.5 rounded-xl text-xs sm:text-sm text-slate-200">Web UI/UX (HTML/CSS)</span>
+                <span class="skill-tag px-3.5 py-1.5 rounded-xl text-xs sm:text-sm text-slate-200">Tự động hóa trình duyệt</span>
+              </div>
+            </div>
+
+            <!-- Nhóm 2 -->
+            <div>
+              <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">Phần cứng & Modding</h4>
+              <div class="flex flex-wrap gap-2">
+                <span class="skill-tag px-3.5 py-1.5 rounded-xl text-xs sm:text-sm text-slate-200">Tinh chỉnh giao diện hệ thống</span>
+                <span class="skill-tag px-3.5 py-1.5 rounded-xl text-xs sm:text-sm text-slate-200">Việt hóa & Mod game</span>
+                <span class="skill-tag px-3.5 py-1.5 rounded-xl text-xs sm:text-sm text-slate-200">Tìm hiểu kiến trúc phần cứng</span>
+                <span class="skill-tag px-3.5 py-1.5 rounded-xl text-xs sm:text-sm text-slate-200">Sửa chữa DIY</span>
+              </div>
+            </div>
+
+            <!-- Nhóm 3 -->
+            <div>
+              <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">Sáng tạo & Thị giác</h4>
+              <div class="flex flex-wrap gap-2">
+                <span class="skill-tag px-3.5 py-1.5 rounded-xl text-xs sm:text-sm text-slate-200">Thiết kế đồ họa</span>
+                <span class="skill-tag px-3.5 py-1.5 rounded-xl text-xs sm:text-sm text-slate-200">Phục chế & Nâng cấp ảnh sắc nét</span>
+                <span class="skill-tag px-3.5 py-1.5 rounded-xl text-xs sm:text-sm text-slate-200">Hiệu ứng chuyển động (Motion/Morph)</span>
+                <span class="skill-tag px-3.5 py-1.5 rounded-xl text-xs sm:text-sm text-slate-200">Audio Visualizer</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Thẻ Sở thích & Gu cá nhân (5 cột) -->
+        <div class="reveal-wrapper md:col-span-5" style="transition-delay: 160ms;">
+          <article class="bento-card tilt-card h-full p-6 sm:p-8 flex flex-col justify-between">
+            <div class="mb-5">
+              <p class="font-mono text-xs uppercase tracking-widest mb-1" style="color: var(--accent);">Gu cá nhân</p>
+              <h3 class="text-xl font-bold text-white">Sở thích & Cảm hứng</h3>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3.5 flex-1">
+              <!-- Ô 1: Manga & Comics -->
+              <div class="group rounded-2xl bg-white/[0.03] border border-white/[0.07] hover:border-white/20 p-4 flex flex-col justify-between gap-3 transition duration-300 hover:bg-white/[0.06]">
+                <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center transition-transform group-hover:scale-110" style="color: var(--accent);">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="font-semibold text-sm text-white">Manga & Comics</div>
+                  <div class="text-xs text-slate-400 mt-0.5">Nhật / Anh</div>
+                </div>
+              </div>
+
+              <!-- Ô 2: Nhạc Remix & Electronic -->
+              <div class="group rounded-2xl bg-white/[0.03] border border-white/[0.07] hover:border-white/20 p-4 flex flex-col justify-between gap-3 transition duration-300 hover:bg-white/[0.06]">
+                <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center transition-transform group-hover:scale-110" style="color: var(--accent);">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="font-semibold text-sm text-white">Remix & Electronic</div>
+                  <div class="text-xs text-slate-400 mt-0.5">Bass & Synthwave</div>
+                </div>
+              </div>
+
+              <!-- Ô 3: Kiến trúc Phần cứng -->
+              <div class="group rounded-2xl bg-white/[0.03] border border-white/[0.07] hover:border-white/20 p-4 flex flex-col justify-between gap-3 transition duration-300 hover:bg-white/[0.06]">
+                <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center transition-transform group-hover:scale-110" style="color: var(--accent);">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 002.25-2.25V6.75a2.25 2.25 0 00-2.25-2.25H6.75A2.25 2.25 0 004.5 6.75v10.5a2.25 2.25 0 002.25 2.25zm.75-12h9v9h-9v-9z" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="font-semibold text-sm text-white">Phần cứng X-Ray</div>
+                  <div class="text-xs text-slate-400 mt-0.5">Kiến trúc & Mạch</div>
+                </div>
+              </div>
+
+              <!-- Ô 4: Gaming & Tùy biến -->
+              <div class="group rounded-2xl bg-white/[0.03] border border-white/[0.07] hover:border-white/20 p-4 flex flex-col justify-between gap-3 transition duration-300 hover:bg-white/[0.06]">
+                <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center transition-transform group-hover:scale-110" style="color: var(--accent);">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.25 6.087c0-.355.186-.676.401-.959.221-.29.349-.634.349-1.003 0-1.036-1.007-1.875-2.25-1.875s-2.25.84-2.25 1.875c0 .369.128.713.349 1.003.215.283.401.604.401.959v0a.64.64 0 01-.657.643 48.39 48.39 0 01-4.163-.3c.186 1.613.293 3.25.315 4.907a.656.656 0 01-.658.663v0c-.355 0-.676-.186-.959-.401a1.647 1.647 0 00-1.003-.349c-1.036 0-1.875 1.007-1.875 2.25s.84 2.25 1.875 2.25c.369 0 .713-.128 1.003-.349.283-.215.604-.401.959-.401v0c.31 0 .555.26.532.57a48.039 48.039 0 01-.642 5.056c1.518.19 3.058.309 4.616.354a.64.64 0 00.657-.643v0c0-.355-.186-.676-.401-.959a1.647 1.647 0 01-.349-1.003c0-1.035 1.008-1.875 2.25-1.875 1.243 0 2.25.84 2.25 1.875 0 .369-.128.713-.349 1.003-.215.283-.4.604-.4.959v0c0 .333.277.599.61.58a48.1 48.1 0 005.427-.63 48.05 48.05 0 00.582-4.717.532.532 0 00-.533-.57v0c-.355 0-.676.186-.959.401-.29.221-.634.349-1.003.349-1.035 0-1.875-1.007-1.875-2.25s.84-2.25 1.875-2.25c.37 0 .713.128 1.003.349.283.215.604.401.96.401v0a.656.656 0 00.658-.663 48.422 48.422 0 00-.37-5.36c-1.886.342-3.81.574-5.766.689a.578.578 0 01-.61-.58v0z" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="font-semibold text-sm text-white">Gaming & Mod</div>
+                  <div class="text-xs text-slate-400 mt-0.5">Tùy biến sâu</div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         3. TRÌNH PHÁT NHẠC & SÓNG NHẠC AFTER EFFECTS / REMIX (#music)
+         ======================================================================== -->
+    <section id="music" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 px-1">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.2em] mb-1.5" style="color: var(--accent);">02 / Trải nghiệm âm thanh</p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Sóng nhạc & Trình phát Remix</h2>
+        </div>
+
+        <!-- Chuyển đổi chế độ Visualizer -->
+        <div class="inline-flex p-1 rounded-2xl bg-white/5 border border-white/10 self-start sm:self-auto">
+          <button id="viz-mode-circle" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-white/15 text-white">
+            Vòng tròn phổ
+          </button>
+          <button id="viz-mode-bars" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white">
+            Sóng đối xứng
+          </button>
+        </div>
+      </div>
+
+      <div class="reveal-wrapper">
+        <div class="bento-card p-5 sm:p-7 space-y-6">
+          <!-- Khung Canvas Audio Visualizer độ phân giải cao -->
+          <div class="relative w-full h-[270px] sm:h-[340px] rounded-2xl bg-[#040407] border border-white/[0.07] overflow-hidden">
+            <canvas id="visualizer-canvas" class="w-full h-full block"></canvas>
+
+            <!-- Thông tin bài hát nổi góc trên trái -->
+            <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between pointer-events-none">
+              <div class="flex items-center gap-3 px-3.5 py-2 rounded-xl bg-black/55 backdrop-blur-md border border-white/10">
+                <div id="mini-eq" class="eq-container flex items-end gap-[3px] h-5">
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                </div>
+                <div class="min-w-0">
+                  <div id="track-title" class="text-xs sm:text-sm font-bold text-white truncate max-w-[180px] sm:max-w-[280px]">Midnight Drift</div>
+                  <div id="track-subtitle" class="font-mono text-[10px] text-slate-400 truncate">Web Audio Synth • 118 BPM</div>
+                </div>
+              </div>
+
+              <span id="audio-source-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-black/55 backdrop-blur-md border border-white/10 font-mono text-[10px] text-slate-300">
+                SYNTH ENGINE
+              </span>
+            </div>
+          </div>
+
+          <!-- Thanh tiến trình (dùng cho MP3) -->
+          <div id="mp3-progress-wrap" class="hidden items-center gap-3">
+            <span id="time-current" class="font-mono text-xs text-slate-400 w-10 text-right">0:00</span>
+            <input id="seek-slider" type="range" min="0" max="100" value="0" class="custom-range flex-1" aria-label="Tua nhạc" />
+            <span id="time-duration" class="font-mono text-xs text-slate-400 w-10">0:00</span>
+          </div>
+
+          <!-- Thanh điều khiển trình phát -->
+          <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+            <!-- Nút điều khiển phát nhạc -->
+            <div class="flex items-center gap-2.5">
+              <button id="btn-prev" type="button" aria-label="Bài trước" class="w-11 h-11 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-200 transition">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+
+              <button id="btn-play" type="button" aria-label="Phát / Tạm dừng" class="btn-accent w-14 h-12 rounded-2xl flex items-center justify-center">
+                <svg id="icon-play" class="w-6 h-6 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="icon-pause" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+
+              <button id="btn-next" type="button" aria-label="Bài tiếp theo" class="w-11 h-11 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-200 transition">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+            </div>
+
+            <!-- Thanh âm lượng & Nút tải MP3 -->
+            <div class="flex flex-wrap items-center justify-center gap-3 w-full md:w-auto">
+              <!-- Âm lượng -->
+              <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white/[0.04] border border-white/10">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+                </svg>
+                <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.7" class="custom-range w-24 sm:w-28" aria-label="Âm lượng" />
+              </div>
+
+              <!-- Nút tải nhạc MP3 từ máy -->
+              <label for="mp3-upload" class="btn-glass cursor-pointer min-h-[44px] px-4 py-2.5 rounded-2xl inline-flex items-center gap-2 text-xs sm:text-sm font-semibold">
+                <svg class="w-4 h-4" style="color: var(--accent);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+                <span>Tải nhạc MP3 từ máy</span>
+              </label>
+              <input id="mp3-upload" type="file" accept="audio/*" class="hidden" />
+            </div>
+          </div>
+
+          <!-- Thẻ audio ẩn để phát file MP3 nội bộ -->
+          <audio id="local-audio" crossorigin="anonymous" class="hidden"></audio>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         4. DỰ ÁN & DẤU ẤN CÁ NHÂN (#projects)
+         ======================================================================== -->
+    <section id="projects" class="space-y-6">
+      <div class="px-1">
+        <p class="font-mono text-xs uppercase tracking-[0.2em] mb-1.5" style="color: var(--accent);">03 / Dấu ấn cá nhân</p>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Dự án & Lĩnh vực tâm huyết</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Dự án 1 -->
+        <div class="reveal-wrapper">
+          <article class="bento-card tilt-card h-full p-6 sm:p-7 flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center" style="color: var(--accent);">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-xs text-slate-500">01</span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-white mb-2.5">Tự động hóa Trình duyệt & Userscripts</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                Viết script JavaScript tối ưu thao tác lặp lại, mở khóa tiện ích ẩn và cá nhân hóa trải nghiệm lướt web hàng ngày theo đúng nhu cầu thực tế.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">JavaScript</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">DOM API</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">Automation</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Dự án 2 -->
+        <div class="reveal-wrapper" style="transition-delay: 80ms;">
+          <article class="bento-card tilt-card h-full p-6 sm:p-7 flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center" style="color: var(--accent);">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-xs text-slate-500">02</span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-white mb-2.5">Thiết kế Thị giác & Phục chế Ảnh</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                Sáng tạo wallpaper kiến trúc phần cứng X-Ray, thiết kế slide hiệu ứng Morph mượt mà và khôi phục ảnh sắc nét giữ nguyên đường nét tự nhiên.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">X-Ray Visual</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">Morph Motion</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">Photo Restore</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Dự án 3 -->
+        <div class="reveal-wrapper" style="transition-delay: 140ms;">
+          <article class="bento-card tilt-card h-full p-6 sm:p-7 flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center" style="color: var(--accent);">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437l1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-xs text-slate-500">03</span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-white mb-2.5">Modding & Việt hóa Ứng dụng</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                Tùy biến giao diện hệ thống, tinh chỉnh tài nguyên bên trong và bản địa hóa ứng dụng/game giúp trải nghiệm tiếng Việt tự nhiên, hoàn chỉnh hơn.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">UI Modding</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">Localization</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">System Tweak</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Dự án 4 -->
+        <div class="reveal-wrapper" style="transition-delay: 200ms;">
+          <article class="bento-card tilt-card h-full p-6 sm:p-7 flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center" style="color: var(--accent);">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 7.5l16.5-4.125M12 6.75c-2.708 0-5.363.224-7.948.655C2.999 7.58 2.25 8.507 2.25 9.574v9.176A2.25 2.25 0 004.5 21h15a2.25 2.25 0 002.25-2.25V9.574c0-1.067-.75-1.994-1.802-2.169A48.329 48.329 0 0012 6.75zm-1.683 6.443l-.005.005-.006-.005.006-.005.005.005zm-.005 2.127l-.005-.006.005-.005.005.005-.005.005zm-2.116-.006l-.005.006-.006-.006.005-.005.006.005zm-.005-2.116l-.006-.005.006-.005.005.005-.005.005zM9.255 10.5v.008h-.008V10.5h.008zm3.249 1.88l-.007.004-.003-.007.006-.003.004.006zm-1.38 5.126l-.003-.006.006-.004.004.007-.006.003zm.007-6.501l-.003.006-.007-.003.004-.007.006.004zm1.37 5.129l-.007-.004.004-.006.006.003-.004.007zm.504-1.877h-.008v-.007h.008v.007zM9.255 18v.008h-.008V18h.008zm-3.246-1.87l-.007.004L6 16.127l.006-.003.004.006zm1.366-5.119l-.004-.006.006-.004.004.007-.006.003zM7.38 17.5l-.003.006-.007-.003.004-.007.006.004zm-1.376-5.116L6 12.38l.003-.007.007.004-.004.007zm-.5 1.873h-.008v-.007h.008v.007zM17.25 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zm0 4.5a.75.75 0 110-1.5.75.75 0 010 1.5z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-xs text-slate-500">04</span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-white mb-2.5">Sóng nhạc Tương tác Đa nền tảng</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                Xây dựng giao diện Web Audio Visualizer độ phân giải cao, phản ứng trực tiếp theo tần số âm thanh và đồng bộ mượt mà từ màn hình PC đến di động.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">Web Audio API</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">HTML5 Canvas</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">60 FPS</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         5. TRUNG TÂM KẾT NỐI / SOCIAL HUB (#contact)
+         ======================================================================== -->
+    <section id="contact" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 px-1">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.2em] mb-1.5" style="color: var(--accent);">04 / Trung tâm kết nối</p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Kết nối với mình</h2>
+        </div>
+
+        <!-- Nút sao chép liên kết trang -->
+        <button id="copy-link-btn" type="button" class="btn-glass self-start sm:self-auto min-h-[44px] px-4 py-2.5 rounded-2xl inline-flex items-center gap-2 text-xs sm:text-sm font-semibold">
+          <svg class="w-4 h-4" style="color: var(--accent);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+          </svg>
+          <span>Sao chép liên kết trang</span>
+        </button>
+      </div>
+
+      <!--
+        HƯỚNG DẪN DÁN LINK MẠNG XÃ HỘI:
+        Chỉ cần thay dấu "#" trong thuộc tính href="#" của 5 thẻ <a> bên dưới bằng đường dẫn thật của bạn.
+      -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        <!-- Facebook -->
+        <div class="reveal-wrapper">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="bento-card social-fb group p-5 flex flex-col items-start justify-between gap-5 min-h-[140px]">
+            <div class="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 social-icon transition-colors">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-bold text-white text-sm sm:text-base">Facebook</div>
+              <div class="text-xs text-slate-400 mt-0.5">Hoàng Nhật Nam</div>
+            </div>
+          </a>
+        </div>
+
+        <!-- TikTok -->
+        <div class="reveal-wrapper" style="transition-delay: 60ms;">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="bento-card social-tt group p-5 flex flex-col items-start justify-between gap-5 min-h-[140px]">
+            <div class="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 social-icon transition-colors">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-bold text-white text-sm sm:text-base">TikTok</div>
+              <div class="text-xs text-slate-400 mt-0.5">@hoangnhatnam</div>
+            </div>
+          </a>
+        </div>
+
+        <!-- YouTube -->
+        <div class="reveal-wrapper" style="transition-delay: 120ms;">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="bento-card social-yt group p-5 flex flex-col items-start justify-between gap-5 min-h-[140px]">
+            <div class="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 social-icon transition-colors">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-bold text-white text-sm sm:text-base">YouTube</div>
+              <div class="text-xs text-slate-400 mt-0.5">Video & Remix</div>
+            </div>
+          </a>
+        </div>
+
+        <!-- Instagram -->
+        <div class="reveal-wrapper" style="transition-delay: 180ms;">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="bento-card social-ig group p-5 flex flex-col items-start justify-between gap-5 min-h-[140px]">
+            <div class="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 social-icon transition-colors">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-bold text-white text-sm sm:text-base">Instagram</div>
+              <div class="text-xs text-slate-400 mt-0.5">Visual & Life</div>
+            </div>
+          </a>
+        </div>
+
+        <!-- SoundCloud -->
+        <div class="reveal-wrapper col-span-2 sm:col-span-1" style="transition-delay: 240ms;">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="bento-card social-sc group p-5 flex flex-col items-start justify-between gap-5 min-h-[140px]">
+            <div class="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 social-icon transition-colors">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M1.175 12.225c-.051 0-.094.046-.101.1l-.233 2.154.233 2.105c.007.058.05.098.101.098.05 0 .09-.04.099-.098l.255-2.105-.27-2.154c-.009-.06-.052-.1-.084-.1zm1.547-1.158c-.065 0-.114.054-.122.12l-.212 3.29.212 3.16c.008.068.057.118.122.118.062 0 .112-.05.12-.118l.24-3.16-.24-3.29c-.008-.066-.058-.12-.12-.12zm1.581-.618c-.075 0-.136.06-.144.136l-.19 3.914.19 3.12c.008.078.069.138.144.138.074 0 .134-.06.143-.138l.217-3.12-.217-3.914c-.009-.076-.069-.136-.143-.136zm1.611-.386c-.087 0-.157.07-.166.158l-.166 4.304.166 3.09c.009.088.079.158.166.158.086 0 .156-.07.164-.158l.19-3.09-.19-4.304c-.008-.088-.078-.158-.164-.158zm1.64-.263c-.098 0-.178.08-.186.178l-.143 4.568.143 3.065c.008.098.088.178.186.178.097 0 .176-.08.185-.178l.164-3.065-.164-4.568c-.009-.098-.088-.178-.185-.178zm1.666-.328c-.109 0-.198.09-.206.2l-.12 4.896.12 3.038c.008.11.097.2.206.2.108 0 .197-.09.205-.2l.137-3.038-.137-4.896c-.008-.11-.097-.2-.205-.2zm1.894-.258c-.12 0-.218.098-.226.218l-.097 5.156.097 3.01c.008.12.106.218.226.218h9.65c1.734 0 3.14-1.406 3.14-3.14 0-1.644-1.267-2.99-2.875-3.125a4.89 4.89 0 00-4.78-3.91c-1.158 0-2.22.404-3.058 1.078-.348-.312-.806-.505-1.312-.505-.245 0-.479.045-.695.128v-.128z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-bold text-white text-sm sm:text-base">SoundCloud</div>
+              <div class="text-xs text-slate-400 mt-0.5">Playlist & Mixes</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="pt-8 border-t border-white/[0.07] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <p>© <span id="footer-year">2027</span> <span class="text-slate-300 font-medium">Hoàng Nhật Nam</span>. Thiết kế tối giản & đồng bộ đa thiết bị.</p>
+      <p class="font-mono text-[11px] text-slate-500">OLED DARK • GLASSMORPHISM • WEB AUDIO</p>
+    </footer>
+  </main>
+
+  <!-- Toast thông báo kính mờ -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 z-[120] px-5 py-3 rounded-2xl bg-[#0e1018]/90 backdrop-blur-xl border border-white/15 shadow-2xl flex items-center gap-2.5 text-sm text-white pointer-events-none">
+    <span class="w-2 h-2 rounded-full" style="background: var(--accent);"></span>
+    <span id="toast-message">Đã sao chép liên kết!</span>
+  </div>
+
+  <!-- ==========================================================================
+       JAVASCRIPT — HIỆU ỨNG, ĐỒNG HỒ, HẠT NỀN & WEB AUDIO VISUALIZER
+       ========================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------------
+         1. TIỆN ÍCH CHUNG & THÔNG BÁO TOAST
+         ------------------------------------------------------------------------ */
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const msgEl = document.getElementById('toast-message');
+        if (!toast || !msgEl) return;
+        msgEl.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+      }
+
+      function getAccentRGB() {
+        const val = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim();
+        return val || '0, 240, 255';
+      }
+
+      function getAccentHex() {
+        const val = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+        return val || '#00f0ff';
+      }
+
+      /* ------------------------------------------------------------------------
+         2. LIVE THEME ACCENT SWITCHER (ĐỒNG BỘ TOÀN TRANG)
+         ------------------------------------------------------------------------ */
+      const themeButtons = document.querySelectorAll('[data-theme-btn]');
+      const themeNames = {
+        cyan: 'Cyber Cyan',
+        violet: 'Electric Violet',
+        emerald: 'Emerald Pulse',
+        crimson: 'Crimson Glow'
+      };
+
+      function applyTheme(theme) {
+        if (theme === 'cyan') {
+          document.documentElement.removeAttribute('data-theme');
+        } else {
+          document.documentElement.setAttribute('data-theme', theme);
+        }
+
+        themeButtons.forEach((btn) => {
+          const isActive = btn.getAttribute('data-theme-btn') === theme;
+          btn.classList.toggle('ring-2', isActive);
+          btn.classList.toggle('ring-white', isActive);
+          btn.classList.toggle('ring-offset-2', isActive);
+          btn.classList.toggle('ring-offset-[#0b0c12]', isActive);
+          btn.classList.toggle('opacity-70', !isActive);
+        });
+      }
+
+      themeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const theme = btn.getAttribute('data-theme-btn');
+          applyTheme(theme);
+          showToast('Đã chuyển tông màu: ' + themeNames[theme]);
+        });
+      });
+
+      /* ------------------------------------------------------------------------
+         3. THANH ĐIỀU HƯỚNG MOBILE & SCROLL PROGRESS BAR
+         ------------------------------------------------------------------------ */
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const menuOpenIcon = document.getElementById('menu-open-icon');
+      const menuCloseIcon = document.getElementById('menu-close-icon');
+      let isMenuOpen = false;
+
+      function toggleMobileMenu(forceState) {
+        isMenuOpen = typeof forceState === 'boolean' ? forceState : !isMenuOpen;
+        if (isMenuOpen) {
+          mobileMenu.style.maxHeight = '320px';
+          mobileMenu.style.opacity = '1';
+          menuOpenIcon.classList.add('hidden');
+          menuCloseIcon.classList.remove('hidden');
+        } else {
+          mobileMenu.style.maxHeight = '0px';
+          mobileMenu.style.opacity = '0';
+          menuOpenIcon.classList.remove('hidden');
+          menuCloseIcon.classList.add('hidden');
+        }
+      }
+
+      mobileMenuBtn.addEventListener('click', () => toggleMobileMenu());
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => toggleMobileMenu(false));
+      });
+
+      // Scroll Progress Bar
+      const scrollProgress = document.getElementById('scroll-progress');
+      window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const percent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        scrollProgress.style.width = percent + '%';
+      }, { passive: true });
+
+      /* ------------------------------------------------------------------------
+         4. ĐỒNG HỒ THỜI GIAN THỰC GMT+7 & TYPEWRITER EFFECT
+         ------------------------------------------------------------------------ */
+      const clockEl = document.getElementById('live-clock');
+      const footerYear = document.getElementById('footer-year');
+
+      function updateClock() {
+        try {
+          const now = new Date();
+          const formatter = new Intl.DateTimeFormat('vi-VN', {
+            timeZone: 'Asia/Ho_Chi_Minh',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          });
+          clockEl.textContent = formatter.format(now);
+          if (footerYear) footerYear.textContent = now.getFullYear();
+        } catch (e) {
+          const now = new Date();
+          clockEl.textContent = now.toTimeString().slice(0, 8);
+        }
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // Typewriter Effect
+      const phrases = [
+        'Đam mê Công nghệ & Tinh chỉnh hệ thống',
+        'Sáng tạo Thị giác & Thiết kế Đồ họa',
+        'Tự động hóa Web & Modding',
+        'Âm nhạc & Văn hóa Truyện tranh'
+      ];
+      const typeEl = document.getElementById('typewriter-text');
+      let phraseIdx = 0;
+      let charIdx = 0;
+      let isDeleting = false;
+
+      function runTypewriter() {
+        const current = phrases[phraseIdx];
+        if (!isDeleting) {
+          charIdx++;
+          typeEl.textContent = current.slice(0, charIdx);
+          if (charIdx === current.length) {
+            isDeleting = true;
+            setTimeout(runTypewriter, 2000);
+            return;
+          }
+          setTimeout(runTypewriter, 52);
+        } else {
+          charIdx--;
+          typeEl.textContent = current.slice(0, charIdx);
+          if (charIdx === 0) {
+            isDeleting = false;
+            phraseIdx = (phraseIdx + 1) % phrases.length;
+            setTimeout(runTypewriter, 350);
+            return;
+          }
+          setTimeout(runTypewriter, 28);
+        }
+      }
+      runTypewriter();
+
+      /* ------------------------------------------------------------------------
+         5. SPOTLIGHT & 3D TILT (CHỈ BẬT TILT TRÊN THIẾT BỊ CHUỘT/PC)
+         ------------------------------------------------------------------------ */
+      const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+
+      document.querySelectorAll('.bento-card').forEach((card) => {
+        if (!isFinePointer) return;
+
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          card.style.setProperty('--mouse-x', x + 'px');
+          card.style.setProperty('--mouse-y', y + 'px');
+
+          if (card.classList.contains('tilt-card')) {
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = ((y - centerY) / centerY) * -4.5;
+            const rotateY = ((x - centerX) / centerX) * 4.5;
+            card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-2px)`;
+          }
+        });
+
+        card.addEventListener('mouseleave', () => {
+          if (card.classList.contains('tilt-card')) {
+            card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0)';
+          }
+        });
+      });
+
+      /* ------------------------------------------------------------------------
+         6. SCROLL REVEAL & ANIMATED COUNTERS (INTERSECTION OBSERVER)
+         ------------------------------------------------------------------------ */
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll('.reveal-wrapper').forEach((el) => revealObserver.observe(el));
+
+      const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          const target = parseInt(el.getAttribute('data-target'), 10) || 0;
+          const duration = 1200;
+          const start = performance.now();
+
+          function step(now) {
+            const progress = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            el.textContent = Math.floor(eased * target);
+            if (progress < 1) requestAnimationFrame(step);
+            else el.textContent = target;
+          }
+          requestAnimationFrame(step);
+          counterObserver.unobserve(el);
+        });
+      }, { threshold: 0.4 });
+
+      document.querySelectorAll('.counter').forEach((el) => counterObserver.observe(el));
+
+      /* ------------------------------------------------------------------------
+         7. SAO CHÉP LIÊN KẾT TRANG (DÙNG document.execCommand FALLBACK AN TOÀN)
+         ------------------------------------------------------------------------ */
+      const copyBtn = document.getElementById('copy-link-btn');
+      copyBtn.addEventListener('click', () => {
+        const url = window.location.href;
+        try {
+          const tempInput = document.createElement('textarea');
+          tempInput.value = url;
+          tempInput.setAttribute('readonly', '');
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+          showToast('Đã sao chép liên kết trang cá nhân!');
+        } catch (err) {
+          showToast('Không thể sao chép tự động, vui lòng copy trên thanh địa chỉ.');
+        }
+      });
+
+      /* ------------------------------------------------------------------------
+         8. CANVAS HẠT TƯƠNG TÁC (CONSTELLATION PARTICLES) + PERFORMANCE MODE
+         ------------------------------------------------------------------------ */
+      const pCanvas = document.getElementById('particles-canvas');
+      const pCtx = pCanvas.getContext('2d');
+      const perfBtn = document.getElementById('perf-toggle');
+      const perfIconOn = document.getElementById('perf-icon-on');
+      const perfIconOff = document.getElementById('perf-icon-off');
+
+      let particlesEnabled = true;
+      let particles = [];
+      let pWidth = 0;
+      let pHeight = 0;
+      const mouse = { x: -9999, y: -9999 };
+
+      if (isFinePointer) {
+        window.addEventListener('mousemove', (e) => {
+          mouse.x = e.clientX;
+          mouse.y = e.clientY;
+        }, { passive: true });
+        window.addEventListener('mouseleave', () => {
+          mouse.x = -9999;
+          mouse.y = -9999;
+        });
+      }
+
+      function initParticles() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        pWidth = window.innerWidth;
+        pHeight = window.innerHeight;
+        pCanvas.width = pWidth * dpr;
+        pCanvas.height = pHeight * dpr;
+        pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = pWidth < 768 ? 28 : 58;
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * pWidth,
+            y: Math.random() * pHeight,
+            vx: (Math.random() - 0.5) * (pWidth < 768 ? 0.35 : 0.55),
+            vy: (Math.random() - 0.5) * (pWidth < 768 ? 0.35 : 0.55),
+            r: Math.random() * 1.6 + 0.7
+          });
+        }
+      }
+
+      function drawParticles() {
+        if (!particlesEnabled) return;
+        pCtx.clearRect(0, 0, pWidth, pHeight);
+        const rgb = getAccentRGB();
+        const maxDist = pWidth < 768 ? 95 : 135;
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0 || p.x > pWidth) p.vx *= -1;
+          if (p.y < 0 || p.y > pHeight) p.vy *= -1;
+
+          // Tương tác nhẹ với chuột trên PC
+          if (isFinePointer) {
+            const dxm = p.x - mouse.x;
+            const dym = p.y - mouse.y;
+            const distM = Math.sqrt(dxm * dxm + dym * dym);
+            if (distM < 120 && distM > 0) {
+              p.x += (dxm / distM) * 0.8;
+              p.y += (dym / distM) * 0.8;
+            }
+          }
+
+          pCtx.beginPath();
+          pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          pCtx.fillStyle = `rgba(${rgb}, 0.55)`;
+          pCtx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dx = p.x - p2.x;
+            const dy = p.y - p2.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < maxDist) {
+              const alpha = (1 - dist / maxDist) * 0.18;
+              pCtx.beginPath();
+              pCtx.moveTo(p.x, p.y);
+              pCtx.lineTo(p2.x, p2.y);
+              pCtx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+              pCtx.lineWidth = 0.8;
+              pCtx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(drawParticles);
+      }
+
+      perfBtn.addEventListener('click', () => {
+        particlesEnabled = !particlesEnabled;
+        perfBtn.setAttribute('aria-pressed', String(particlesEnabled));
+        perfIconOn.classList.toggle('hidden', !particlesEnabled);
+        perfIconOff.classList.toggle('hidden', particlesEnabled);
+        pCanvas.style.opacity = particlesEnabled ? '1' : '0';
+        if (particlesEnabled) {
+          drawParticles();
+          showToast('Đã bật hiệu ứng hạt tương tác');
+        } else {
+          pCtx.clearRect(0, 0, pWidth, pHeight);
+          showToast('Chế độ hiệu năng cao: Đã tắt hạt nền');
+        }
+      });
+
+      /* ------------------------------------------------------------------------
+         9. TRÌNH PHÁT NHẠC WEB AUDIO API + AUDIO VISUALIZER (AFTER EFFECTS STYLE)
+         ------------------------------------------------------------------------ */
+      const vizCanvas = document.getElementById('visualizer-canvas');
+      const vCtx = vizCanvas.getContext('2d');
+      const btnPlay = document.getElementById('btn-play');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const volumeSlider = document.getElementById('volume-slider');
+      const mp3Upload = document.getElementById('mp3-upload');
+      const localAudio = document.getElementById('local-audio');
+      const trackTitleEl = document.getElementById('track-title');
+      const trackSubtitleEl = document.getElementById('track-subtitle');
+      const sourceBadge = document.getElementById('audio-source-badge');
+      const miniEq = document.getElementById('mini-eq');
+      const mp3ProgressWrap = document.getElementById('mp3-progress-wrap');
+      const seekSlider = document.getElementById('seek-slider');
+      const timeCurrentEl = document.getElementById('time-current');
+      const timeDurationEl = document.getElementById('time-duration');
+      const vizModeCircleBtn = document.getElementById('viz-mode-circle');
+      const vizModeBarsBtn = document.getElementById('viz-mode-bars');
+      const heroMusicBtn = document.getElementById('hero-music-btn');
+
+      // 3 giai điệu Synthesizer tích hợp
+      const synthTracks = [
+        {
+          name: 'Midnight Drift',
+          bpm: 118,
+          subtitle: 'Web Audio Synth • 118 BPM',
+          bassNotes: [55, 55, 65.41, 49], // A1, A1, C2, G1
+          leadNotes: [220, 261.63, 329.63, 392, 329.63, 261.63, 293.66, 220]
+        },
+        {
+          name: 'Neon Pulse',
+          bpm: 126,
+          subtitle: 'Web Audio Synth • 126 BPM',
+          bassNotes: [61.74, 61.74, 73.42, 55], // B1, B1, D2, A1
+          leadNotes: [246.94, 293.66, 369.99, 440, 369.99, 329.63, 293.66, 246.94]
+        },
+        {
+          name: 'Cyber Rain',
+          bpm: 108,
+          subtitle: 'Web Audio Synth • 108 BPM',
+          bassNotes: [65.41, 58.27, 51.91, 58.27], // C2, Bb1, Ab1, Bb1
+          leadNotes: [261.63, 311.13, 392, 466.16, 392, 349.23, 311.13, 261.63]
+        }
+      ];
+
+      let currentTrackIdx = 0;
+      let isPlaying = false;
+      let isMp3Mode = false;
+      let vizMode = 'circle'; // 'circle' | 'bars'
+
+      let audioCtx = null;
+      let analyser = null;
+      let masterGain = null;
+      let mediaElementSource = null;
+      let synthTimer = null;
+      let synthStep = 0;
+      let freqData = null;
+      let timeData = null;
+
+      // Hạt bắn theo nhịp bass cho Visualizer
+      const bassParticles = [];
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          analyser.smoothingTimeConstant = 0.82;
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = parseFloat(volumeSlider.value);
+
+          masterGain.connect(analyser);
+          analyser.connect(audioCtx.destination);
+
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+          timeData = new Uint8Array(analyser.fftSize);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      // Tạo tiếng Kick drum điện tử
+      function playKick(time) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(140, time);
+        osc.frequency.exponentialRampToValueAtTime(38, time + 0.14);
+
+        gain.gain.setValueAtTime(0.75, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
+
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(time);
+        osc.stop(time + 0.23);
+      }
+
+      // Tạo tiếng Bass Synth ấm
+      function playBass(freq, time, dur) {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, time);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(420, time);
+        filter.frequency.exponentialRampToValueAtTime(140, time + dur);
+
+        gain.gain.setValueAtTime(0.28, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+        osc.start(time);
+        osc.stop(time + dur + 0.02);
+      }
+
+      // Tạo tiếng Pluck giai điệu
+      function playLead(freq, time, dur) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, time);
+
+        gain.gain.setValueAtTime(0.16, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(time);
+        osc.stop(time + dur + 0.02);
+      }
+
+      function startSynthLoop() {
+        stopSynthLoop();
+        const track = synthTracks[currentTrackIdx];
+        const stepMs = (60 / track.bpm / 2) * 1000; // 1/8 note
+
+        function tick() {
+          if (!isPlaying || isMp3Mode) return;
+          const now = audioCtx.currentTime;
+          const barStep = synthStep % 8;
+          const chordIdx = Math.floor(synthStep / 8) % track.bassNotes.length;
+
+          // Kick ở nhịp 0, 2, 4, 6
+          if (barStep % 2 === 0) {
+            playKick(now);
+          }
+          // Bass ở nhịp 0 và 4
+          if (barStep === 0 || barStep === 4) {
+            playBass(track.bassNotes[chordIdx], now, (stepMs / 1000) * 3.5);
+          }
+          // Giai điệu
+          const note = track.leadNotes[barStep];
+          if (note) {
+            playLead(note, now, (stepMs / 1000) * 1.4);
+          }
+          synthStep++;
+        }
+
+        tick();
+        synthTimer = setInterval(tick, stepMs);
+      }
+
+      function stopSynthLoop() {
+        if (synthTimer) {
+          clearInterval(synthTimer);
+          synthTimer = null;
+        }
+      }
+
+      function updatePlayUI() {
+        iconPlay.classList.toggle('hidden', isPlaying);
+        iconPause.classList.toggle('hidden', !isPlaying);
+        miniEq.classList.toggle('playing', isPlaying);
+      }
+
+      function startPlayback() {
+        ensureAudioContext();
+        isPlaying = true;
+        if (isMp3Mode) {
+          localAudio.play().catch(() => {});
+        } else {
+          startSynthLoop();
+        }
+        updatePlayUI();
+      }
+
+      function pausePlayback() {
+        isPlaying = false;
+        if (isMp3Mode) {
+          localAudio.pause();
+        } else {
+          stopSynthLoop();
+        }
+        updatePlayUI();
+      }
+
+      btnPlay.addEventListener('click', () => {
+        if (isPlaying) pausePlayback();
+        else startPlayback();
+      });
+
+      heroMusicBtn.addEventListener('click', () => {
+        if (!isPlaying) startPlayback();
+      });
+
+      function switchSynthTrack(dir) {
+        isMp3Mode = false;
+        localAudio.pause();
+        mp3ProgressWrap.classList.add('hidden');
+        mp3ProgressWrap.classList.remove('flex');
+        sourceBadge.textContent = 'SYNTH ENGINE';
+
+        currentTrackIdx = (currentTrackIdx + dir + synthTracks.length) % synthTracks.length;
+        const track = synthTracks[currentTrackIdx];
+        trackTitleEl.textContent = track.name;
+        trackSubtitleEl.textContent = track.subtitle;
+        synthStep = 0;
+
+        if (isPlaying) {
+          startSynthLoop();
+        }
+      }
+
+      btnPrev.addEventListener('click', () => switchSynthTrack(-1));
+      btnNext.addEventListener('click', () => switchSynthTrack(1));
+
+      volumeSlider.addEventListener('input', () => {
+        const val = parseFloat(volumeSlider.value);
+        if (masterGain) masterGain.gain.value = val;
+        localAudio.volume = 1; // Âm lượng đi qua masterGain
+      });
+
+      // Tải nhạc MP3 từ máy
+      mp3Upload.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        ensureAudioContext();
+        stopSynthLoop();
+
+        if (!mediaElementSource) {
+          mediaElementSource = audioCtx.createMediaElementSource(localAudio);
+          mediaElementSource.connect(masterGain);
+        }
+
+        const fileURL = URL.createObjectURL(file);
+        localAudio.src = fileURL;
+        isMp3Mode = true;
+
+        const cleanName = file.name.replace(/\.[^/.]+$/, '');
+        trackTitleEl.textContent = cleanName;
+        trackSubtitleEl.textContent = 'Nhạc từ thiết bị • MP3/Audio';
+        sourceBadge.textContent = 'LOCAL AUDIO';
+        mp3ProgressWrap.classList.remove('hidden');
+        mp3ProgressWrap.classList.add('flex');
+
+        startPlayback();
+        showToast('Đang phát: ' + cleanName);
+
+        // Reset input.value để chọn lại cùng 1 file vẫn kích hoạt change
+        e.target.value = '';
+      });
+
+      function formatTime(sec) {
+        if (!isFinite(sec)) return '0:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      localAudio.addEventListener('timeupdate', () => {
+        if (!isMp3Mode || !localAudio.duration) return;
+        const pct = (localAudio.currentTime / localAudio.duration) * 100;
+        seekSlider.value = pct;
+        timeCurrentEl.textContent = formatTime(localAudio.currentTime);
+        timeDurationEl.textContent = formatTime(localAudio.duration);
+      });
+
+      localAudio.addEventListener('ended', () => {
+        isPlaying = false;
+        updatePlayUI();
+      });
+
+      seekSlider.addEventListener('input', () => {
+        if (!isMp3Mode || !localAudio.duration) return;
+        localAudio.currentTime = (parseFloat(seekSlider.value) / 100) * localAudio.duration;
+      });
+
+      // Chuyển chế độ Visualizer
+      vizModeCircleBtn.addEventListener('click', () => {
+        vizMode = 'circle';
+        vizModeCircleBtn.classList.add('bg-white/15', 'text-white');
+        vizModeCircleBtn.classList.remove('text-slate-400');
+        vizModeBarsBtn.classList.remove('bg-white/15', 'text-white');
+        vizModeBarsBtn.classList.add('text-slate-400');
+      });
+
+      vizModeBarsBtn.addEventListener('click', () => {
+        vizMode = 'bars';
+        vizModeBarsBtn.classList.add('bg-white/15', 'text-white');
+        vizModeBarsBtn.classList.remove('text-slate-400');
+        vizModeCircleBtn.classList.remove('bg-white/15', 'text-white');
+        vizModeCircleBtn.classList.add('text-slate-400');
+      });
+
+      // Resize Canvas Visualizer theo devicePixelRatio
+      let vWidth = 0;
+      let vHeight = 0;
+      function resizeVizCanvas() {
+        const rect = vizCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        vWidth = rect.width;
+        vHeight = rect.height;
+        vizCanvas.width = vWidth * dpr;
+        vizCanvas.height = vHeight * dpr;
+        vCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // Vòng lặp vẽ Visualizer
+      let idlePhase = 0;
+      function renderVisualizer() {
+        requestAnimationFrame(renderVisualizer);
+        if (!vWidth || !vHeight) return;
+
+        vCtx.clearRect(0, 0, vWidth, vHeight);
+
+        const rgb = getAccentRGB();
+        const hex = getAccentHex();
+        idlePhase += 0.025;
+
+        let bassAvg = 0;
+        const barsCount = 64;
+        const values = new Float32Array(barsCount);
+
+        if (isPlaying && analyser && freqData) {
+          analyser.getByteFrequencyData(freqData);
+          analyser.getByteTimeDomainData(timeData);
+          for (let i = 0; i < barsCount; i++) {
+            values[i] = freqData[i] / 255;
+          }
+          for (let i = 0; i < 6; i++) bassAvg += values[i];
+          bassAvg /= 6;
+        } else {
+          // Chế độ chờ mượt mà khi chưa bật nhạc
+          for (let i = 0; i < barsCount; i++) {
+            values[i] = 0.06 + Math.sin(idlePhase + i * 0.25) * 0.035;
+          }
+          bassAvg = 0.08 + Math.sin(idlePhase) * 0.03;
+        }
+
+        const cx = vWidth / 2;
+        const cy = vHeight / 2 + 8;
+
+        if (vizMode === 'circle') {
+          const baseRadius = Math.min(vWidth, vHeight) * 0.22;
+          const pulseRadius = baseRadius + bassAvg * 24;
+
+          // Bắn tia hạt khi bass mạnh
+          if (isPlaying && bassAvg > 0.52 && bassParticles.length < 45) {
+            const angle = Math.random() * Math.PI * 2;
+            bassParticles.push({
+              x: cx + Math.cos(angle) * pulseRadius,
+              y: cy + Math.sin(angle) * pulseRadius,
+              vx: Math.cos(angle) * (2 + bassAvg * 3.5),
+              vy: Math.sin(angle) * (2 + bassAvg * 3.5),
+              life: 1
+            });
+          }
+
+          // Vẽ hạt bass
+          for (let i = bassParticles.length - 1; i >= 0; i--) {
+            const bp = bassParticles[i];
+            bp.x += bp.vx;
+            bp.y += bp.vy;
+            bp.life -= 0.025;
+            if (bp.life <= 0) {
+              bassParticles.splice(i, 1);
+              continue;
+            }
+            vCtx.beginPath();
+            vCtx.arc(bp.x, bp.y, 2 * bp.life, 0, Math.PI * 2);
+            vCtx.fillStyle = `rgba(${rgb}, ${bp.life * 0.85})`;
+            vCtx.fill();
+          }
+
+          // Vòng sáng lõi Bass Pulse Core
+          const grad = vCtx.createRadialGradient(cx, cy, pulseRadius * 0.2, cx, cy, pulseRadius * 1.45);
+          grad.addColorStop(0, `rgba(${rgb}, ${0.22 + bassAvg * 0.35})`);
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          vCtx.fillStyle = grad;
+          vCtx.beginPath();
+          vCtx.arc(cx, cy, pulseRadius * 1.45, 0, Math.PI * 2);
+          vCtx.fill();
+
+          // Các thanh phổ tròn
+          const maxBarLen = Math.min(vWidth, vHeight) * 0.22;
+          vCtx.save();
+          vCtx.shadowBlur = 12;
+          vCtx.shadowColor = hex;
+          vCtx.lineCap = 'round';
+
+          for (let i = 0; i < barsCount; i++) {
+            const angle = (i / barsCount) * Math.PI * 2 - Math.PI / 2;
+            const len = Math.max(4, values[i] * maxBarLen);
+            const x1 = cx + Math.cos(angle) * pulseRadius;
+            const y1 = cy + Math.sin(angle) * pulseRadius;
+            const x2 = cx + Math.cos(angle) * (pulseRadius + len);
+            const y2 = cy + Math.sin(angle) * (pulseRadius + len);
+
+            vCtx.beginPath();
+            vCtx.moveTo(x1, y1);
+            vCtx.lineTo(x2, y2);
+            vCtx.strokeStyle = `rgba(${rgb}, ${0.4 + values[i] * 0.6})`;
+            vCtx.lineWidth = 3;
+            vCtx.stroke();
+          }
+          vCtx.restore();
+
+          // Viền tròn trung tâm
+          vCtx.beginPath();
+          vCtx.arc(cx, cy, pulseRadius - 3, 0, Math.PI * 2);
+          vCtx.strokeStyle = `rgba(${rgb}, 0.65)`;
+          vCtx.lineWidth = 2;
+          vCtx.stroke();
+
+          // Chữ HN ở tâm
+          vCtx.fillStyle = '#ffffff';
+          vCtx.font = '700 18px "JetBrains Mono", monospace';
+          vCtx.textAlign = 'center';
+          vCtx.textBaseline = 'middle';
+          vCtx.fillText(isPlaying ? 'LIVE' : 'HNN', cx, cy);
+        } else {
+          // Chế độ 2: Sóng đối xứng phát sáng (Dual Mirror Neon Bars + Waveform)
+          const halfBars = 32;
+          const totalWidth = Math.min(vWidth - 40, 720);
+          const barW = (totalWidth / (halfBars * 2)) * 0.65;
+          const gap = totalWidth / (halfBars * 2);
+          const maxH = vHeight * 0.34;
+
+          vCtx.save();
+          vCtx.shadowBlur = 14;
+          vCtx.shadowColor = hex;
+
+          for (let i = 0; i < halfBars; i++) {
+            const val = values[i];
+            const h = Math.max(4, val * maxH);
+            const alpha = 0.45 + val * 0.55;
+            vCtx.fillStyle = `rgba(${rgb}, ${alpha})`;
+
+            // Bên phải tâm
+            const xRight = cx + i * gap;
+            vCtx.fillRect(xRight, cy - h, barW, h * 2);
+
+            // Đối xứng bên trái tâm
+            const xLeft = cx - (i + 1) * gap;
+            vCtx.fillRect(xLeft, cy - h, barW, h * 2);
+          }
+          vCtx.restore();
+
+          // Đường Waveform mảnh chạy ngang
+          vCtx.beginPath();
+          for (let x = 0; x < vWidth; x += 6) {
+            const t = (x / vWidth) * Math.PI * 4 + idlePhase * 2;
+            const amp = isPlaying ? (10 + bassAvg * 22) : 6;
+            const y = cy + Math.sin(t) * amp;
+            if (x === 0) vCtx.moveTo(x, y);
+            else vCtx.lineTo(x, y);
+          }
+          vCtx.strokeStyle = `rgba(255, 255, 255, 0.25)`;
+          vCtx.lineWidth = 1.5;
+          vCtx.stroke();
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         10. KHỞI CHẠY KHI TẢI XONG TRANG & XỬ LÝ RESIZE
+         ------------------------------------------------------------------------ */
+      window.addEventListener('resize', () => {
+        initParticles();
+        resizeVizCanvas();
+      });
+
+      window.onload = function () {
+        initParticles();
+        drawParticles();
+        resizeVizCanvas();
+        renderVisualizer();
+      };
+    })();
+  </script>
+</body>
+</html>

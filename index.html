@@ -1256,8 +1256,21 @@
     let unsubAdminMsgs = null;
     let unsubAdminConvs = null;
 
+    // Cấu hình Firebase dự án nhatnam-349bd
+    const firebaseConfig = {
+      apiKey: "AIzaSyD91GNdjMMUUVhEFSq9SafI32QPd0Hke_4",
+      authDomain: "nhatnam-349bd.firebaseapp.com",
+      projectId: "nhatnam-349bd",
+      storageBucket: "nhatnam-349bd.firebasestorage.app",
+      messagingSenderId: "720571608832",
+      appId: "1:720571608832:web:100b52c46660fb817f4de5",
+      measurementId: "G-4MRZK1B3WN"
+    };
+
     try {
-      const cfg = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+      const cfg = (firebaseConfig && firebaseConfig.apiKey)
+        ? firebaseConfig
+        : (typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null);
       if (cfg && cfg.apiKey) {
         const app = initializeApp(cfg);
         auth = getAuth(app);
@@ -1420,7 +1433,7 @@
        ======================================================================== */
     let configUnsub = null;
     async function initFirestoreData() {
-      if (!firebaseReady || !currentUser) return;
+      if (!firebaseReady || !db) return;
 
       const configRef = pubDoc('site_config', 'main');
       // Increment visit once per session
@@ -1631,11 +1644,15 @@
           await signInWithEmailAndPassword(auth, email, pass);
           showToast('Đăng nhập thành công!');
         }
-        closeAuthModal();
+        const noAdminYet = !Array.isArray(siteConfig.adminUids) || siteConfig.adminUids.length === 0;
+        if (!noAdminYet) closeAuthModal();
       } catch (err) {
         const msg = err.code === 'auth/invalid-credential' ? 'Email hoặc mật khẩu không đúng.'
           : err.code === 'auth/email-already-in-use' ? 'Email này đã được đăng ký.'
-          : 'Lỗi đăng nhập: ' + (err.message || err.code);
+          : err.code === 'auth/operation-not-allowed' ? 'Chưa bật Email/Password trong Firebase Authentication!'
+          : err.code === 'auth/weak-password' ? 'Mật khẩu phải có ít nhất 6 ký tự.'
+          : err.code === 'auth/invalid-email' ? 'Địa chỉ email không hợp lệ.'
+          : 'Lỗi đăng nhập: ' + (err.code || err.message);
         showToast(msg);
       }
     });
@@ -1645,9 +1662,17 @@
       try {
         await signInWithPopup(auth, new GoogleAuthProvider());
         showToast('Đăng nhập Google thành công!');
-        closeAuthModal();
+        const noAdminYet = !Array.isArray(siteConfig.adminUids) || siteConfig.adminUids.length === 0;
+        if (!noAdminYet) closeAuthModal();
       } catch (err) {
-        showToast('Không thể đăng nhập Google: ' + (err.code || 'Đã hủy'));
+        const msg = err.code === 'auth/operation-not-supported-in-this-environment'
+          ? 'Mở file trực tiếp trên máy sẽ chặn Google Login — hãy dùng Email/Mật khẩu hoặc up web lên mạng!'
+          : err.code === 'auth/unauthorized-domain'
+          ? 'Tên miền chưa có trong Authorized domains của Firebase Authentication!'
+          : err.code === 'auth/operation-not-allowed'
+          ? 'Chưa bật Google Sign-In trong Firebase Authentication!'
+          : 'Không thể đăng nhập Google: ' + (err.code || 'Đã hủy');
+        showToast(msg);
       }
     });
 
@@ -1673,12 +1698,14 @@
 
     document.getElementById('auth-logout-btn').addEventListener('click', async () => {
       if (!firebaseReady) return;
+      if (unsubAdminConvs) { unsubAdminConvs(); unsubAdminConvs = null; }
+      if (unsubAdminMsgs) { unsubAdminMsgs(); unsubAdminMsgs = null; }
+      if (unsubUserMsgs) { unsubUserMsgs(); unsubUserMsgs = null; }
       await signOut(auth);
       viewAsGuest = false;
       document.getElementById('guest-preview-banner').classList.add('hidden');
       closeAuthModal();
       showToast('Đã đăng xuất.');
-      signInAnonymously(auth).catch(() => {});
     });
 
     // Send User Message
@@ -1722,7 +1749,7 @@
       siteConfig.likes = (siteConfig.likes || 0) + 1;
       document.getElementById('like-count-display').textContent = siteConfig.likes;
       showToast('Cảm ơn bạn đã thả tim!');
-      if (firebaseReady && currentUser) {
+      if (firebaseReady && db) {
         setDoc(pubDoc('site_config', 'main'), { likes: increment(1) }, { merge: true }).catch(() => {});
       }
     });
@@ -2228,26 +2255,18 @@
       initParticlesAndEffects();
       initAudioLab();
 
-      // Firebase Auth Init (Rule 3: Auth before Firestore queries)
+      // Firebase Auth & Firestore Init
       if (firebaseReady && auth) {
-        onAuthStateChanged(auth, async (user) => {
+        initFirestoreData();
+        onAuthStateChanged(auth, (user) => {
           currentUser = user;
           isRealUser = !!(user && !user.isAnonymous);
-          if (user) {
-            await initFirestoreData();
-            updateAuthUI();
+          if (!isRealUser) {
+            if (unsubAdminConvs) { unsubAdminConvs(); unsubAdminConvs = null; }
+            if (unsubAdminMsgs) { unsubAdminMsgs(); unsubAdminMsgs = null; }
           }
+          updateAuthUI();
         });
-
-        try {
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else if (!auth.currentUser) {
-            await signInAnonymously(auth);
-          }
-        } catch (err) {
-          console.warn('Initial auth fallback:', err);
-        }
       }
     });
   </script>

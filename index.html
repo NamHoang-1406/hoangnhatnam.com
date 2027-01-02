@@ -7611,5 +7611,74 @@ else addEventListener('DOMContentLoaded', boot);
     }
   })();
 </script>
+  <!-- Nhạc nền 2 bài (thay bgm.m4a bằng đúng tên file nhạc 1 hiện tại của bạn nếu khác) -->
+  <audio id="bg-music" src="./bgm.m4a" preload="auto"></audio>
+
+  <div class="fixed bottom-5 right-5 z-50 flex items-center gap-2">
+    <button id="music-toggle-btn" type="button"
+      class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0a0d18]/90 backdrop-blur-md border border-[var(--accent)]/60 text-xs font-mono text-white shadow-lg cursor-pointer">
+      <span id="music-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+      <span id="music-label">Bật nhạc</span>
+    </button>
+
+    <button id="music-switch-btn" type="button" title="Đổi bài nhạc"
+      class="px-3 py-2.5 rounded-full bg-[#0a0d18]/90 backdrop-blur-md border border-white/15 hover:border-[var(--accent)] text-xs font-mono text-slate-200 shadow-lg cursor-pointer">
+      Bài 1
+    </button>
+  </div>
+
+  <script>
+    const PLAYLIST = [
+      { src: "./bgm.m4a", label: "Bài 1" },
+      { src: "./bgm1.m4a", label: "Bài 2" }
+    ];
+    let trackIdx = 0;
+
+    const bgm = document.getElementById("bg-music");
+    const mBtn = document.getElementById("music-toggle-btn");
+    const sBtn = document.getElementById("music-switch-btn");
+    const mDot = document.getElementById("music-dot");
+    const mLabel = document.getElementById("music-label");
+
+    const syncMusicUI = () => {
+      const playing = !bgm.paused;
+      mLabel.textContent = playing ? "Nhạc: Bật" : "Nhạc: Tắt";
+      mDot.className = playing
+        ? "w-2 h-2 rounded-full bg-emerald-400 animate-pulse"
+        : "w-2 h-2 rounded-full bg-slate-500";
+      sBtn.textContent = PLAYLIST[trackIdx].label;
+    };
+
+    const loadTrack = (idx, autoplay = false) => {
+      trackIdx = (idx + PLAYLIST.length) % PLAYLIST.length;
+      bgm.src = PLAYLIST[trackIdx].src;
+      bgm.load();
+      if (autoplay) bgm.play().then(syncMusicUI).catch(syncMusicUI);
+      else syncMusicUI();
+    };
+
+    const unlockAudio = () => {
+      bgm.volume = 0.55;
+      bgm.play().then(syncMusicUI).catch(() => {});
+      window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("keydown", unlockAudio);
+    };
+    window.addEventListener("pointerdown", unlockAudio, { once: true });
+    window.addEventListener("keydown", unlockAudio, { once: true });
+
+    mBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (bgm.paused) bgm.play().then(syncMusicUI).catch(() => {});
+      else { bgm.pause(); syncMusicUI(); }
+    });
+
+    sBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      loadTrack(trackIdx + 1, true);
+    });
+
+    bgm.addEventListener("ended", () => loadTrack(trackIdx + 1, true));
+    syncMusicUI();
+  </script>
 </body>
 </html>

@@ -1071,13 +1071,16 @@ h1:not(.jp), h2:not(.jp), h3:not(.jp), .display:not(.jp) { font-family: 'Be Viet
   color:var(--bone);
 }
 
-/* Hero vertical accent refined so it never clashes */
+/* Hero vertical accent tucked cleanly in outer right gutter on wide screens */
 body[data-layout-hero="b"] .hero-side{
-  top:calc(var(--nav-h) + clamp(14px,3vh,38px));
-  right:var(--pad);
+  top:50%; right:clamp(12px, 1.3vw, 22px); bottom:auto;
+  transform:translateY(-50%);
 }
 body[data-layout-hero="b"] .hero-side .v{
-  font-size:clamp(12px,1.05vw,15px); letter-spacing:.42em; color:rgba(223,231,224,.45);
+  font-size:11px; letter-spacing:.42em; color:rgba(223,231,224,.36);
+}
+@media (max-width:1220px){
+  body[data-layout-hero="b"] .hero-side{ display:none; }
 }
 
 /* Hero chip hover micro-caption on desktop */
@@ -1092,11 +1095,13 @@ body[data-layout-hero="b"] .chip.on .chip-mini{ color:var(--bone); }
   body[data-layout-hero="b"] .chip .chip-mini{ display:none; }
 }
 
-/* Hero Liquid Glass Holographic ID Card */
+/* Hero Liquid Glass Holographic ID Card — positioned high & clear of bottom music dock */
 .nnam-card{
   position:absolute; z-index:4;
-  right:var(--pad); bottom:clamp(46px,7.5vh,92px);
-  width:clamp(280px, 26vw, 352px);
+  right:var(--pad);
+  top:calc(var(--nav-h) + clamp(18px, 5.5vh, 66px));
+  bottom:auto;
+  width:clamp(286px, 26vw, 356px);
   border-radius:18px; padding:18px 20px;
   transform-style:preserve-3d;
   transition:transform .28s var(--ease-out), border-color .4s;
@@ -1172,9 +1177,16 @@ body[data-layout-hero="b"] .chip.on .chip-mini{ color:var(--bone); }
 .nc-socials a:hover{
   transform:translate3d(0,-2px,0);
   color:#fff;
-  border-color:color-mix(in srgb, var(--vermilion) 68%, rgba(255,255,255,.2));
-  background:color-mix(in srgb, var(--vermilion) 22%, rgba(20,26,34,.7));
+  border-color:color-mix(in srgb, var(--brand, var(--vermilion)) 72%, rgba(255,255,255,.2));
+  background:color-mix(in srgb, var(--brand, var(--vermilion)) 26%, rgba(18,22,30,.75));
+  box-shadow:0 6px 16px -6px color-mix(in srgb, var(--brand, var(--vermilion)) 65%, transparent);
 }
+.nc-socials a.b-yt{ --brand:#ff2a2a; }
+.nc-socials a.b-fb{ --brand:#1877f2; }
+.nc-socials a.b-ig{ --brand:#e1306c; }
+.nc-socials a.b-tt{ --brand:#25f4ee; }
+.nc-socials a.b-lk{ --brand:#f59e0b; }
+.nc-socials a.b-gm{ --brand:#ea4335; }
 .nc-socials svg{ width:15px; height:15px; display:block; }
 
 @media (max-width:980px){
@@ -1215,53 +1227,210 @@ body[data-layout-hero="b"] .chip.on .chip-mini{ color:var(--bone); }
 }
 .foot .my-links ul{
   list-style:none; margin:0; padding:0;
-  display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px;
+  display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:15px;
 }
 .foot .my-links li{ position:relative; }
+
+/* Base themed social card */
 .foot .my-links li a.social-card{
-  display:flex; align-items:center; gap:14px;
-  padding:18px 20px; border-radius:14px;
+  --sc-rgb: 224,35,28;
+  --sc-accent: #e0231c;
+  --sc-accent-2: #ff5a3c;
+  display:flex; align-items:center; gap:15px;
+  padding:20px 20px 20px 21px; border-radius:16px;
   color:var(--bone);
-  transition:transform .32s var(--ease-out), border-color .32s;
+  background:
+    radial-gradient(190px circle at 10% 10%, rgba(var(--sc-rgb), .18), transparent 68%),
+    radial-gradient(220px circle at 96% 92%, rgba(var(--sc-rgb), .10), transparent 72%),
+    linear-gradient(155deg, rgba(17,22,29,.76) 0%, rgba(8,11,16,.84) 100%);
+  border:1px solid rgba(var(--sc-rgb), .24);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 18px 42px -24px rgba(0,0,0,.92);
+  transition:transform .34s var(--ease-out), border-color .34s, box-shadow .34s;
 }
-.foot .my-links li a.social-card:hover,
-.foot .my-links li a.social-card:focus-visible{
-  border-color:color-mix(in srgb, var(--vermilion) 70%, rgba(255,255,255,.22));
-  transform:translate3d(0,-3px,0);
+/* Override hover radial glow to use each platform's own signature color */
+.foot .my-links li a.social-card::before{
+  background:radial-gradient(270px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--sc-rgb), .24), transparent 65%);
 }
+/* Top signature hairline accent bar per platform */
+.sc-rim{
+  position:absolute; top:0; left:18px; right:18px; height:2px; border-radius:0 0 2px 2px;
+  background:linear-gradient(90deg, transparent, var(--sc-accent) 32%, var(--sc-accent-2) 68%, transparent);
+  opacity:.72; pointer-events:none; transition:opacity .32s, left .32s, right .32s;
+}
+.social-card:hover .sc-rim{ opacity:1; left:10px; right:10px; }
+
+/* Decorative platform-specific background artwork */
+.sc-decor{
+  position:absolute; right:14px; bottom:-10px; width:96px; height:96px;
+  pointer-events:none; z-index:0; opacity:.13; color:var(--sc-accent);
+  transition:opacity .38s var(--ease-out), transform .45s var(--ease-out);
+}
+.social-card:hover .sc-decor{
+  opacity:.24; transform:translate3d(-3px,-3px,0) scale(1.06);
+}
+.social-card:hover,
+.social-card:focus-visible{
+  border-color:rgba(var(--sc-rgb), .65) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 22px 48px -20px rgba(var(--sc-rgb), .38), 0 14px 32px -16px rgba(0,0,0,.92);
+  transform:translate3d(0,-4px,0);
+}
+
+/* Platform icon badge */
 .sc-icon{
-  width:40px; height:40px; border-radius:11px; flex:0 0 auto;
+  position:relative; z-index:2;
+  width:46px; height:46px; border-radius:13px; flex:0 0 auto;
   display:grid; place-items:center;
-  background:rgba(223,231,224,.06); border:1px solid rgba(223,231,224,.12);
-  color:var(--bone); transition:background .3s, border-color .3s, color .3s;
+  background:rgba(223,231,224,.06); border:1px solid rgba(255,255,255,.16);
+  color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26), 0 10px 22px -10px rgba(var(--sc-rgb), .62);
+  transition:transform .34s var(--ease-out), box-shadow .34s;
 }
 .social-card:hover .sc-icon{
-  background:color-mix(in srgb, var(--vermilion) 24%, rgba(223,231,224,.08));
-  border-color:color-mix(in srgb, var(--vermilion) 60%, transparent);
-  color:#fff;
+  transform:scale(1.06) rotate(-2deg);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.36), 0 12px 26px -8px rgba(var(--sc-rgb), .82);
 }
-.sc-icon svg{ width:19px; height:19px; display:block; }
-.sc-info{ min-width:0; flex:1 1 auto; }
-.sc-info b{ display:block; font-size:14.5px; font-weight:500; color:var(--bone); }
-.sc-info span{
-  display:block; margin-top:2px; font-size:12px; color:#8f9c94;
+.sc-icon svg{ width:21px; height:21px; display:block; }
+
+.sc-info{ position:relative; z-index:2; min-width:0; flex:1 1 auto; }
+.sc-head{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.sc-info b{ font-size:15px; font-weight:600; color:#eef3ef; letter-spacing:.01em; }
+.sc-tag{
+  display:inline-flex; align-items:center;
+  padding:2px 7px; border-radius:999px;
+  font-size:9px; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
+  color:color-mix(in srgb, var(--sc-accent-2) 78%, #fff);
+  background:rgba(var(--sc-rgb), .16);
+  border:1px solid rgba(var(--sc-rgb), .32);
+}
+.sc-info .sc-handle{
+  display:block; margin-top:4px; font-size:12.5px; color:#9ba8a0;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
 .sc-arrow{
-  flex:0 0 auto; opacity:.45; transition:transform .3s var(--ease-out), opacity .3s;
+  position:relative; z-index:2;
+  flex:0 0 auto; width:28px; height:28px; border-radius:50%;
+  display:grid; place-items:center;
+  background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.10);
+  color:var(--bone-dim);
+  transition:transform .32s var(--ease-out), border-color .32s, background .32s, color .32s;
 }
-.social-card:hover .sc-arrow{ opacity:1; transform:translate3d(2px,-2px,0); }
+.social-card:hover .sc-arrow{
+  color:#fff;
+  background:rgba(var(--sc-rgb), .24);
+  border-color:rgba(var(--sc-rgb), .6);
+  transform:translate3d(2px,-2px,0);
+}
+
+/* ---- 1. YouTube: Crimson Play & Studio Wave ---- */
+.social-card.sc--yt{
+  --sc-rgb: 255,36,36;
+  --sc-accent: #ff1e1e;
+  --sc-accent-2: #ff6b6b;
+}
+.social-card.sc--yt .sc-icon{
+  background:linear-gradient(145deg, #ff2a2a 0%, #b91c1c 100%);
+  border-color:rgba(255,130,130,.38);
+}
+
+/* ---- 2. Facebook: Royal Blue Social Aura ---- */
+.social-card.sc--fb{
+  --sc-rgb: 24,119,242;
+  --sc-accent: #1877f2;
+  --sc-accent-2: #60a5fa;
+}
+.social-card.sc--fb .sc-icon{
+  background:linear-gradient(145deg, #2b89ff 0%, #0d4fb8 100%);
+  border-color:rgba(125,185,255,.38);
+}
+
+/* ---- 3. Instagram: Sunset Prism Gradient ---- */
+.social-card.sc--ig{
+  --sc-rgb: 225,48,108;
+  --sc-accent: #f58529;
+  --sc-accent-2: #dd2a7b;
+  background:
+    radial-gradient(200px circle at 8% 12%, rgba(245,133,41,.20), transparent 65%),
+    radial-gradient(210px circle at 92% 90%, rgba(129,52,175,.20), transparent 68%),
+    linear-gradient(155deg, rgba(20,17,27,.78) 0%, rgba(9,10,16,.86) 100%);
+}
+.social-card.sc--ig .sc-rim{
+  background:linear-gradient(90deg, transparent, #feda75 20%, #fa7e1e 42%, #d62976 66%, #962fbf 84%, transparent);
+}
+.social-card.sc--ig .sc-icon{
+  background:linear-gradient(135deg, #feda75 0%, #fa7e1e 28%, #d62976 62%, #8134af 100%);
+  border-color:rgba(255,190,150,.42);
+}
+
+/* ---- 4. TikTok: Obsidian Cyan + Magenta Beat ---- */
+.social-card.sc--tt{
+  --sc-rgb: 37,244,238;
+  --sc-accent: #25f4ee;
+  --sc-accent-2: #fe2c55;
+  background:
+    radial-gradient(180px circle at 10% 14%, rgba(37,244,238,.16), transparent 66%),
+    radial-gradient(190px circle at 92% 88%, rgba(254,44,85,.17), transparent 68%),
+    linear-gradient(155deg, rgba(13,18,24,.82) 0%, rgba(7,9,14,.88) 100%);
+  border-color:rgba(37,244,238,.26);
+}
+.social-card.sc--tt .sc-rim{
+  background:linear-gradient(90deg, transparent, #25f4ee 30%, #ffffff 50%, #fe2c55 70%, transparent);
+}
+.social-card.sc--tt .sc-icon{
+  background:linear-gradient(145deg, #12151e 0%, #06070b 100%);
+  border-color:rgba(255,255,255,.2);
+  box-shadow:-2px -1.5px 0 rgba(37,244,238,.72), 2px 1.5px 0 rgba(254,44,85,.78), 0 10px 22px -10px rgba(0,0,0,.9);
+}
+.social-card.sc--tt:hover .sc-icon{
+  box-shadow:-3px -2px 0 rgba(37,244,238,.92), 3px 2px 0 rgba(254,44,85,.95), 0 12px 26px -8px rgba(37,244,238,.45);
+}
+
+/* ---- 5. Locket: Warm Golden Amber Widget ---- */
+.social-card.sc--lk{
+  --sc-rgb: 245,158,11;
+  --sc-accent: #f59e0b;
+  --sc-accent-2: #fde047;
+  background:
+    radial-gradient(200px circle at 12% 12%, rgba(251,191,36,.20), transparent 66%),
+    radial-gradient(200px circle at 92% 92%, rgba(217,119,6,.12), transparent 70%),
+    linear-gradient(155deg, rgba(22,19,14,.80) 0%, rgba(10,10,12,.86) 100%);
+}
+.social-card.sc--lk .sc-icon{
+  background:linear-gradient(145deg, #fcd34d 0%, #f59e0b 52%, #b45309 100%);
+  border-color:rgba(253,230,138,.48);
+  color:#1a1205;
+}
+
+/* ---- 6. Gmail: 4-Color Google Hairline & Coral Envelope ---- */
+.social-card.sc--gm{
+  --sc-rgb: 234,67,53;
+  --sc-accent: #ea4335;
+  --sc-accent-2: #fbbc05;
+  background:
+    radial-gradient(190px circle at 10% 14%, rgba(234,67,53,.18), transparent 66%),
+    radial-gradient(190px circle at 90% 88%, rgba(66,133,244,.14), transparent 70%),
+    linear-gradient(155deg, rgba(20,17,22,.80) 0%, rgba(9,11,16,.86) 100%);
+}
+.social-card.sc--gm .sc-rim{
+  background:linear-gradient(90deg, transparent, #4285f4 20%, #ea4335 45%, #fbbc05 70%, #34a853 86%, transparent);
+}
+.social-card.sc--gm .sc-icon{
+  background:linear-gradient(145deg, #ea4335 0%, #b91c1c 100%);
+  border-color:rgba(252,165,165,.38);
+}
+
 .sc-copy-pill{
-  position:absolute; right:14px; top:50%; transform:translateY(-50%); z-index:4;
-  padding:6px 11px; border-radius:8px;
-  font-size:10px; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
-  color:var(--bone); background:rgba(16,22,30,.88);
-  border:1px solid rgba(223,231,224,.20);
-  transition:border-color .25s, background .25s;
+  position:absolute; right:15px; top:50%; transform:translateY(-50%); z-index:4;
+  padding:7px 12px; border-radius:9px;
+  font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase;
+  color:#fff; background:rgba(234,67,53,.20);
+  border:1px solid rgba(234,67,53,.48);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  transition:border-color .25s, background .25s, transform .25s var(--ease-out);
 }
 .sc-copy-pill:hover{
-  border-color:var(--ember);
-  background:color-mix(in srgb, var(--vermilion) 32%, rgba(16,22,30,.92));
+  border-color:#fca5a5;
+  background:rgba(234,67,53,.42);
+  transform:translateY(-50%) scale(1.04);
 }
 .foot .my-links li.is-mail a.social-card{ padding-right:92px; }
 @media (max-width:920px){ .foot .my-links ul{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
@@ -1306,11 +1475,25 @@ body[data-layout-hero="b"] .chip.on .chip-mini{ color:var(--bone); }
   background:rgba(223,231,224,.045); border:1px solid rgba(223,231,224,.11);
   transition:border-color .28s, transform .28s var(--ease-out), background .28s;
 }
+.nm-grid a{ --sc-rgb: 224,35,28; }
+.nm-grid a.m-yt{ --sc-rgb: 255,36,36; }
+.nm-grid a.m-fb{ --sc-rgb: 24,119,242; }
+.nm-grid a.m-ig{ --sc-rgb: 225,48,108; }
+.nm-grid a.m-tt{ --sc-rgb: 37,244,238; }
+.nm-grid a.m-lk{ --sc-rgb: 245,158,11; }
+.nm-grid a.m-gm{ --sc-rgb: 234,67,53; }
 .nm-grid a:hover{
   transform:translate3d(0,-2px,0);
-  border-color:color-mix(in srgb, var(--vermilion) 65%, rgba(255,255,255,.2));
-  background:color-mix(in srgb, var(--vermilion) 14%, rgba(20,26,34,.7));
+  border-color:rgba(var(--sc-rgb), .65);
+  background:rgba(var(--sc-rgb), .14);
 }
+.nm-grid a .sc-icon{ width:36px; height:36px; border-radius:10px; box-shadow:none; }
+.nm-grid a.m-yt .sc-icon{ background:linear-gradient(145deg,#ff2a2a,#b91c1c); }
+.nm-grid a.m-fb .sc-icon{ background:linear-gradient(145deg,#2b89ff,#0d4fb8); }
+.nm-grid a.m-ig .sc-icon{ background:linear-gradient(135deg,#feda75,#fa7e1e 32%,#d62976 68%,#8134af); }
+.nm-grid a.m-tt .sc-icon{ background:#0c0f16; box-shadow:-1.5px -1px 0 rgba(37,244,238,.8), 1.5px 1px 0 rgba(254,44,85,.8); }
+.nm-grid a.m-lk .sc-icon{ background:linear-gradient(145deg,#fcd34d,#d97706); color:#1a1205; }
+.nm-grid a.m-gm .sc-icon{ background:linear-gradient(145deg,#ea4335,#b91c1c); }
 .nm-grid b{ display:block; font-size:13px; font-weight:500; color:var(--bone); }
 .nm-grid span{ display:block; font-size:11px; color:#8f9c94; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .nm-mailbar{
@@ -1427,7 +1610,7 @@ body[data-layout-hero="b"] .chip.on .chip-mini{ color:var(--bone); }
       <span class="mask-line"><span>ánh sáng và</span></span>
       <span class="mask-line"><span>dấu ấn NNAM.</span></span>
     </h1>
-    <p class="hero-sub body" data-rv="up">Không gian riêng của Hoàng Nhật Nam — nơi âm nhạc, thị giác sáng tạo và mọi điểm chạm kết nối cùng hiện diện trong màn đêm 3D.</p>
+    <p class="hero-sub body" data-rv="up">Góc nhỏ của Hoàng Nhật Nam — nơi gom đủ nhạc, sở thích và toàn bộ các kênh để bạn dễ tìm thấy mình.</p>
     <div class="hero-actions" data-rv="up">
       <button type="button" class="hero-btn hero-btn--primary" data-open-connect data-cursor>
         <span>Kết nối với Nam</span>
@@ -1464,22 +1647,22 @@ body[data-layout-hero="b"] .chip.on .chip-mini{ color:var(--bone); }
       <button type="button" class="nc-copy" data-copy-email="hnnammusic@gmail.com" data-cursor>Chép</button>
     </div>
     <div class="nc-socials">
-      <a href="https://www.youtube.com/@Nnamdz1406" target="_blank" rel="noopener" title="YouTube · @Nnamdz1406" aria-label="YouTube" data-cursor>
+      <a class="b-yt" href="https://www.youtube.com/@Nnamdz1406" target="_blank" rel="noopener" title="YouTube · @Nnamdz1406" aria-label="YouTube" data-cursor>
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
       </a>
-      <a href="https://facebook.com/namhoangdz.1406" target="_blank" rel="noopener" title="Facebook · namhoangdz.1406" aria-label="Facebook" data-cursor>
+      <a class="b-fb" href="https://facebook.com/namhoangdz.1406" target="_blank" rel="noopener" title="Facebook · namhoangdz.1406" aria-label="Facebook" data-cursor>
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8.8h3l.4-3.4h-3.4V7.6c0-1 .3-1.7 1.7-1.7H17V2.8c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.6H7v3.4h3V22h3.5z"/></svg>
       </a>
-      <a href="https://instagram.com/namhnht/" target="_blank" rel="noopener" title="Instagram · @namhnht" aria-label="Instagram" data-cursor>
+      <a class="b-ig" href="https://instagram.com/namhnht/" target="_blank" rel="noopener" title="Instagram · @namhnht" aria-label="Instagram" data-cursor>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
       </a>
-      <a href="https://tiktok.com/@nnambellvcl" target="_blank" rel="noopener" title="TikTok · @nnambellvcl" aria-label="TikTok" data-cursor>
+      <a class="b-tt" href="https://tiktok.com/@nnambellvcl" target="_blank" rel="noopener" title="TikTok · @nnambellvcl" aria-label="TikTok" data-cursor>
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.3 7.8a5.4 5.4 0 0 1-3.3-1.1v6.2a5.5 5.5 0 1 1-4.8-5.4v3a2.6 2.6 0 1 0 1.9 2.5V2h3a5.4 5.4 0 0 0 3.2 3v2.8z"/></svg>
       </a>
-      <a href="https://locket.cam/namhoang1406" target="_blank" rel="noopener" title="Locket · namhoang1406" aria-label="Locket" data-cursor>
+      <a class="b-lk" href="https://locket.cam/namhoang1406" target="_blank" rel="noopener" title="Locket · namhoang1406" aria-label="Locket" data-cursor>
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.2s-7.5-4.7-9.6-9C.7 8.7 2.8 4.8 6.8 4.8c2.2 0 3.9 1.2 5.2 2.8 1.3-1.6 3-2.8 5.2-2.8 4 0 6.1 3.9 4.4 7.4-2.1 4.3-9.6 9-9.6 9z"/></svg>
       </a>
-      <a href="mailto:hnnammusic@gmail.com" title="Gmail · hnnammusic@gmail.com" aria-label="Gmail" data-cursor>
+      <a class="b-gm" href="mailto:hnnammusic@gmail.com" title="Gmail · hnnammusic@gmail.com" aria-label="Gmail" data-cursor>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3.5 6l8.5 6.5L20.5 6"/></svg>
       </a>
     </div>
@@ -1524,16 +1707,15 @@ body[data-layout-hero="b"] .chip.on .chip-mini{ color:var(--bone); }
     <span class="k"><b>01</b> — Về Hoàng Nhật Nam</span><span class="rule"></span><span class="k jp">Hồ Sơ NNAM</span>
   </div>
   <div class="gate-grid">
-    <h2 class="display h-sec" data-rv="up">Trầm lắng vừa đủ, chỉn chu trong từng chi tiết.</h2>
+    <h2 class="display h-sec" data-rv="up">Chào, mình là Hoàng Nhật Nam.</h2>
     <div class="gate-copy">
-      <p class="lead" data-rv="up">Mình là Hoàng Nhật Nam (NNAM). Đây là góc nhỏ mang dấu ấn cá nhân trên internet —
-        nơi ánh trăng đêm, giai điệu êm tai và không gian 3D tương tác cùng nhau tạo nên một điểm dừng chân
-        đúng chất riêng, không ồn ào nhưng đủ để nhớ.</p>
-      <p class="body" data-rv="up">Từ âm nhạc, thiết kế hình ảnh cho đến việc mày mò công nghệ và ghi lại những
-        khoảnh khắc thường ngày, mình thích biến những điều giản dị trở nên có chiều sâu. Bạn có thể chạm vào
-        vầng trăng để đổi sắc thái cả không gian, hoặc kết nối trực tiếp với mình qua 6 kênh bên dưới.</p>
+      <p class="lead" data-rv="up">Gọi mình là Nam hay NNAM đều được. Mình mê nghe nhạc, thích làm mấy thứ liên quan
+        đến đồ họa, chỉnh sửa hình ảnh và hay ngồi tự vọc đủ trò công nghệ lúc rảnh.</p>
+      <p class="body" data-rv="up">Mình lập trang này chủ yếu để gom gọn mấy kênh đang dùng cho mọi người dễ tìm,
+        tiện thể thêm chút nhạc nền cho đỡ trống trải. Bạn cứ kéo xuống xem một vòng, thích thì bấm vào mặt trăng
+        đổi màu trời cho vui rồi qua nhắn với mình nhé.</p>
       <a class="arrowlink" href="#links" data-rv="fade" data-cursor>
-        <span>Đi tới các kênh của Nam</span>
+        <span>Xem 6 kênh của Nam</span>
         <span class="ar"><svg viewBox="0 0 14 14" fill="none"><path d="M3 11 11 3M5 3h6v6" stroke="#dfe7e0" stroke-width="1.3"/></svg></span>
       </a>
     </div>
@@ -1612,7 +1794,7 @@ body[data-layout-hero="b"] .chip.on .chip-mini{ color:var(--bone); }
     <span class="k"><b>03</b> — Dấu Ấn NNAM</span><span class="rule"></span><span class="k jp">Phong Cách</span>
   </div>
   <div class="cur-head">
-    <h2 class="display h-sec" data-rv="up">Năm mảnh ghép tạo nên thế giới của Nam.</h2>
+    <h2 class="display h-sec" data-rv="up">Vài thứ mình hay làm mỗi ngày.</h2>
     <p class="body-lg" data-rv="up">Không chỉ là vài đường dẫn mạng xã hội — đây là những sở thích, cảm hứng và
       năng lượng mình gửi gắm mỗi ngày.</p>
   </div>
@@ -1704,44 +1886,97 @@ body[data-layout-hero="b"] .chip.on .chip-mini{ color:var(--bone); }
     </div>
     <ul>
       <li>
-        <a class="social-card lg-surface" href="https://www.youtube.com/@Nnamdz1406" target="_blank" rel="noopener" data-cursor>
+        <a class="social-card lg-surface sc--yt" href="https://www.youtube.com/@Nnamdz1406" target="_blank" rel="noopener" data-cursor>
+          <span class="sc-rim" aria-hidden="true"></span>
+          <svg class="sc-decor" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <rect x="10" y="24" width="76" height="48" rx="14" stroke="currentColor" stroke-width="2"/>
+            <path d="M42 38l18 10-18 10V38z" fill="currentColor"/>
+            <path d="M18 14c18-6 42-6 60 0" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 5"/>
+          </svg>
           <span class="sc-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></span>
-          <span class="sc-info"><b>YouTube</b><span>@Nnamdz1406</span></span>
-          <svg class="sc-arrow" viewBox="0 0 14 14" fill="none" width="13" height="13"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.4"/></svg>
+          <span class="sc-info">
+            <span class="sc-head"><b>YouTube</b><span class="sc-tag">Video · Nhạc</span></span>
+            <span class="sc-handle">@Nnamdz1406</span>
+          </span>
+          <span class="sc-arrow" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" width="12" height="12"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.5"/></svg></span>
         </a>
       </li>
       <li>
-        <a class="social-card lg-surface" href="https://facebook.com/namhoangdz.1406" target="_blank" rel="noopener" data-cursor>
+        <a class="social-card lg-surface sc--fb" href="https://facebook.com/namhoangdz.1406" target="_blank" rel="noopener" data-cursor>
+          <span class="sc-rim" aria-hidden="true"></span>
+          <svg class="sc-decor" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <circle cx="52" cy="52" r="34" stroke="currentColor" stroke-width="2"/>
+            <circle cx="52" cy="52" r="24" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <path d="M56 84V56h8l1.2-10H56v-6c0-2.8 1-4.8 4.8-4.8H66V26.4c-1-.2-4-.4-7.4-.4-7.6 0-12.6 4.6-12.6 13v7h-8.6v10H46v28h10z" fill="currentColor" opacity=".75"/>
+          </svg>
           <span class="sc-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8.8h3l.4-3.4h-3.4V7.6c0-1 .3-1.7 1.7-1.7H17V2.8c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.6H7v3.4h3V22h3.5z"/></svg></span>
-          <span class="sc-info"><b>Facebook</b><span>namhoangdz.1406</span></span>
-          <svg class="sc-arrow" viewBox="0 0 14 14" fill="none" width="13" height="13"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.4"/></svg>
+          <span class="sc-info">
+            <span class="sc-head"><b>Facebook</b><span class="sc-tag">Cá nhân</span></span>
+            <span class="sc-handle">namhoangdz.1406</span>
+          </span>
+          <span class="sc-arrow" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" width="12" height="12"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.5"/></svg></span>
         </a>
       </li>
       <li>
-        <a class="social-card lg-surface" href="https://instagram.com/namhnht/" target="_blank" rel="noopener" data-cursor>
-          <span class="sc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
-          <span class="sc-info"><b>Instagram</b><span>@namhnht</span></span>
-          <svg class="sc-arrow" viewBox="0 0 14 14" fill="none" width="13" height="13"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.4"/></svg>
+        <a class="social-card lg-surface sc--ig" href="https://instagram.com/namhnht/" target="_blank" rel="noopener" data-cursor>
+          <span class="sc-rim" aria-hidden="true"></span>
+          <svg class="sc-decor" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <rect x="16" y="16" width="64" height="64" rx="18" stroke="currentColor" stroke-width="2"/>
+            <circle cx="48" cy="48" r="16" stroke="currentColor" stroke-width="2"/>
+            <circle cx="48" cy="48" r="8" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <circle cx="67" cy="29" r="3.5" fill="currentColor"/>
+          </svg>
+          <span class="sc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg></span>
+          <span class="sc-info">
+            <span class="sc-head"><b>Instagram</b><span class="sc-tag">Ảnh · Story</span></span>
+            <span class="sc-handle">@namhnht</span>
+          </span>
+          <span class="sc-arrow" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" width="12" height="12"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.5"/></svg></span>
         </a>
       </li>
       <li>
-        <a class="social-card lg-surface" href="https://tiktok.com/@nnambellvcl" target="_blank" rel="noopener" data-cursor>
+        <a class="social-card lg-surface sc--tt" href="https://tiktok.com/@nnambellvcl" target="_blank" rel="noopener" data-cursor>
+          <span class="sc-rim" aria-hidden="true"></span>
+          <svg class="sc-decor" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <path d="M64 34a16 16 0 0 1-10-3.5v20.5a16.5 16.5 0 1 1-14.5-16.3v9.2a7.5 7.5 0 1 0 5.5 7.2V16h9a16 16 0 0 0 10 9.5V34z" stroke="#25f4ee" stroke-width="2" transform="translate(-2,-1.5)"/>
+            <path d="M64 34a16 16 0 0 1-10-3.5v20.5a16.5 16.5 0 1 1-14.5-16.3v9.2a7.5 7.5 0 1 0 5.5 7.2V16h9a16 16 0 0 0 10 9.5V34z" stroke="#fe2c55" stroke-width="2" transform="translate(2,1.5)"/>
+          </svg>
           <span class="sc-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.3 7.8a5.4 5.4 0 0 1-3.3-1.1v6.2a5.5 5.5 0 1 1-4.8-5.4v3a2.6 2.6 0 1 0 1.9 2.5V2h3a5.4 5.4 0 0 0 3.2 3v2.8z"/></svg></span>
-          <span class="sc-info"><b>TikTok</b><span>@nnambellvcl</span></span>
-          <svg class="sc-arrow" viewBox="0 0 14 14" fill="none" width="13" height="13"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.4"/></svg>
+          <span class="sc-info">
+            <span class="sc-head"><b>TikTok</b><span class="sc-tag">Clip ngắn</span></span>
+            <span class="sc-handle">@nnambellvcl</span>
+          </span>
+          <span class="sc-arrow" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" width="12" height="12"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.5"/></svg></span>
         </a>
       </li>
       <li>
-        <a class="social-card lg-surface" href="https://locket.cam/namhoang1406" target="_blank" rel="noopener" data-cursor>
+        <a class="social-card lg-surface sc--lk" href="https://locket.cam/namhoang1406" target="_blank" rel="noopener" data-cursor>
+          <span class="sc-rim" aria-hidden="true"></span>
+          <svg class="sc-decor" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <rect x="14" y="14" width="68" height="68" rx="22" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 5"/>
+            <path d="M48 72s-19-11.8-24.2-22.8C19.6 40.4 25 30.5 35 30.5c5.5 0 9.8 3 13 7 3.2-4 7.5-7 13-7 10 0 15.4 9.9 11.2 18.7C67 60.2 48 72 48 72z" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity=".28"/>
+          </svg>
           <span class="sc-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.2s-7.5-4.7-9.6-9C.7 8.7 2.8 4.8 6.8 4.8c2.2 0 3.9 1.2 5.2 2.8 1.3-1.6 3-2.8 5.2-2.8 4 0 6.1 3.9 4.4 7.4-2.1 4.3-9.6 9-9.6 9z"/></svg></span>
-          <span class="sc-info"><b>Locket</b><span>namhoang1406</span></span>
-          <svg class="sc-arrow" viewBox="0 0 14 14" fill="none" width="13" height="13"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.4"/></svg>
+          <span class="sc-info">
+            <span class="sc-head"><b>Locket</b><span class="sc-tag">Mỗi ngày</span></span>
+            <span class="sc-handle">namhoang1406</span>
+          </span>
+          <span class="sc-arrow" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" width="12" height="12"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.5"/></svg></span>
         </a>
       </li>
       <li class="is-mail">
-        <a class="social-card lg-surface" href="mailto:hnnammusic@gmail.com" data-cursor>
-          <span class="sc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3.5 6l8.5 6.5L20.5 6"/></svg></span>
-          <span class="sc-info"><b>Gmail Liên Hệ</b><span>hnnammusic@gmail.com</span></span>
+        <a class="social-card lg-surface sc--gm" href="mailto:hnnammusic@gmail.com" data-cursor>
+          <span class="sc-rim" aria-hidden="true"></span>
+          <svg class="sc-decor" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <rect x="12" y="22" width="72" height="52" rx="10" stroke="currentColor" stroke-width="2"/>
+            <path d="M16 28l32 24 32-24" stroke="currentColor" stroke-width="2"/>
+            <path d="M16 68l22-18M80 68L58 50" stroke="currentColor" stroke-width="1.4" opacity=".6"/>
+          </svg>
+          <span class="sc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3.5 6l8.5 6.5L20.5 6"/></svg></span>
+          <span class="sc-info">
+            <span class="sc-head"><b>Gmail</b><span class="sc-tag">Liên hệ</span></span>
+            <span class="sc-handle">hnnammusic@gmail.com</span>
+          </span>
         </a>
         <button type="button" class="sc-copy-pill" data-copy-email="hnnammusic@gmail.com" data-cursor>Chép</button>
       </li>
@@ -1753,7 +1988,7 @@ body[data-layout-hero="b"] .chip.on .chip-mini{ color:var(--bone); }
         <circle cx="22" cy="25" r="8.6" fill="var(--vermilion, #e0231c)" fill-opacity=".92"/>
         <path d="M5 13h34M9 18.4h26M22 8.5v27" stroke="#dfe7e0" stroke-width="1.5"/>
       </svg>
-      <p>Không gian cá nhân 3D của Hoàng Nhật Nam (NNAM). Dựng trực tiếp bằng WebGL · Three.js, kết hợp nhạc nền phản hồi ánh sáng và 4 sắc thái đêm tương tác.</p>
+      <p>Mình là Hoàng Nhật Nam (NNAM) — yêu âm nhạc, thích thiết kế và hay tự tay mày mò mấy thứ công nghệ hay ho. Ghé chơi, nghe vài giai điệu rồi kết bạn với mình qua các kênh bên trên nhé.</p>
     </div>
     <div><h4>Điều hướng</h4><ul>
       <li><a href="#top" data-cursor>Màn hình chính</a></li>
@@ -5460,27 +5695,27 @@ else addEventListener('DOMContentLoaded', boot);
         </button>
       </div>
       <div class="nm-grid">
-        <a href="https://www.youtube.com/@Nnamdz1406" target="_blank" rel="noopener" data-cursor>
+        <a class="m-yt" href="https://www.youtube.com/@Nnamdz1406" target="_blank" rel="noopener" data-cursor>
           <span class="sc-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></span>
           <span><b>YouTube</b><span>@Nnamdz1406</span></span>
         </a>
-        <a href="https://facebook.com/namhoangdz.1406" target="_blank" rel="noopener" data-cursor>
+        <a class="m-fb" href="https://facebook.com/namhoangdz.1406" target="_blank" rel="noopener" data-cursor>
           <span class="sc-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8.8h3l.4-3.4h-3.4V7.6c0-1 .3-1.7 1.7-1.7H17V2.8c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.6H7v3.4h3V22h3.5z"/></svg></span>
           <span><b>Facebook</b><span>namhoangdz.1406</span></span>
         </a>
-        <a href="https://instagram.com/namhnht/" target="_blank" rel="noopener" data-cursor>
+        <a class="m-ig" href="https://instagram.com/namhnht/" target="_blank" rel="noopener" data-cursor>
           <span class="sc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
           <span><b>Instagram</b><span>@namhnht</span></span>
         </a>
-        <a href="https://tiktok.com/@nnambellvcl" target="_blank" rel="noopener" data-cursor>
+        <a class="m-tt" href="https://tiktok.com/@nnambellvcl" target="_blank" rel="noopener" data-cursor>
           <span class="sc-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.3 7.8a5.4 5.4 0 0 1-3.3-1.1v6.2a5.5 5.5 0 1 1-4.8-5.4v3a2.6 2.6 0 1 0 1.9 2.5V2h3a5.4 5.4 0 0 0 3.2 3v2.8z"/></svg></span>
           <span><b>TikTok</b><span>@nnambellvcl</span></span>
         </a>
-        <a href="https://locket.cam/namhoang1406" target="_blank" rel="noopener" data-cursor>
+        <a class="m-lk" href="https://locket.cam/namhoang1406" target="_blank" rel="noopener" data-cursor>
           <span class="sc-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.2s-7.5-4.7-9.6-9C.7 8.7 2.8 4.8 6.8 4.8c2.2 0 3.9 1.2 5.2 2.8 1.3-1.6 3-2.8 5.2-2.8 4 0 6.1 3.9 4.4 7.4-2.1 4.3-9.6 9-9.6 9z"/></svg></span>
           <span><b>Locket</b><span>namhoang1406</span></span>
         </a>
-        <a href="mailto:hnnammusic@gmail.com" data-cursor>
+        <a class="m-gm" href="mailto:hnnammusic@gmail.com" data-cursor>
           <span class="sc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3.5 6l8.5 6.5L20.5 6"/></svg></span>
           <span><b>Gmail</b><span>hnnammusic@gmail.com</span></span>
         </a>

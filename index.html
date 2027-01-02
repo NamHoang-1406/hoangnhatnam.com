@@ -30,11 +30,6 @@ SOFTWARE.
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NNAM — Hoàng Nhật Nam · Không gian cá nhân</title>
 <meta name="description" content="Không gian cá nhân 3D của Hoàng Nhật Nam (NNAM) — âm nhạc, thị giác, dấu ấn cá nhân và 6 kênh kết nối chính thức.">
-<meta name="theme-color" content="#05070a">
-<meta property="og:type" content="website">
-<meta property="og:title" content="NNAM — Hoàng Nhật Nam">
-<meta property="og:description" content="Không gian cá nhân 3D · Âm nhạc, thị giác và 6 kênh chính thức.">
-<meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305070a'/%3E%3Ccircle cx='16' cy='17' r='8' fill='%23e0231c'/%3E%3Crect x='4' y='8' width='24' height='2.6' fill='%23dfe7e0'/%3E%3Crect x='7' y='13' width='18' height='2' fill='%23dfe7e0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6770,20 +6765,7 @@ else addEventListener('DOMContentLoaded', boot);
       ch.addEventListener("click", () => {
         const sel = ch.getAttribute("data-jump");
         const target = sel && document.querySelector(sel);
-        if (target) {
-          const top = target.getBoundingClientRect().top + scrollY - 40;
-          scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? "auto" : "smooth" });
-        }
-      });
-    });
-    document.querySelectorAll(".les").forEach(row => {
-      row.tabIndex = 0;
-      row.setAttribute("role", "button");
-      row.addEventListener("keydown", e => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          row.click();
-        }
+        if (target) scrollTo({ top: Math.max(0, target.offsetTop - 40), behavior: reduceMotion ? "auto" : "smooth" });
       });
     });
     document.querySelectorAll(".les[data-href]").forEach(row => {
@@ -6799,59 +6781,24 @@ else addEventListener('DOMContentLoaded', boot);
     const guideClose = document.getElementById("guide-close");
     const guideBtn = document.getElementById("guide-toggle-btn");
 
-    let dialogReturnFocus = null;
-    const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    function focusFirstIn(modal) {
-      const f = modal.querySelector(FOCUSABLE);
-      if (f) setTimeout(() => f.focus({ preventScroll: true }), 40);
-    }
-    function restoreFocus() {
-      const el = dialogReturnFocus;
-      dialogReturnFocus = null;
-      if (el && typeof el.focus === "function" && document.contains(el)) {
-        el.focus({ preventScroll: true });
-      }
-    }
     function setConnectModal(open) {
       if (!connectModal) return;
-      if (open) {
-        if (!connectModal.classList.contains("open")) dialogReturnFocus = document.activeElement;
-        setGuideModal(false);
-      }
+      if (open) setGuideModal(false);
       connectModal.classList.toggle("open", open);
       connectModal.setAttribute("aria-hidden", String(!open));
-      if (open) { playSfx("chime"); focusFirstIn(connectModal); }
-      else if (!(guideModal && guideModal.classList.contains("open"))) restoreFocus();
+      if (open) playSfx("chime");
     }
     function setGuideModal(open) {
       if (!guideModal) return;
-      if (open) {
-        if (!guideModal.classList.contains("open")) dialogReturnFocus = document.activeElement;
-        setConnectModal(false);
-      }
+      if (open) setConnectModal(false);
       guideModal.classList.toggle("open", open);
       guideModal.setAttribute("aria-hidden", String(!open));
       if (guideBtn) {
         guideBtn.classList.toggle("on", open);
         guideBtn.setAttribute("aria-pressed", String(open));
       }
-      if (open) { playSfx("chime"); focusFirstIn(guideModal); }
-      else if (!(connectModal && connectModal.classList.contains("open"))) restoreFocus();
+      if (open) playSfx("chime");
     }
-    addEventListener("keydown", e => {
-      if (e.key !== "Tab") return;
-      const m = connectModal && connectModal.classList.contains("open") ? connectModal
-              : guideModal && guideModal.classList.contains("open") ? guideModal : null;
-      if (!m) return;
-      const f = Array.from(m.querySelectorAll(FOCUSABLE));
-      if (!f.length) return;
-      const first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && (document.activeElement === first || !m.contains(document.activeElement))) {
-        e.preventDefault(); last.focus();
-      } else if (!e.shiftKey && (document.activeElement === last || !m.contains(document.activeElement))) {
-        e.preventDefault(); first.focus();
-      }
-    });
 
     document.querySelectorAll("[data-open-connect]").forEach(b => {
       b.addEventListener("click", e => { e.preventDefault(); setConnectModal(true); });
@@ -7060,14 +7007,7 @@ else addEventListener('DOMContentLoaded', boot);
     const btn = document.getElementById("music-toggle-btn");
     const label = document.getElementById("music-label");
     const eqBars = btn ? Array.from(btn.querySelectorAll(".music-eq i")) : [];
-    if (bgm) {
-      bgm.volume = 0.55;
-      bgm.addEventListener("error", () => {
-        if (btn) { btn.disabled = true; btn.classList.remove("on"); }
-        if (label) label.textContent = "Nhạc: Lỗi";
-        showToast("Không tải được bgm.m4a · Kiểm tra file nằm cạnh index.html");
-      });
-    }
+    if (bgm) bgm.volume = 0.55;
 
     const audioState = { bass: 0, level: 0, playing: false };
     window.__nnamAudio = audioState;
@@ -7173,11 +7113,7 @@ else addEventListener('DOMContentLoaded', boot);
       if (!bgm) return;
       initAnalyser();
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-      bgm.play().catch(err => {
-        if (!bgm.error && err && err.name === "NotAllowedError") {
-          showToast("Trình duyệt chặn phát nhạc · Bấm lại nút Nhạc");
-        }
-      });
+      bgm.play().catch(() => {});
     }
     if (btn) {
       btn.addEventListener("click", () => {
@@ -7211,7 +7147,7 @@ else addEventListener('DOMContentLoaded', boot);
     if (musicExpand) {
       musicExpand.addEventListener("click", e => {
         e.stopPropagation();
-        if (musicDock) setDrawer(!musicDock.classList.contains("expanded"));
+        setDrawer(!musicDock.classList.contains("expanded"));
       });
     }
     if (bgm) {
@@ -7696,5 +7632,219 @@ else addEventListener('DOMContentLoaded', boot);
     }
   })();
 </script>
+
+<style id="nnam-premium-pointer-style">
+  /* NNAM / Premium pointer layer — independent from the existing WebGL scene. */
+  @media (hover:hover) and (pointer:fine) {
+    html, body, a, button { cursor: none !important; }
+    #nnam-pointer-fx {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 64; pointer-events: none; overflow: hidden;
+    }
+    #cursor {
+      will-change: transform, width, height, opacity;
+      transform-origin: 50% 50%;
+      transition:
+        width .32s cubic-bezier(.2,.8,.2,1),
+        height .32s cubic-bezier(.2,.8,.2,1),
+        border-color .32s ease,
+        background .32s ease,
+        opacity .25s ease,
+        filter .32s ease;
+    }
+    #cursor.act {
+      filter: drop-shadow(0 0 10px rgba(224,65,48,.3));
+    }
+    [data-cursor] {
+      --nnam-mx: 0px; --nnam-my: 0px;
+      translate: var(--nnam-mx) var(--nnam-my);
+      transition: translate .42s cubic-bezier(.16,1,.3,1);
+      will-change: translate;
+    }
+    [data-cursor].nnam-magnetic-active { transition-duration: .12s; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #nnam-pointer-fx { display:none !important; }
+    [data-cursor] { translate:none !important; }
+  }
+</style>
+<script id="nnam-premium-pointer">
+(() => {
+  'use strict';
+  const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!fine || reduced) return;
+
+  const old = document.getElementById('nnam-pointer-fx');
+  if (old) old.remove();
+
+  const canvas = document.createElement('canvas');
+  canvas.id = 'nnam-pointer-fx';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d', { alpha: true });
+  if (!ctx) return;
+
+  let w = 0, h = 0, dpr = 1;
+  const resize = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+
+  const cursor = document.getElementById('cursor');
+  const pointer = { x:w/2, y:h/2, px:w/2, py:h/2, vx:0, vy:0, speed:0, active:false };
+  const rings = [];
+  const sparks = [];
+  let raf = 0, last = performance.now(), lastTrail = 0;
+
+  const clamp = (v,a,b) => Math.max(a, Math.min(b,v));
+  const easeOut = t => 1 - Math.pow(1-t, 3);
+
+  function addRipple(x,y,pressure=1) {
+    const now = performance.now();
+    rings.push(
+      {x,y,start:now,life:1050,r:4,max:clamp(82+pressure*20,82,142),a:.48,width:1.35,color:'218,231,225',phase:0},
+      {x,y,start:now+85,life:970,r:3,max:clamp(62+pressure*15,62,112),a:.30,width:1.05,color:'231,77,57',phase:1},
+      {x,y,start:now+175,life:850,r:2,max:clamp(42+pressure*12,42,88),a:.20,width:.8,color:'218,231,225',phase:2}
+    );
+    for (let i=0;i<7;i++) {
+      const a = Math.random()*Math.PI*2, s = 0.45+Math.random()*1.4;
+      sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,r:.8+Math.random()*1.2});
+    }
+    if (rings.length > 45) rings.splice(0, rings.length-45);
+    if (sparks.length > 90) sparks.splice(0, sparks.length-90);
+    wake();
+  }
+
+  function wake() { if (!raf) { last=performance.now(); raf=requestAnimationFrame(frame); } }
+
+  function frame(now) {
+    const dt = Math.min(.04, (now-last)/1000);
+    last = now;
+    ctx.clearRect(0,0,w,h);
+
+    // Smooth inertial cursor aura, with velocity-based stretch.
+    const k = 1-Math.exp(-13*dt);
+    pointer.px += (pointer.x-pointer.px)*k;
+    pointer.py += (pointer.y-pointer.py)*k;
+    pointer.vx *= Math.exp(-7*dt); pointer.vy *= Math.exp(-7*dt);
+    pointer.speed = Math.hypot(pointer.vx,pointer.vy);
+    if (pointer.active) {
+      const radius = 104 + clamp(pointer.speed*1.5,0,34);
+      const glow = ctx.createRadialGradient(pointer.px,pointer.py,0,pointer.px,pointer.py,radius);
+      glow.addColorStop(0,'rgba(231,239,233,.055)');
+      glow.addColorStop(.32,'rgba(224,64,48,.038)');
+      glow.addColorStop(1,'rgba(224,64,48,0)');
+      ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(pointer.px,pointer.py,radius,0,Math.PI*2); ctx.fill();
+    }
+
+    for (let i=rings.length-1;i>=0;i--) {
+      const r=rings[i], elapsed=now-r.start;
+      if (elapsed<0) continue;
+      const t=elapsed/r.life;
+      if (t>=1) { rings.splice(i,1); continue; }
+      const e=easeOut(t), rad=r.r+(r.max-r.r)*e;
+      const fade=Math.pow(1-t,1.55);
+      // Slightly irregular edge gives the ring a fluid, less mechanical profile.
+      ctx.beginPath();
+      for(let j=0;j<=96;j++) {
+        const a=j/96*Math.PI*2;
+        const wobble=1+Math.sin(a*5+r.phase)*.009+Math.sin(a*9-r.phase)*.004;
+        const rr=rad*wobble;
+        const x=r.x+Math.cos(a)*rr, y=r.y+Math.sin(a)*rr*.91;
+        if(j===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle=`rgba(${r.color},${(r.a*fade).toFixed(3)})`;
+      ctx.lineWidth=Math.max(.35,r.width*(1-t*.55));
+      ctx.shadowBlur=10*fade;
+      ctx.shadowColor=`rgba(${r.color},${(.22*fade).toFixed(3)})`;
+      ctx.stroke();
+      ctx.shadowBlur=0;
+      // Faint inner highlight travels with the expanding water edge.
+      ctx.beginPath(); ctx.arc(r.x-rad*.12,r.y-rad*.12,Math.max(1,rad*.13),-.8,.5);
+      ctx.strokeStyle=`rgba(244,246,239,${(.045*fade).toFixed(3)})`;
+      ctx.lineWidth=.7; ctx.stroke();
+    }
+
+    for(let i=sparks.length-1;i>=0;i--) {
+      const p=sparks[i];
+      p.x+=p.vx*dt*60; p.y+=p.vy*dt*60;
+      p.vx*=Math.pow(.965,dt*60); p.vy*=Math.pow(.965,dt*60);
+      p.life-=dt*1.25;
+      if(p.life<=0){sparks.splice(i,1);continue;}
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(235,222,204,${(p.life*.55).toFixed(3)})`;ctx.fill();
+    }
+
+    const moving=Math.hypot(pointer.x-pointer.px,pointer.y-pointer.py)>.18;
+    if(rings.length || sparks.length || (pointer.active && moving)) raf=requestAnimationFrame(frame);
+    else raf=0;
+  }
+
+  window.addEventListener('pointermove', e => {
+    const dx=e.clientX-pointer.x, dy=e.clientY-pointer.y;
+    pointer.vx=dx; pointer.vy=dy;
+    pointer.x=e.clientX; pointer.y=e.clientY; pointer.active=true;
+    if(cursor) {
+      // Keep the original cursor system, adding a velocity-reactive visual class.
+      cursor.style.setProperty('--nnam-speed', String(clamp(Math.hypot(dx,dy)/24,0,1)));
+      cursor.style.setProperty('--nnam-angle', (Math.atan2(dy,dx)*180/Math.PI)+'deg');
+    }
+
+    // Sparse wake glints, only while moving with intent.
+    const now=performance.now();
+    if(Math.hypot(dx,dy)>8 && now-lastTrail>32) {
+      lastTrail=now;
+      const a=Math.atan2(dy,dx);
+      sparks.push({x:e.clientX-Math.cos(a)*5,y:e.clientY-Math.sin(a)*5,
+        vx:-Math.cos(a)*.22,vy:-Math.sin(a)*.22,life:.48,r:.7+Math.random()*.7});
+      wake();
+    }
+  }, {passive:true});
+
+  window.addEventListener('pointerdown', e => {
+    if(e.button!==0 && e.pointerType==='mouse') return;
+    addRipple(e.clientX,e.clientY, e.pressure || 1);
+    if(cursor) cursor.classList.add('down');
+  }, {passive:true});
+  window.addEventListener('pointerup',()=>cursor&&cursor.classList.remove('down'),{passive:true});
+  window.addEventListener('blur',()=>{pointer.active=false;cursor&&cursor.classList.remove('down');},{passive:true});
+  document.addEventListener('mouseleave',()=>{pointer.active=false;},{passive:true});
+
+  // Soft magnetic response. Use the independent CSS translate property so existing
+  // transform animations and layout transitions remain untouched.
+  const magnets=[...document.querySelectorAll('[data-cursor]')];
+  magnets.forEach(el=>{
+    if(el.closest('#pre')) return;
+    el.addEventListener('pointermove',e=>{
+      const r=el.getBoundingClientRect();
+      const dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
+      const strength=el.matches('button,.nav-burger')? .16 : .10;
+      el.style.setProperty('--nnam-mx',clamp(dx*strength,-9,9).toFixed(1)+'px');
+      el.style.setProperty('--nnam-my',clamp(dy*strength,-7,7).toFixed(1)+'px');
+      el.classList.add('nnam-magnetic-active');
+    },{passive:true});
+    const reset=()=>{
+      el.style.setProperty('--nnam-mx','0px');el.style.setProperty('--nnam-my','0px');
+      el.classList.remove('nnam-magnetic-active');
+    };
+    el.addEventListener('pointerleave',reset,{passive:true});
+    el.addEventListener('blur',reset,{passive:true});
+  });
+
+  // Stop all effects on hidden tabs to avoid unnecessary work.
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){raf&&cancelAnimationFrame(raf);raf=0;pointer.active=false;}
+  });
+})();
+</script>
+
 </body>
 </html>

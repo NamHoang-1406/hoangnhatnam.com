@@ -130,34 +130,21 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 
 /* ============================================================= preloader */
 #pre{
-  position:fixed; inset:0; z-index:100; background:transparent;
+  position:fixed; inset:0; z-index:100; background:#05070a;
   display:flex; align-items:center; justify-content:center;
-  transition:visibility 0s linear 1.05s;
+  transition:opacity .52s var(--ease), visibility 0s linear .54s;
 }
-#pre.done{ visibility:hidden; pointer-events:none; }
-.pre-door{
-  position:absolute; top:0; bottom:0; width:50.5%; background:#05070a; z-index:0;
-  transition:transform .96s cubic-bezier(.76,0,.24,1);
-  will-change:transform;
+#pre::before{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(52% 48% at 50% 48%, rgba(224,35,28,.075), rgba(5,7,10,0) 70%);
 }
-.pre-door--l{ left:0; border-right:1px solid rgba(224,35,28,.28); }
-.pre-door--r{ right:0; border-left:1px solid rgba(224,35,28,.28); }
-.pre-seam{
-  position:absolute; left:50%; top:0; bottom:0; width:2px; margin-left:-1px; z-index:1;
-  background:linear-gradient(180deg, transparent 0%, var(--vermilion) 26%, #ffd6c4 50%, var(--vermilion) 74%, transparent 100%);
-  box-shadow:0 0 22px 2px rgba(224,35,28,.75);
-  transform:scaleY(0); opacity:0; pointer-events:none;
-  transition:transform .42s cubic-bezier(.16,1,.3,1), opacity .55s var(--ease);
-}
-#pre.igniting .pre-seam{ transform:scaleY(1); opacity:1; }
-#pre.done .pre-seam{ opacity:0; }
-#pre.done .pre-door--l{ transform:translate3d(-102%,0,0); }
-#pre.done .pre-door--r{ transform:translate3d(102%,0,0); }
+#pre.done{ opacity:0; visibility:hidden; pointer-events:none; }
 .pre-in{
   position:relative; z-index:2; width:min(440px,80vw); text-align:center;
-  transition:opacity .32s var(--ease), transform .42s var(--ease-out);
+  transition:opacity .38s var(--ease), transform .58s var(--ease-out);
 }
-#pre.done .pre-in{ opacity:0; transform:scale(.96); pointer-events:none; }
+#pre.igniting .pre-in,
+#pre.done .pre-in{ opacity:0; transform:scale(1.035); pointer-events:none; }
 .pre-mark{ margin:0 auto 26px; width:44px; height:44px; opacity:.9; }
 .pre-mark svg{ width:100%; height:100%; display:block; }
 .pre-jp{ font-size:12px; letter-spacing:.5em; color:var(--bone-dim); margin-bottom:20px; }
@@ -511,28 +498,28 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 .rail button:hover i{ width:22px; background:var(--bone-dim); }
 
 /* ============================================================= cursor */
-.cur-dot{ position:fixed; z-index:80; top:0; left:0; width:38px; height:38px; margin:-19px 0 0 -19px;
-  border:1.25px solid rgba(255,112,82,.58); border-radius:50%; pointer-events:none;
-  box-shadow:0 0 22px -2px rgba(224,35,28,.45), inset 0 0 12px rgba(255,90,60,.16);
-  transition:width .32s var(--ease-out), height .32s var(--ease-out), margin .32s var(--ease-out),
+.cur-dot{ position:fixed; z-index:80; top:0; left:0; width:34px; height:34px; margin:-17px 0 0 -17px;
+  border:1px solid rgba(223,231,224,.38); border-radius:50%; pointer-events:none;
+  box-shadow:0 0 18px -6px rgba(223,231,224,.22);
+  transition:width .36s var(--ease-out), height .36s var(--ease-out), margin .36s var(--ease-out),
              background .32s, border-color .32s, box-shadow .32s, opacity .3s; opacity:0; }
 .cur-dot::before{
-  content:''; position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px 0 0 -3px;
-  border-radius:50%; background:#ffd8c8;
-  box-shadow:0 0 10px 2px rgba(224,35,28,.9);
-  transition:transform .25s var(--ease-out), background .25s;
+  content:''; position:absolute; left:50%; top:50%; width:4.5px; height:4.5px; margin:-2.25px 0 0 -2.25px;
+  border-radius:50%; background:var(--vermilion);
+  box-shadow:0 0 8px rgba(224,35,28,.75);
+  transition:transform .28s var(--ease-out), background .28s;
 }
 .cur-dot.act{
-  width:68px; height:68px; margin:-34px 0 0 -34px;
-  background:rgba(224,35,28,.09); border-color:rgba(255,148,118,.82);
-  box-shadow:0 0 32px -2px rgba(224,35,28,.55), inset 0 0 18px rgba(255,110,72,.20);
+  width:56px; height:56px; margin:-28px 0 0 -28px;
+  background:rgba(223,231,224,.045); border-color:rgba(255,134,104,.62);
+  box-shadow:0 0 24px -6px rgba(224,35,28,.36);
 }
-.cur-dot.act::before{ transform:scale(1.35); background:#fff; }
+.cur-dot.act::before{ transform:scale(1.15); background:#ff7b5c; }
 .cur-dot.down{
-  width:28px; height:28px; margin:-14px 0 0 -14px;
-  border-color:#ffd8c8;
+  width:26px; height:26px; margin:-13px 0 0 -13px;
+  border-color:rgba(255,196,178,.72);
 }
-.cur-dot.has-tag{ border-color:var(--vermilion); box-shadow:0 0 28px rgba(224,35,28,.65); }
+.cur-dot.has-tag{ border-color:rgba(224,35,28,.78); box-shadow:0 0 20px -4px rgba(224,35,28,.45); }
 .cur-tag{
   position:absolute; left:calc(100% + 10px); top:50%; transform:translateY(-50%);
   white-space:nowrap; font-size:9px; font-weight:500; letter-spacing:.2em; text-transform:uppercase;
@@ -1866,9 +1853,6 @@ body.zen-mode .zen-bar{ transform:none; }
 
 <!-- ============================================================ preloader -->
 <div id="pre">
-  <div class="pre-door pre-door--l" aria-hidden="true"></div>
-  <div class="pre-door pre-door--r" aria-hidden="true"></div>
-  <div class="pre-seam" aria-hidden="true"></div>
   <div class="pre-in">
     <div class="pre-mark">
       <svg viewBox="0 0 44 44" fill="none" aria-hidden="true">
@@ -5085,7 +5069,7 @@ function buildLights() {
 
   /* Live 3D Cursor Torch Light (desktop only — illuminates Torii wood, stone & wet court) */
   if (!COARSE) {
-    const curL = new THREE.PointLight(0xff5a2e, 0, 26, 1.7);
+    const curL = new THREE.PointLight(0xff845c, 0, 22, 1.8);
     curL.position.set(0, 3.2, 2.0);
     scene.add(curL);
     WORLD.cursorLight = curL;
@@ -5217,6 +5201,7 @@ function initPost() {
       uVig: { value: 1 }, uExp: { value: .63 }, uFade: { value: 1 }, uSat: { value: 1.06 },
       uAna: { value: LOW ? .55 : .95 },
       uInkAmt: { value: 0.0 }, uInkSplit: { value: 1.05 },
+      uVeil: { value: 0.0 },
       uShock: { value: new THREE.Vector4(0.5, 0.5, 0.0, 0.0) },
       uSlash0: { value: new THREE.Vector2(0.18, 0.22) },
       uSlash1: { value: new THREE.Vector2(0.82, 0.78) },
@@ -5226,7 +5211,7 @@ function initPost() {
     fragmentShader:
       'uniform sampler2D tS; uniform sampler2D tB; uniform vec2 uRes;\n' +
       'uniform float uT, uBloom, uCA, uGrain, uVig, uExp, uFade, uSat, uAna;\n' +
-      'uniform float uInkAmt, uInkSplit, uSlashT;\n' +
+      'uniform float uInkAmt, uInkSplit, uVeil, uSlashT;\n' +
       'uniform vec4 uShock;\n' +
       'uniform vec2 uSlash0, uSlash1;\n' +
       'varying vec2 vUv;\n' +
@@ -5247,23 +5232,25 @@ function initPost() {
       '  float dist = length(diff);\n' +
       '  float side = dot(pa, nrm) >= 0.0 ? 1.0 : -1.0;\n' +
       '  float env = sin(clamp(uSlashT, 0.0, 1.0) * 3.14159265);\n' +
-      '  float reach = 1.0 - smoothstep(0.0, 0.40, dist);\n' +
-      '  uv += (dir / vec2(asp, 1.0)) * (side * env * 0.024 * reach);\n' +
-      '  slashCore = (1.0 - smoothstep(0.0, 0.0055, dist)) * env;\n' +
-      '  slashAura = (1.0 - smoothstep(0.0, 0.052, dist)) * env;\n' +
+      '  float reach = 1.0 - smoothstep(0.0, 0.36, dist);\n' +
+      '  uv += (dir / vec2(asp, 1.0)) * (side * env * 0.020 * reach);\n' +
+      '  slashCore = (1.0 - smoothstep(0.0, 0.0045, dist)) * env;\n' +
+      '  slashAura = (1.0 - smoothstep(0.0, 0.044, dist)) * env;\n' +
       ' }\n' +
       ' float shockGlow = 0.0;\n' +
-      ' if(uShock.w > 0.004){\n' +
+      ' if(uShock.w > 0.003){\n' +
       '  vec2 sd = (uv - uShock.xy) * vec2(asp, 1.0);\n' +
       '  float sr = length(sd);\n' +
-      '  float band = 1.0 - smoothstep(0.0, 0.072, abs(sr - uShock.z));\n' +
+      '  float dr = sr - uShock.z;\n' +
+      '  float envR = 1.0 - smoothstep(0.0, 0.088, abs(dr));\n' +
+      '  float wave = sin(dr * 58.0) * envR;\n' +
       '  vec2 sdir = sd / max(sr, 0.0001);\n' +
-      '  uv -= (sdir / vec2(asp, 1.0)) * (band * uShock.w * 0.019);\n' +
-      '  shockGlow = band * uShock.w * 0.22;\n' +
+      '  uv -= (sdir / vec2(asp, 1.0)) * (wave * uShock.w * 0.0052);\n' +
+      '  shockGlow = (1.0 - smoothstep(0.0, 0.036, abs(dr))) * uShock.w * 0.075;\n' +
       ' }\n' +
       ' uv = clamp(uv, 0.001, 0.999);\n' +
       ' vec2 d = uv - 0.5; float r2 = dot(d,d);\n' +
-      ' float ca = (uCA + slashAura * 3.2) * (0.30 + r2*2.6) * 0.0013;\n' +
+      ' float ca = (uCA + slashAura * 2.6) * (0.30 + r2*2.6) * 0.0013;\n' +
       ' vec3 c;\n' +
       ' c.r = texture2D(tS, clamp(uv + d*ca, 0.001, 0.999)).r;\n' +
       ' c.g = texture2D(tS, uv).g;\n' +
@@ -5311,10 +5298,26 @@ function initPost() {
       '  e += vec3(0.95, 0.22, 0.16) * (seam * 0.45 * uInkAmt);\n' +
       ' }\n' +
       ' if(shockGlow > 0.001){\n' +
-      '  e += vec3(0.96, 0.34, 0.26) * shockGlow;\n' +
+      '  e += vec3(0.84, 0.90, 0.92) * shockGlow;\n' +
       ' }\n' +
       ' if(slashAura > 0.001){\n' +
-      '  e += vec3(0.94, 0.16, 0.12) * (slashAura * 0.52) + vec3(1.0, 0.92, 0.86) * (slashCore * 1.15);\n' +
+      '  e += vec3(0.94, 0.16, 0.12) * (slashAura * 0.46) + vec3(1.0, 0.92, 0.86) * (slashCore * 1.05);\n' +
+      ' }\n' +
+      ' if(uVeil < 0.998){\n' +
+      '  vec2 vp = (vUv - vec2(0.5, 0.50)) * vec2(asp, 1.0);\n' +
+      '  float vr = length(vp);\n' +
+      '  float va = atan(vp.y, vp.x);\n' +
+      '  float inkOrg = (sin(va * 5.0 + uT * 0.9) * 0.018 + cos(va * 9.0 - uT * 0.6) * 0.010) * (1.0 - uVeil);\n' +
+      '  float maxR = length(vec2(asp * 0.5, 0.5)) + 0.24;\n' +
+      '  float openR = uVeil * maxR + inkOrg;\n' +
+      '  float feather = mix(0.06, 0.22, uVeil);\n' +
+      '  float iris = 1.0 - smoothstep(openR - feather, openR + 0.02, vr);\n' +
+      '  float rimFade = smoothstep(0.02, 0.18, uVeil) * (1.0 - smoothstep(0.68, 0.99, uVeil));\n' +
+      '  float corona = (1.0 - smoothstep(0.0, 0.028, abs(vr - openR))) * rimFade;\n' +
+      '  float coreRim = (1.0 - smoothstep(0.0, 0.0055, abs(vr - openR))) * rimFade;\n' +
+      '  vec3 voidCol = vec3(0.0196, 0.0275, 0.0392);\n' +
+      '  e = mix(voidCol, e, iris);\n' +
+      '  e += vec3(0.88, 0.16, 0.12) * (corona * 0.55) + vec3(1.0, 0.86, 0.78) * (coreRim * 0.42);\n' +
       ' }\n' +
       ' gl_FragColor = vec4( clamp(e, 0.0, 1.0), 1.0 );\n' +
       '}'
@@ -5356,6 +5359,7 @@ const FX = {
   caPulse: 0, eclipse: 0, antiGrav: 0, antiGravTimer: 0,
   windX: 0, lastMx: 0, fovNow: 36, pointerActive: false,
   inkAmt: 0, tInkAmt: 0, inkSplit: 1.04, tInkSplit: 1.04,
+  veil: 0,
   shockX: 0.5, shockY: 0.5, shockR: 0, shockW: 0,
   slash0x: 0.18, slash0y: 0.22, slash1x: 0.82, slash1y: 0.78, slashT: 0,
   shake: 0, taiko: 0, bell: 0
@@ -6003,8 +6007,8 @@ function updateWorld(dt) {
     _torchPos.copy(camera.position).addScaledVector(_torchDir, reach);
     _torchPos.y = clamp(_torchPos.y, 1.3, 10.5);
     WORLD.cursorLight.position.lerp(_torchPos, 1 - Math.exp(-8.5 * dt));
-    const wantInt = FX.pointerActive ? (4.6 + bass * 1.4) : 0;
-    WORLD.cursorLight.intensity = damp(WORLD.cursorLight.intensity, wantInt, 5.2, dt);
+    const wantInt = FX.pointerActive ? (3.4 + bass * 1.0) : 0;
+    WORLD.cursorLight.intensity = damp(WORLD.cursorLight.intensity, wantInt, 4.8, dt);
   }
 
   /* Focused chapter, depth warmth & live music */
@@ -6095,6 +6099,7 @@ function render() {
     U.uAna.value = (PERF.scale < 0.72) ? 0.0 : (LOW ? 0.55 : 0.92) * (1 + (auP.bass || 0) * 0.4 + FX.eclipse * 0.9 + FX.taiko * 0.55);
     U.uInkAmt.value = FX.inkAmt;
     U.uInkSplit.value = FX.inkSplit;
+    U.uVeil.value = FX.veil;
     U.uShock.value.set(FX.shockX, FX.shockY, FX.shockR, FX.shockW);
     U.uSlash0.value.set(FX.slash0x, FX.slash0y);
     U.uSlash1.value.set(FX.slash1x, FX.slash1y);
@@ -6109,18 +6114,20 @@ function frame(now) {
   const raw = (now - tPrev) / 1000 || 0;
   const dt = Math.min(raw, .05);              /* animation never jumps … */
   tPrev = now; clock += dt;
-  fadeIn = INTRO.t0 ? sat((now - INTRO.t0) / 700) : 1;
+  fadeIn = INTRO.t0 ? sat((now - INTRO.t0) / 420) : 1;
+  const veilRaw = INTRO.t0 ? sat((now - INTRO.t0) / 1550) : 1;
+  FX.veil = 1 - Math.pow(1 - veilRaw, 3);
 
-  /* Smooth FX, Shockwave, Dimensional Slash, Kurosawa Ink & 360° Orbit damping */
+  /* Smooth FX, Gentle Water Shockwave, Dimensional Slash, Kurosawa Ink & 360° Orbit damping */
   FX.caPulse = damp(FX.caPulse, 0, 5.2, dt);
-  FX.shake = damp(FX.shake, 0, 11.0, dt);
+  FX.shake = damp(FX.shake, 0, 12.0, dt);
   FX.taiko = damp(FX.taiko, 0, 3.6, dt);
   FX.bell  = damp(FX.bell,  0, 2.2, dt);
   FX.inkAmt = damp(FX.inkAmt, FX.tInkAmt, 5.5, dt);
   FX.inkSplit = damp(FX.inkSplit, FX.tInkSplit, 8.5, dt);
   if (FX.shockW > 0.002) {
-    FX.shockR += dt * 1.48;
-    FX.shockW = Math.max(0, FX.shockW - dt * 1.32);
+    FX.shockR += dt * 0.92;
+    FX.shockW = Math.max(0, FX.shockW - dt * 0.95);
   }
   if (FX.slashT > 0.001) {
     FX.slashT = Math.min(1.0, FX.slashT + dt * 1.65);
@@ -6314,7 +6321,7 @@ function start() {
 
   const shot = Q.get('shot');
   if (shot !== null) {                       /* deterministic states for review */
-    RIG.intro = 1; WORD.reveal = 1.2; fadeIn = 1; INTRO.t0 = 0;
+    RIG.intro = 1; WORD.reveal = 1.2; fadeIn = 1; FX.veil = 1; INTRO.t0 = 0;
     const n = clamp(parseInt(shot, 10) || 0, 0, SECS.length - 1);
     scrollTo(0, anchors[n]);
     RIG.smooth = RIG.prog = progressFor(anchors[n]);
@@ -7190,7 +7197,7 @@ else addEventListener('DOMContentLoaded', boot);
       if (e.key === "m" || e.key === "M") { if (bgm && bgm.paused) startMusic(); else if (bgm) bgm.pause(); }
     });
 
-    /* 10 · Preloader Crimson Seam Ignition -> Gate Split Enter */
+    /* 10 · Seamless Liquid-Ink Eclipse Iris Unveil */
     const enterBtn = document.getElementById("enter-btn");
     const enterMute = document.getElementById("enter-mute");
     const preEl = document.getElementById("pre");
@@ -7207,12 +7214,7 @@ else addEventListener('DOMContentLoaded', boot);
           if (preEl) preEl.classList.add("done");
           document.body.classList.remove("is-locked");
         }
-        setTimeout(() => {
-          const k = window.__kage;
-          if (k && k.FX) k.FX.caPulse = 1.1;
-          triggerShockwave(innerWidth * 0.5, innerHeight * 0.54, 0.85);
-        }, 200);
-      }, reduceMotion ? 0 : 190);
+      }, reduceMotion ? 0 : 120);
     }
     if (enterBtn) enterBtn.addEventListener("click", () => enterExperience(true));
     if (enterMute) enterMute.addEventListener("click", () => enterExperience(false));
@@ -7317,28 +7319,27 @@ else addEventListener('DOMContentLoaded', boot);
       ndcObj.set((e.clientX / vw) * 2 - 1, -(e.clientY / vh) * 2 + 1);
       rayObj.setFromCamera(ndcObj, k.camera);
 
-      /* 1) Blood Moon -> Anti-Gravity Eclipse + Huge Shockwave */
+      /* 1) Blood Moon -> Anti-Gravity Eclipse + Soft Wave */
       if (k.WORLD && k.WORLD.moon && rayObj.intersectObject(k.WORLD.moon, false).length > 0) {
         if (k.FX) {
-          k.FX.eclipse = 1.35;
+          k.FX.eclipse = 1.25;
           k.FX.antiGravTimer = 3.8;
-          k.FX.caPulse = Math.max(k.FX.caPulse, 1.55);
-          k.FX.shake = Math.max(k.FX.shake, 0.55);
+          k.FX.caPulse = Math.max(k.FX.caPulse, 0.95);
         }
-        triggerShockwave(e.clientX, e.clientY, 1.25);
+        triggerShockwave(e.clientX, e.clientY, 0.88);
         playSfx("eclipse", pan);
         showToast("Nhật thực · Đảo trọng lực lá phong");
         return;
       }
 
-      /* 2) Torii Gate -> Deep Taiko Strike + Micro-Shake + Lantern Surge */
+      /* 2) Torii Gate -> Deep Taiko Strike + Gentle Tremor + Lantern Surge */
       if (k.WORLD && k.WORLD.torii && rayObj.intersectObject(k.WORLD.torii, true).length > 0) {
         if (k.FX) {
-          k.FX.taiko = 1.25;
-          k.FX.shake = Math.max(k.FX.shake, 0.65);
-          k.FX.caPulse = Math.max(k.FX.caPulse, 0.85);
+          k.FX.taiko = 1.15;
+          k.FX.shake = Math.max(k.FX.shake, 0.32);
+          k.FX.caPulse = Math.max(k.FX.caPulse, 0.55);
         }
-        triggerShockwave(e.clientX, e.clientY, 0.95);
+        triggerShockwave(e.clientX, e.clientY, 0.65);
         playSfx("taiko", pan);
         return;
       }
@@ -7346,18 +7347,18 @@ else addEventListener('DOMContentLoaded', boot);
       /* 3) Main Temple Hall -> Crystalline Wind Bell + Hall Glow Surge */
       if (k.WORLD && k.WORLD.temple && rayObj.intersectObject(k.WORLD.temple, true).length > 0) {
         if (k.FX) {
-          k.FX.bell = 1.2;
+          k.FX.bell = 1.15;
         }
-        triggerShockwave(e.clientX, e.clientY, 0.68);
+        triggerShockwave(e.clientX, e.clientY, 0.45);
         playSfx("bell", pan);
         return;
       }
 
-      /* 4) Wet Courtyard -> Floating 3D Paper Lantern + Stereo Pentatonic Koto + Shockwave */
+      /* 4) Wet Courtyard -> Floating 3D Paper Lantern + Stereo Pentatonic Koto + Gentle Water Wave */
       if (k.spawnWaterLantern && rayObj.ray.intersectPlane(waterPlane, hitPt)) {
         if (hitPt.z > -9.5 && hitPt.z < 9.5 && Math.abs(hitPt.x) < 13.5) {
           k.spawnWaterLantern(hitPt.x, hitPt.z);
-          triggerShockwave(e.clientX, e.clientY, 0.78);
+          triggerShockwave(e.clientX, e.clientY, 0.52);
           playSfx("koto", pan);
           lanternsSpawned++;
           if (lanternsSpawned === 1) showToast("Đã thả đèn hoa đăng · Chạm sân để thả thêm");
@@ -7380,17 +7381,17 @@ else addEventListener('DOMContentLoaded', boot);
       hanko.classList.add("stamped");
     }
 
-    /* 13 · Big Luminous Crimson-Fire Cursor Aura + Smooth Wide Ribbon Trail + Drifting Embers + Click Pulse Ring (60/120fps) */
+    /* 13 · Zen Midnight Water-Mist Cursor Wake + Delicate Concentric Click Ripples (Delta-Time 60/120fps) */
     const spCanvas = document.getElementById("sparks");
     if (spCanvas) {
       const ctx = spCanvas.getContext("2d");
-      const sparks = [];
-      const rings = [];
-      const trail = [];
-      let spRunning = false, spLastT = performance.now();
+      const motes = [];
+      const ripples = [];
+      const wake = [];
+      let fxRunning = false, fxLastT = performance.now();
       let ptrActive = false, ptrX = innerWidth * 0.5, ptrY = innerHeight * 0.5;
       let auraX = ptrX, auraY = ptrY, auraFade = 0, speedSmooth = 0;
-      let prevX = -1, prevY = -1, emitCarry = 0;
+      let prevX = -1, prevY = -1, wakeDist = 0, moteDist = 0;
 
       function resizeSparks() {
         const pr = Math.min(devicePixelRatio || 1, isTouch ? 1.5 : 2);
@@ -7402,158 +7403,175 @@ else addEventListener('DOMContentLoaded', boot);
       addEventListener("resize", resizeSparks, { passive: true });
 
       function wakeFxCanvas() {
-        if (!spRunning) { spRunning = true; spLastT = performance.now(); requestAnimationFrame(tickFxCanvas); }
+        if (!fxRunning) { fxRunning = true; fxLastT = performance.now(); requestAnimationFrame(tickFxCanvas); }
       }
 
-      function spawnSparks(x, y, count, boost) {
-        const maxPool = isTouch ? 90 : 160;
+      /* Gentle staggered concentric water ripples */
+      function spawnWaterRipples(x, y, isClick) {
+        if (isClick) {
+          const baseMax = isTouch ? 76 : 108;
+          /* 3 staggered delicate rings: silver-moonlight primary, whisper-crimson echo, inner mist */
+          ripples.push({ x, y, r: 5,  maxR: baseMax,        age: 0, dur: 1.05, delay: 0.00, alpha: 0.44, lw: 1.35, tint: "bone" });
+          ripples.push({ x, y, r: 4,  maxR: baseMax * 0.78, age: 0, dur: 0.96, delay: 0.09, alpha: 0.30, lw: 1.05, tint: "ember" });
+          ripples.push({ x, y, r: 3,  maxR: baseMax * 0.52, age: 0, dur: 0.84, delay: 0.19, alpha: 0.22, lw: 0.80, tint: "bone" });
+          /* Soft specular water-flash at touch center */
+          ripples.push({ x, y, r: 2,  maxR: 26,             age: 0, dur: 0.42, delay: 0.00, alpha: 0.14, lw: 0,    tint: "glow" });
+        } else {
+          /* Subtle micro-ripple left in the mouse wake */
+          const maxR = 32 + Math.min(26, speedSmooth * 0.45);
+          ripples.push({ x, y, r: 6, maxR, age: 0, dur: 0.88, delay: 0, alpha: 0.19, lw: 0.90, tint: "bone" });
+        }
+        while (ripples.length > 42) ripples.shift();
+        wakeFxCanvas();
+      }
+
+      /* Sparse, ultra-fine drifting light motes (never noisy) */
+      function spawnMotes(x, y, count, speedScale) {
+        const maxPool = isTouch ? 24 : 42;
         for (let i = 0; i < count; i++) {
-          if (sparks.length >= maxPool) sparks.shift();
+          if (motes.length >= maxPool) motes.shift();
           const a = Math.random() * Math.PI * 2;
-          const sp = (0.8 + Math.random() * 2.8) * (boost || 1);
-          sparks.push({
-            x, y,
+          const sp = (0.22 + Math.random() * 0.65) * (speedScale || 1);
+          motes.push({
+            x: x + (Math.random() - 0.5) * 14,
+            y: y + (Math.random() - 0.5) * 14,
             vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp - 0.9,
+            vy: Math.sin(a) * sp - (0.28 + Math.random() * 0.35),
             life: 1,
-            decay: 0.014 + Math.random() * 0.015,
-            r: 1.6 + Math.random() * 2.8,
-            hot: Math.random() > 0.45
+            decay: 0.011 + Math.random() * 0.009,
+            r: 0.85 + Math.random() * 1.15,
+            warm: Math.random() > 0.55
           });
         }
         wakeFxCanvas();
       }
 
-      function spawnTrailEmber(x, y, vx, vy) {
-        const maxPool = isTouch ? 90 : 160;
-        if (sparks.length >= maxPool) sparks.shift();
-        const spread = 14 + Math.min(28, speedSmooth * 0.55);
-        sparks.push({
-          x: x + (Math.random() - 0.5) * spread,
-          y: y + (Math.random() - 0.5) * spread,
-          vx: vx * 0.08 + (Math.random() - 0.5) * 1.15,
-          vy: vy * 0.08 - (0.48 + Math.random() * 1.2),
-          life: 0.88 + Math.random() * 0.25,
-          decay: 0.012 + Math.random() * 0.013,
-          r: 1.6 + Math.random() * 3.1,
-          hot: Math.random() > 0.35
-        });
-      }
-
-      function spawnRing(x, y, maxR) {
-        rings.push({ x, y, r: 10, maxR: maxR || 105, life: 1 });
-        wakeFxCanvas();
-      }
-
       function tickFxCanvas(now) {
-        const dt = Math.min((now - spLastT) / 1000, 0.05);
+        const dt = Math.min((now - fxLastT) / 1000, 0.05);
         const dt60 = dt * 60;
-        spLastT = now;
-        const drag = Math.pow(0.976, dt60);
+        fxLastT = now;
+        const drag = Math.pow(0.97, dt60);
         const timeSec = now * 0.001;
 
         ctx.clearRect(0, 0, innerWidth, innerHeight);
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
 
-        /* A. Big Breathing Crimson-Gold Cursor Aura (follows pointer smoothly) */
-        const kAura = 1 - Math.exp(-11.5 * dt);
+        /* A. Soft Wide Moonlight-Mist Cursor Aura (refined, airy, never harsh) */
+        const kAura = 1 - Math.exp(-9.5 * dt);
         auraX += (ptrX - auraX) * kAura;
         auraY += (ptrY - auraY) * kAura;
-        speedSmooth += (0 - speedSmooth) * (1 - Math.exp(-6.2 * dt));
+        speedSmooth += (0 - speedSmooth) * (1 - Math.exp(-5.5 * dt));
         const wantFade = (ptrActive && entered) ? 1 : 0;
-        auraFade += (wantFade - auraFade) * (1 - Math.exp(-5.5 * dt));
+        auraFade += (wantFade - auraFade) * (1 - Math.exp(-4.8 * dt));
 
         if (!isTouch && !reduceMotion && auraFade > 0.01) {
-          const breathe = Math.sin(timeSec * 2.8) * 14;
-          const speedBoost = Math.min(92, speedSmooth * 1.95);
-          const outerR = 132 + breathe + speedBoost;
+          const breathe = Math.sin(timeSec * 2.1) * 10;
+          const outerR = 148 + breathe + Math.min(54, speedSmooth * 1.1);
           const gAura = ctx.createRadialGradient(auraX, auraY, 0, auraX, auraY, outerR);
-          gAura.addColorStop(0,    "rgba(255,218,196," + (0.24 * auraFade).toFixed(3) + ")");
-          gAura.addColorStop(0.22, "rgba(255,102,58,"  + (0.26 * auraFade).toFixed(3) + ")");
-          gAura.addColorStop(0.54, "rgba(224,35,28,"   + (0.15 * auraFade).toFixed(3) + ")");
-          gAura.addColorStop(1,    "rgba(224,35,28,0)");
+          gAura.addColorStop(0,    "rgba(235,240,236," + (0.085 * auraFade).toFixed(3) + ")");
+          gAura.addColorStop(0.28, "rgba(224,78,56,"   + (0.068 * auraFade).toFixed(3) + ")");
+          gAura.addColorStop(0.62, "rgba(148,186,192," + (0.032 * auraFade).toFixed(3) + ")");
+          gAura.addColorStop(1,    "rgba(148,186,192,0)");
           ctx.fillStyle = gAura;
           ctx.beginPath();
           ctx.arc(auraX, auraY, outerR, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        /* B. Wide, Silky Quadratic-Curve Crimson-Fire Brush Ribbon */
-        for (let i = trail.length - 1; i >= 0; i--) {
-          trail[i].life -= dt * 2.05;
-          if (trail[i].life <= 0) trail.splice(i, 1);
+        /* B. Silky Translucent Water-Mist Wake Trail (wide, feather-soft, quadratic smooth) */
+        for (let i = wake.length - 1; i >= 0; i--) {
+          wake[i].life -= dt * 1.75;
+          if (wake[i].life <= 0) wake.splice(i, 1);
         }
-        if (trail.length >= 3) {
+        if (wake.length >= 3) {
+          ctx.save();
           ctx.lineCap = "round";
           ctx.lineJoin = "round";
-          for (let i = 1; i < trail.length - 1; i++) {
-            const p0 = trail[i - 1], p1 = trail[i], p2 = trail[i + 1];
+          for (let i = 1; i < wake.length - 1; i++) {
+            const p0 = wake[i - 1], p1 = wake[i], p2 = wake[i + 1];
             const mx0 = (p0.x + p1.x) * 0.5, my0 = (p0.y + p1.y) * 0.5;
             const mx1 = (p1.x + p2.x) * 0.5, my1 = (p1.y + p2.y) * 0.5;
-            const prog = i / (trail.length - 1);
-            const alpha = Math.max(0, Math.min(1, p1.life)) * prog;
-            const velW = Math.min(1.75, 0.78 + (p1.s || 0) * 0.026);
-            const baseW = Math.max(1.4, alpha * 26 * velW);
+            const prog = i / (wake.length - 1);
+            const env = Math.max(0, Math.min(1, p1.life)) * prog * (1 - prog * 0.15);
+            const spdW = Math.min(1.45, 0.75 + (p1.s || 0) * 0.018);
 
-            /* 1) Huge soft crimson flame haze */
+            /* Outer soft mist ribbon */
             ctx.beginPath();
             ctx.moveTo(mx0, my0);
             ctx.quadraticCurveTo(p1.x, p1.y, mx1, my1);
-            ctx.strokeStyle = "rgba(224,35,28," + (alpha * 0.25).toFixed(3) + ")";
-            ctx.lineWidth = baseW * 2.45;
+            ctx.strokeStyle = "rgba(218,228,224," + (env * 0.075).toFixed(3) + ")";
+            ctx.lineWidth = Math.max(3, env * 34 * spdW);
             ctx.stroke();
 
-            /* 2) Rich molten vermilion silk body */
+            /* Inner warm crimson-water reflection */
             ctx.beginPath();
             ctx.moveTo(mx0, my0);
             ctx.quadraticCurveTo(p1.x, p1.y, mx1, my1);
-            ctx.strokeStyle = "rgba(255,96,52," + (alpha * 0.48).toFixed(3) + ")";
-            ctx.lineWidth = baseW * 0.96;
+            ctx.strokeStyle = "rgba(224,62,48," + (env * 0.12).toFixed(3) + ")";
+            ctx.lineWidth = Math.max(1.2, env * 11 * spdW);
             ctx.stroke();
 
-            /* 3) Crisp incandescent gold-white core stroke */
+            /* Ultra-fine silk specular thread */
             ctx.beginPath();
             ctx.moveTo(mx0, my0);
             ctx.quadraticCurveTo(p1.x, p1.y, mx1, my1);
-            ctx.strokeStyle = "rgba(255,232,216," + (alpha * 0.74).toFixed(3) + ")";
-            ctx.lineWidth = Math.max(1.1, baseW * 0.28);
+            ctx.strokeStyle = "rgba(245,248,246," + (env * 0.24).toFixed(3) + ")";
+            ctx.lineWidth = Math.max(0.5, env * 1.4);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        /* C. Delicate Concentric Water Ripples (both click & wake micro-ripples) */
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rg = ripples[i];
+          if (rg.delay > 0) { rg.delay -= dt; continue; }
+          rg.age += dt;
+          const t = rg.age / rg.dur;
+          if (t >= 1) { ripples.splice(i, 1); continue; }
+          /* Smooth cubic ease-out expansion */
+          const ease = 1 - Math.pow(1 - t, 3);
+          const curR = rg.r + (rg.maxR - rg.r) * ease;
+          const fade = Math.sin(Math.min(1, t * 4.2) * Math.PI * 0.5) * Math.pow(1 - t, 1.45);
+          const a = rg.alpha * fade;
+          if (a <= 0.002) continue;
+
+          if (rg.tint === "glow") {
+            const gr = ctx.createRadialGradient(rg.x, rg.y, 0, rg.x, rg.y, curR);
+            gr.addColorStop(0, "rgba(235,242,238," + a.toFixed(3) + ")");
+            gr.addColorStop(0.55, "rgba(224,72,54," + (a * 0.45).toFixed(3) + ")");
+            gr.addColorStop(1, "rgba(224,72,54,0)");
+            ctx.fillStyle = gr;
+            ctx.beginPath();
+            ctx.arc(rg.x, rg.y, curR, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.arc(rg.x, rg.y, curR, 0, Math.PI * 2);
+            ctx.strokeStyle = rg.tint === "ember"
+              ? "rgba(238,88,68," + a.toFixed(3) + ")"
+              : "rgba(223,231,224," + a.toFixed(3) + ")";
+            ctx.lineWidth = Math.max(0.35, rg.lw * (1 - t * 0.65));
             ctx.stroke();
           }
         }
 
-        /* C. Expanding Click Energy Rings */
-        for (let i = rings.length - 1; i >= 0; i--) {
-          const rg = rings[i];
-          rg.r += (rg.maxR - rg.r) * (1 - Math.exp(-8.5 * dt));
-          rg.life -= dt * 2.1;
-          if (rg.life <= 0) { rings.splice(i, 1); continue; }
-          ctx.beginPath();
-          ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
-          ctx.strokeStyle = "rgba(255,112,76," + (rg.life * 0.62).toFixed(3) + ")";
-          ctx.lineWidth = Math.max(0.8, rg.life * 2.8);
-          ctx.stroke();
-        }
-
-        /* D. Drifting Luminous Embers & Click Sparks */
-        for (let i = sparks.length - 1; i >= 0; i--) {
-          const p = sparks[i];
-          p.x += (p.vx + Math.sin(timeSec * 4.5 + i) * 0.24) * dt60;
+        /* D. Sparse Fine Floating Water-Light Motes */
+        for (let i = motes.length - 1; i >= 0; i--) {
+          const p = motes[i];
+          p.x += (p.vx + Math.sin(timeSec * 3.2 + i) * 0.12) * dt60;
           p.y += p.vy * dt60;
           p.vx *= drag;
-          p.vy = p.vy * drag - 0.022 * dt60;
+          p.vy = p.vy * drag - 0.006 * dt60;
           p.life -= p.decay * dt60;
-          if (p.life <= 0) { sparks.splice(i, 1); continue; }
-          const rad = p.r * (2.7 + p.life * 1.5);
+          if (p.life <= 0) { motes.splice(i, 1); continue; }
+          const rad = p.r * 2.4;
           const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
-          if (p.hot) {
-            g.addColorStop(0,    "rgba(255,238,216," + (p.life * 0.94).toFixed(3) + ")");
-            g.addColorStop(0.32, "rgba(255,108,58,"  + (p.life * 0.64).toFixed(3) + ")");
-            g.addColorStop(1,    "rgba(224,35,28,0)");
+          if (p.warm) {
+            g.addColorStop(0, "rgba(255,156,126," + (p.life * 0.58).toFixed(3) + ")");
+            g.addColorStop(1, "rgba(224,35,28,0)");
           } else {
-            g.addColorStop(0,    "rgba(255,118,82," + (p.life * 0.86).toFixed(3) + ")");
-            g.addColorStop(0.42, "rgba(224,35,28,"  + (p.life * 0.38).toFixed(3) + ")");
-            g.addColorStop(1,    "rgba(224,35,28,0)");
+            g.addColorStop(0, "rgba(228,236,232," + (p.life * 0.55).toFixed(3) + ")");
+            g.addColorStop(1, "rgba(228,236,232,0)");
           }
           ctx.fillStyle = g;
           ctx.beginPath();
@@ -7561,12 +7579,10 @@ else addEventListener('DOMContentLoaded', boot);
           ctx.fill();
         }
 
-        ctx.restore();
-
-        const keepAlive = sparks.length > 0 || trail.length > 0 || rings.length > 0 ||
+        const keepAlive = motes.length > 0 || wake.length > 0 || ripples.length > 0 ||
           (!isTouch && !reduceMotion && (auraFade > 0.015 || Math.hypot(ptrX - auraX, ptrY - auraY) > 0.4));
         if (keepAlive) requestAnimationFrame(tickFxCanvas);
-        else spRunning = false;
+        else fxRunning = false;
       }
 
       if (!isTouch && !reduceMotion) {
@@ -7577,14 +7593,19 @@ else addEventListener('DOMContentLoaded', boot);
           if (prevX >= 0) {
             const dx = ptrX - prevX, dy = ptrY - prevY;
             const spd = Math.hypot(dx, dy);
-            speedSmooth = Math.min(78, speedSmooth * 0.62 + spd * 0.68);
-            if (spd > 1.2) {
-              trail.push({ x: ptrX, y: ptrY, life: 1.0, s: spd });
-              if (trail.length > 34) trail.shift();
-              emitCarry += spd;
-              while (emitCarry > 16) {
-                emitCarry -= 16;
-                spawnTrailEmber(ptrX, ptrY, dx, dy);
+            speedSmooth = Math.min(60, speedSmooth * 0.68 + spd * 0.52);
+            if (spd > 1.4) {
+              wake.push({ x: ptrX, y: ptrY, life: 1.0, s: spd });
+              if (wake.length > 32) wake.shift();
+              wakeDist += spd;
+              if (wakeDist > 52) {
+                wakeDist = 0;
+                spawnWaterRipples(ptrX, ptrY, false);
+              }
+              moteDist += spd;
+              if (moteDist > 42) {
+                moteDist = 0;
+                spawnMotes(ptrX, ptrY, 1, 0.7);
               }
             }
           }
@@ -7601,8 +7622,8 @@ else addEventListener('DOMContentLoaded', boot);
       addEventListener("pointerdown", e => {
         if (curDot) curDot.classList.add("down");
         if (e.target.closest("#pre")) return;
-        spawnSparks(e.clientX, e.clientY, isTouch ? 16 : 22, 1.25);
-        spawnRing(e.clientX, e.clientY, isTouch ? 82 : 112);
+        spawnWaterRipples(e.clientX, e.clientY, true);
+        spawnMotes(e.clientX, e.clientY, isTouch ? 4 : 5, 1.0);
       }, { passive: true });
 
       addEventListener("pointerup", () => {

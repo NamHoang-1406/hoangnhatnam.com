@@ -511,12 +511,28 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 .rail button:hover i{ width:22px; background:var(--bone-dim); }
 
 /* ============================================================= cursor */
-.cur-dot{ position:fixed; z-index:80; top:0; left:0; width:26px; height:26px; margin:-13px 0 0 -13px;
-  border:1px solid rgba(223,231,224,.42); border-radius:50%; pointer-events:none;
-  transition:width .35s var(--ease-out), height .35s var(--ease-out), margin .35s var(--ease-out),
-             background .35s, border-color .35s, opacity .3s; opacity:0; }
-.cur-dot.act{ width:52px; height:52px; margin:-26px 0 0 -26px; background:rgba(223,231,224,.07); border-color:rgba(223,231,224,.6); }
-.cur-dot.has-tag{ border-color:var(--vermilion); }
+.cur-dot{ position:fixed; z-index:80; top:0; left:0; width:38px; height:38px; margin:-19px 0 0 -19px;
+  border:1.25px solid rgba(255,112,82,.58); border-radius:50%; pointer-events:none;
+  box-shadow:0 0 22px -2px rgba(224,35,28,.45), inset 0 0 12px rgba(255,90,60,.16);
+  transition:width .32s var(--ease-out), height .32s var(--ease-out), margin .32s var(--ease-out),
+             background .32s, border-color .32s, box-shadow .32s, opacity .3s; opacity:0; }
+.cur-dot::before{
+  content:''; position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px 0 0 -3px;
+  border-radius:50%; background:#ffd8c8;
+  box-shadow:0 0 10px 2px rgba(224,35,28,.9);
+  transition:transform .25s var(--ease-out), background .25s;
+}
+.cur-dot.act{
+  width:68px; height:68px; margin:-34px 0 0 -34px;
+  background:rgba(224,35,28,.09); border-color:rgba(255,148,118,.82);
+  box-shadow:0 0 32px -2px rgba(224,35,28,.55), inset 0 0 18px rgba(255,110,72,.20);
+}
+.cur-dot.act::before{ transform:scale(1.35); background:#fff; }
+.cur-dot.down{
+  width:28px; height:28px; margin:-14px 0 0 -14px;
+  border-color:#ffd8c8;
+}
+.cur-dot.has-tag{ border-color:var(--vermilion); box-shadow:0 0 28px rgba(224,35,28,.65); }
 .cur-tag{
   position:absolute; left:calc(100% + 10px); top:50%; transform:translateY(-50%);
   white-space:nowrap; font-size:9px; font-weight:500; letter-spacing:.2em; text-transform:uppercase;
@@ -5069,7 +5085,7 @@ function buildLights() {
 
   /* Live 3D Cursor Torch Light (desktop only — illuminates Torii wood, stone & wet court) */
   if (!COARSE) {
-    const curL = new THREE.PointLight(0xff6b38, 0, 16, 2);
+    const curL = new THREE.PointLight(0xff5a2e, 0, 26, 1.7);
     curL.position.set(0, 3.2, 2.0);
     scene.add(curL);
     WORLD.cursorLight = curL;
@@ -5987,8 +6003,8 @@ function updateWorld(dt) {
     _torchPos.copy(camera.position).addScaledVector(_torchDir, reach);
     _torchPos.y = clamp(_torchPos.y, 1.3, 10.5);
     WORLD.cursorLight.position.lerp(_torchPos, 1 - Math.exp(-8.5 * dt));
-    const wantInt = FX.pointerActive ? (2.8 + bass * 0.9) : 0;
-    WORLD.cursorLight.intensity = damp(WORLD.cursorLight.intensity, wantInt, 4.5, dt);
+    const wantInt = FX.pointerActive ? (4.6 + bass * 1.4) : 0;
+    WORLD.cursorLight.intensity = damp(WORLD.cursorLight.intensity, wantInt, 5.2, dt);
   }
 
   /* Focused chapter, depth warmth & live music */
@@ -7364,14 +7380,17 @@ else addEventListener('DOMContentLoaded', boot);
       hanko.classList.add("stamped");
     }
 
-    /* 13 · Tapered Katana Silk-Ember Ribbon Trail (fast flick) + Click Sparks (Delta-Time 60/120fps) */
+    /* 13 · Big Luminous Crimson-Fire Cursor Aura + Smooth Wide Ribbon Trail + Drifting Embers + Click Pulse Ring (60/120fps) */
     const spCanvas = document.getElementById("sparks");
     if (spCanvas) {
       const ctx = spCanvas.getContext("2d");
       const sparks = [];
+      const rings = [];
       const trail = [];
       let spRunning = false, spLastT = performance.now();
-      let prevX = -1, prevY = -1;
+      let ptrActive = false, ptrX = innerWidth * 0.5, ptrY = innerHeight * 0.5;
+      let auraX = ptrX, auraY = ptrY, auraFade = 0, speedSmooth = 0;
+      let prevX = -1, prevY = -1, emitCarry = 0;
 
       function resizeSparks() {
         const pr = Math.min(devicePixelRatio || 1, isTouch ? 1.5 : 2);
@@ -7386,19 +7405,43 @@ else addEventListener('DOMContentLoaded', boot);
         if (!spRunning) { spRunning = true; spLastT = performance.now(); requestAnimationFrame(tickFxCanvas); }
       }
 
-      function spawnSparks(x, y, count) {
+      function spawnSparks(x, y, count, boost) {
+        const maxPool = isTouch ? 90 : 160;
         for (let i = 0; i < count; i++) {
+          if (sparks.length >= maxPool) sparks.shift();
           const a = Math.random() * Math.PI * 2;
-          const sp = 0.7 + Math.random() * 2.4;
+          const sp = (0.8 + Math.random() * 2.8) * (boost || 1);
           sparks.push({
             x, y,
             vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp - 1.0,
+            vy: Math.sin(a) * sp - 0.9,
             life: 1,
-            decay: 0.018 + Math.random() * 0.018,
-            r: 1.2 + Math.random() * 2.0
+            decay: 0.014 + Math.random() * 0.015,
+            r: 1.6 + Math.random() * 2.8,
+            hot: Math.random() > 0.45
           });
         }
+        wakeFxCanvas();
+      }
+
+      function spawnTrailEmber(x, y, vx, vy) {
+        const maxPool = isTouch ? 90 : 160;
+        if (sparks.length >= maxPool) sparks.shift();
+        const spread = 14 + Math.min(28, speedSmooth * 0.55);
+        sparks.push({
+          x: x + (Math.random() - 0.5) * spread,
+          y: y + (Math.random() - 0.5) * spread,
+          vx: vx * 0.08 + (Math.random() - 0.5) * 1.15,
+          vy: vy * 0.08 - (0.48 + Math.random() * 1.2),
+          life: 0.88 + Math.random() * 0.25,
+          decay: 0.012 + Math.random() * 0.013,
+          r: 1.6 + Math.random() * 3.1,
+          hot: Math.random() > 0.35
+        });
+      }
+
+      function spawnRing(x, y, maxR) {
+        rings.push({ x, y, r: 10, maxR: maxR || 105, life: 1 });
         wakeFxCanvas();
       }
 
@@ -7406,78 +7449,164 @@ else addEventListener('DOMContentLoaded', boot);
         const dt = Math.min((now - spLastT) / 1000, 0.05);
         const dt60 = dt * 60;
         spLastT = now;
-        const drag = Math.pow(0.984, dt60);
-        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        const drag = Math.pow(0.976, dt60);
+        const timeSec = now * 0.001;
 
-        /* Draw tapered crimson-to-white Katana ribbon trail */
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        /* A. Big Breathing Crimson-Gold Cursor Aura (follows pointer smoothly) */
+        const kAura = 1 - Math.exp(-11.5 * dt);
+        auraX += (ptrX - auraX) * kAura;
+        auraY += (ptrY - auraY) * kAura;
+        speedSmooth += (0 - speedSmooth) * (1 - Math.exp(-6.2 * dt));
+        const wantFade = (ptrActive && entered) ? 1 : 0;
+        auraFade += (wantFade - auraFade) * (1 - Math.exp(-5.5 * dt));
+
+        if (!isTouch && !reduceMotion && auraFade > 0.01) {
+          const breathe = Math.sin(timeSec * 2.8) * 14;
+          const speedBoost = Math.min(92, speedSmooth * 1.95);
+          const outerR = 132 + breathe + speedBoost;
+          const gAura = ctx.createRadialGradient(auraX, auraY, 0, auraX, auraY, outerR);
+          gAura.addColorStop(0,    "rgba(255,218,196," + (0.24 * auraFade).toFixed(3) + ")");
+          gAura.addColorStop(0.22, "rgba(255,102,58,"  + (0.26 * auraFade).toFixed(3) + ")");
+          gAura.addColorStop(0.54, "rgba(224,35,28,"   + (0.15 * auraFade).toFixed(3) + ")");
+          gAura.addColorStop(1,    "rgba(224,35,28,0)");
+          ctx.fillStyle = gAura;
+          ctx.beginPath();
+          ctx.arc(auraX, auraY, outerR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        /* B. Wide, Silky Quadratic-Curve Crimson-Fire Brush Ribbon */
         for (let i = trail.length - 1; i >= 0; i--) {
-          trail[i].life -= dt * 4.4;
+          trail[i].life -= dt * 2.05;
           if (trail[i].life <= 0) trail.splice(i, 1);
         }
-        if (trail.length >= 2) {
+        if (trail.length >= 3) {
           ctx.lineCap = "round";
           ctx.lineJoin = "round";
-          for (let i = 1; i < trail.length; i++) {
-            const p0 = trail[i - 1], p1 = trail[i];
-            const t = i / trail.length;
-            const alpha = Math.max(0, Math.min(1, p1.life)) * t;
-            const w = Math.max(0.6, alpha * 4.2);
-            /* Outer crimson blade aura */
+          for (let i = 1; i < trail.length - 1; i++) {
+            const p0 = trail[i - 1], p1 = trail[i], p2 = trail[i + 1];
+            const mx0 = (p0.x + p1.x) * 0.5, my0 = (p0.y + p1.y) * 0.5;
+            const mx1 = (p1.x + p2.x) * 0.5, my1 = (p1.y + p2.y) * 0.5;
+            const prog = i / (trail.length - 1);
+            const alpha = Math.max(0, Math.min(1, p1.life)) * prog;
+            const velW = Math.min(1.75, 0.78 + (p1.s || 0) * 0.026);
+            const baseW = Math.max(1.4, alpha * 26 * velW);
+
+            /* 1) Huge soft crimson flame haze */
             ctx.beginPath();
-            ctx.moveTo(p0.x, p0.y);
-            ctx.lineTo(p1.x, p1.y);
-            ctx.strokeStyle = "rgba(224,35,28," + (alpha * 0.58).toFixed(3) + ")";
-            ctx.lineWidth = w * 2.4;
+            ctx.moveTo(mx0, my0);
+            ctx.quadraticCurveTo(p1.x, p1.y, mx1, my1);
+            ctx.strokeStyle = "rgba(224,35,28," + (alpha * 0.25).toFixed(3) + ")";
+            ctx.lineWidth = baseW * 2.45;
             ctx.stroke();
-            /* Razor white-gold inner edge */
+
+            /* 2) Rich molten vermilion silk body */
             ctx.beginPath();
-            ctx.moveTo(p0.x, p0.y);
-            ctx.lineTo(p1.x, p1.y);
-            ctx.strokeStyle = "rgba(255,228,214," + (alpha * 0.85).toFixed(3) + ")";
-            ctx.lineWidth = w * 0.65;
+            ctx.moveTo(mx0, my0);
+            ctx.quadraticCurveTo(p1.x, p1.y, mx1, my1);
+            ctx.strokeStyle = "rgba(255,96,52," + (alpha * 0.48).toFixed(3) + ")";
+            ctx.lineWidth = baseW * 0.96;
+            ctx.stroke();
+
+            /* 3) Crisp incandescent gold-white core stroke */
+            ctx.beginPath();
+            ctx.moveTo(mx0, my0);
+            ctx.quadraticCurveTo(p1.x, p1.y, mx1, my1);
+            ctx.strokeStyle = "rgba(255,232,216," + (alpha * 0.74).toFixed(3) + ")";
+            ctx.lineWidth = Math.max(1.1, baseW * 0.28);
             ctx.stroke();
           }
         }
 
-        /* Draw click ember sparks */
+        /* C. Expanding Click Energy Rings */
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const rg = rings[i];
+          rg.r += (rg.maxR - rg.r) * (1 - Math.exp(-8.5 * dt));
+          rg.life -= dt * 2.1;
+          if (rg.life <= 0) { rings.splice(i, 1); continue; }
+          ctx.beginPath();
+          ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(255,112,76," + (rg.life * 0.62).toFixed(3) + ")";
+          ctx.lineWidth = Math.max(0.8, rg.life * 2.8);
+          ctx.stroke();
+        }
+
+        /* D. Drifting Luminous Embers & Click Sparks */
         for (let i = sparks.length - 1; i >= 0; i--) {
           const p = sparks[i];
-          p.x += p.vx * dt60; p.y += p.vy * dt60;
-          p.vx *= drag; p.vy -= 0.026 * dt60;
+          p.x += (p.vx + Math.sin(timeSec * 4.5 + i) * 0.24) * dt60;
+          p.y += p.vy * dt60;
+          p.vx *= drag;
+          p.vy = p.vy * drag - 0.022 * dt60;
           p.life -= p.decay * dt60;
           if (p.life <= 0) { sparks.splice(i, 1); continue; }
-          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.0);
-          g.addColorStop(0, "rgba(255,112,82," + (p.life * 0.88).toFixed(3) + ")");
-          g.addColorStop(0.45, "rgba(224,35,28," + (p.life * 0.32).toFixed(3) + ")");
-          g.addColorStop(1, "rgba(224,35,28,0)");
+          const rad = p.r * (2.7 + p.life * 1.5);
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
+          if (p.hot) {
+            g.addColorStop(0,    "rgba(255,238,216," + (p.life * 0.94).toFixed(3) + ")");
+            g.addColorStop(0.32, "rgba(255,108,58,"  + (p.life * 0.64).toFixed(3) + ")");
+            g.addColorStop(1,    "rgba(224,35,28,0)");
+          } else {
+            g.addColorStop(0,    "rgba(255,118,82," + (p.life * 0.86).toFixed(3) + ")");
+            g.addColorStop(0.42, "rgba(224,35,28,"  + (p.life * 0.38).toFixed(3) + ")");
+            g.addColorStop(1,    "rgba(224,35,28,0)");
+          }
           ctx.fillStyle = g;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * 3.0, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        if (sparks.length > 0 || trail.length > 0) requestAnimationFrame(tickFxCanvas);
+        ctx.restore();
+
+        const keepAlive = sparks.length > 0 || trail.length > 0 || rings.length > 0 ||
+          (!isTouch && !reduceMotion && (auraFade > 0.015 || Math.hypot(ptrX - auraX, ptrY - auraY) > 0.4));
+        if (keepAlive) requestAnimationFrame(tickFxCanvas);
         else spRunning = false;
       }
 
       if (!isTouch && !reduceMotion) {
         addEventListener("pointermove", e => {
-          if (!entered) return;
+          ptrActive = true;
+          ptrX = e.clientX; ptrY = e.clientY;
+          if (!entered) { prevX = ptrX; prevY = ptrY; return; }
           if (prevX >= 0) {
-            const spd = Math.hypot(e.clientX - prevX, e.clientY - prevY);
-            if (spd > 13 && !e.target.closest(UI_GUARD)) {
-              trail.push({ x: e.clientX, y: e.clientY, life: 1.0 });
-              if (trail.length > 18) trail.shift();
-              wakeFxCanvas();
+            const dx = ptrX - prevX, dy = ptrY - prevY;
+            const spd = Math.hypot(dx, dy);
+            speedSmooth = Math.min(78, speedSmooth * 0.62 + spd * 0.68);
+            if (spd > 1.2) {
+              trail.push({ x: ptrX, y: ptrY, life: 1.0, s: spd });
+              if (trail.length > 34) trail.shift();
+              emitCarry += spd;
+              while (emitCarry > 16) {
+                emitCarry -= 16;
+                spawnTrailEmber(ptrX, ptrY, dx, dy);
+              }
             }
           }
-          prevX = e.clientX; prevY = e.clientY;
+          prevX = ptrX; prevY = ptrY;
+          wakeFxCanvas();
         }, { passive: true });
+
+        document.addEventListener("mouseleave", () => {
+          ptrActive = false;
+          prevX = -1; prevY = -1;
+        });
       }
 
       addEventListener("pointerdown", e => {
+        if (curDot) curDot.classList.add("down");
         if (e.target.closest("#pre")) return;
-        spawnSparks(e.clientX, e.clientY, 10);
+        spawnSparks(e.clientX, e.clientY, isTouch ? 16 : 22, 1.25);
+        spawnRing(e.clientX, e.clientY, isTouch ? 82 : 112);
+      }, { passive: true });
+
+      addEventListener("pointerup", () => {
+        if (curDot) curDot.classList.remove("down");
       }, { passive: true });
     }
   })();

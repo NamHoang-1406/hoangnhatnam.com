@@ -7633,215 +7633,162 @@ else addEventListener('DOMContentLoaded', boot);
   })();
 </script>
 
-<style id="nnam-premium-pointer-style">
-  /* NNAM / Premium pointer layer — independent from the existing WebGL scene. */
-  @media (hover:hover) and (pointer:fine) {
-    html, body, a, button { cursor: none !important; }
-    #nnam-pointer-fx {
-      position: fixed; inset: 0; width: 100%; height: 100%;
-      z-index: 64; pointer-events: none; overflow: hidden;
-    }
-    #cursor {
-      will-change: transform, width, height, opacity;
-      transform-origin: 50% 50%;
-      transition:
-        width .32s cubic-bezier(.2,.8,.2,1),
-        height .32s cubic-bezier(.2,.8,.2,1),
-        border-color .32s ease,
-        background .32s ease,
-        opacity .25s ease,
-        filter .32s ease;
-    }
-    #cursor.act {
-      filter: drop-shadow(0 0 10px rgba(224,65,48,.3));
-    }
-    [data-cursor] {
-      --nnam-mx: 0px; --nnam-my: 0px;
-      translate: var(--nnam-mx) var(--nnam-my);
-      transition: translate .42s cubic-bezier(.16,1,.3,1);
-      will-change: translate;
-    }
-    [data-cursor].nnam-magnetic-active { transition-duration: .12s; }
+<style id="nnam-premium-pointer-v2">
+@media (hover:hover) and (pointer:fine) {
+  /* Keep the site's original custom cursor visible; never hide the system cursor. */
+  .cur-dot { opacity: 1 !important; z-index: 90 !important; }
+  #nnam-pointer-fx-v2 {
+    position:fixed; inset:0; width:100%; height:100%;
+    z-index:72; pointer-events:none; overflow:hidden;
   }
-  @media (prefers-reduced-motion: reduce) {
-    #nnam-pointer-fx { display:none !important; }
-    [data-cursor] { translate:none !important; }
+  [data-cursor] {
+    --nnam-mx:0px; --nnam-my:0px;
+    translate:var(--nnam-mx) var(--nnam-my);
+    transition:translate .48s cubic-bezier(.16,1,.3,1);
+    will-change:translate;
   }
+  [data-cursor].nnam-magnetic-active { transition-duration:.13s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #nnam-pointer-fx-v2 { display:none !important; }
+  [data-cursor] { translate:none !important; }
+}
 </style>
-<script id="nnam-premium-pointer">
+<script id="nnam-premium-pointer-v2-script">
 (() => {
   'use strict';
-  const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!fine || reduced) return;
+  if (!matchMedia('(hover:hover) and (pointer:fine)').matches ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const old = document.getElementById('nnam-pointer-fx');
-  if (old) old.remove();
-
-  const canvas = document.createElement('canvas');
-  canvas.id = 'nnam-pointer-fx';
-  canvas.setAttribute('aria-hidden', 'true');
+  const canvas=document.createElement('canvas');
+  canvas.id='nnam-pointer-fx-v2';
+  canvas.setAttribute('aria-hidden','true');
   document.body.appendChild(canvas);
-  const ctx = canvas.getContext('2d', { alpha: true });
-  if (!ctx) return;
+  const c=canvas.getContext('2d');
+  if(!c) return;
 
-  let w = 0, h = 0, dpr = 1;
-  const resize = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth; h = window.innerHeight;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-  resize();
-  window.addEventListener('resize', resize, { passive: true });
+  let W=innerWidth,H=innerHeight,D=Math.min(devicePixelRatio||1,2);
+  function size(){
+    W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);
+    canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);
+    canvas.style.width=W+'px';canvas.style.height=H+'px';
+    c.setTransform(D,0,0,D,0,0);
+  }
+  size();addEventListener('resize',size,{passive:true});
 
-  const cursor = document.getElementById('cursor');
-  const pointer = { x:w/2, y:h/2, px:w/2, py:h/2, vx:0, vy:0, speed:0, active:false };
-  const rings = [];
-  const sparks = [];
-  let raf = 0, last = performance.now(), lastTrail = 0;
+  const waves=[],dust=[];
+  let raf=0,last=performance.now(),mx=W/2,my=H/2,tx=mx,ty=my;
+  let vx=0,vy=0,active=false;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const smooth=t=>t*t*(3-2*t);
+  function start(){if(!raf){last=performance.now();raf=requestAnimationFrame(draw)}}
 
-  const clamp = (v,a,b) => Math.max(a, Math.min(b,v));
-  const easeOut = t => 1 - Math.pow(1-t, 3);
-
-  function addRipple(x,y,pressure=1) {
-    const now = performance.now();
-    rings.push(
-      {x,y,start:now,life:1050,r:4,max:clamp(82+pressure*20,82,142),a:.48,width:1.35,color:'218,231,225',phase:0},
-      {x,y,start:now+85,life:970,r:3,max:clamp(62+pressure*15,62,112),a:.30,width:1.05,color:'231,77,57',phase:1},
-      {x,y,start:now+175,life:850,r:2,max:clamp(42+pressure*12,42,88),a:.20,width:.8,color:'218,231,225',phase:2}
+  function ripple(x,y){
+    const t=performance.now();
+    // Four layered wave fronts: bright leading edge, warm inner ring and soft halos.
+    waves.push(
+      {x,y,t,delay:0,dur:1120,from:2,to:126,alpha:.82,width:1.65,col:'231,238,229'},
+      {x,y,t,delay:65,dur:1040,from:1,to:103,alpha:.62,width:1.35,col:'224,53,42'},
+      {x,y,t,delay:145,dur:940,from:1,to:82,alpha:.36,width:1.0,col:'255,173,139'},
+      {x,y,t,delay:230,dur:820,from:1,to:58,alpha:.25,width:.8,col:'231,238,229'}
     );
-    for (let i=0;i<7;i++) {
-      const a = Math.random()*Math.PI*2, s = 0.45+Math.random()*1.4;
-      sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,r:.8+Math.random()*1.2});
+    for(let i=0;i<15;i++){
+      const a=Math.PI*2*i/15+(Math.random()-.5)*.28;
+      const speed= .35+Math.random()*1.65;
+      dust.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:.65+Math.random()*.45,r:.7+Math.random()*1.5});
     }
-    if (rings.length > 45) rings.splice(0, rings.length-45);
-    if (sparks.length > 90) sparks.splice(0, sparks.length-90);
-    wake();
+    if(waves.length>60)waves.splice(0,waves.length-60);
+    if(dust.length>180)dust.splice(0,dust.length-180);
+    start();
   }
 
-  function wake() { if (!raf) { last=performance.now(); raf=requestAnimationFrame(frame); } }
+  function draw(now){
+    const dt=Math.min(.04,(now-last)/1000);last=now;
+    c.clearRect(0,0,W,H);
+    const follow=1-Math.exp(-10*dt);
+    mx+=(tx-mx)*follow;my+=(ty-my)*follow;
+    vx*=Math.exp(-6*dt);vy*=Math.exp(-6*dt);
 
-  function frame(now) {
-    const dt = Math.min(.04, (now-last)/1000);
-    last = now;
-    ctx.clearRect(0,0,w,h);
-
-    // Smooth inertial cursor aura, with velocity-based stretch.
-    const k = 1-Math.exp(-13*dt);
-    pointer.px += (pointer.x-pointer.px)*k;
-    pointer.py += (pointer.y-pointer.py)*k;
-    pointer.vx *= Math.exp(-7*dt); pointer.vy *= Math.exp(-7*dt);
-    pointer.speed = Math.hypot(pointer.vx,pointer.vy);
-    if (pointer.active) {
-      const radius = 104 + clamp(pointer.speed*1.5,0,34);
-      const glow = ctx.createRadialGradient(pointer.px,pointer.py,0,pointer.px,pointer.py,radius);
-      glow.addColorStop(0,'rgba(231,239,233,.055)');
-      glow.addColorStop(.32,'rgba(224,64,48,.038)');
-      glow.addColorStop(1,'rgba(224,64,48,0)');
-      ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(pointer.px,pointer.py,radius,0,Math.PI*2); ctx.fill();
+    // Delicate moving light field follows the pointer with inertia.
+    if(active){
+      const r=clamp(92+Math.hypot(vx,vy)*1.8,92,148);
+      const g=c.createRadialGradient(mx,my,0,mx,my,r);
+      g.addColorStop(0,'rgba(255,239,225,.075)');
+      g.addColorStop(.22,'rgba(224,53,42,.065)');
+      g.addColorStop(1,'rgba(224,53,42,0)');
+      c.fillStyle=g;c.beginPath();c.arc(mx,my,r,0,Math.PI*2);c.fill();
     }
 
-    for (let i=rings.length-1;i>=0;i--) {
-      const r=rings[i], elapsed=now-r.start;
-      if (elapsed<0) continue;
-      const t=elapsed/r.life;
-      if (t>=1) { rings.splice(i,1); continue; }
-      const e=easeOut(t), rad=r.r+(r.max-r.r)*e;
-      const fade=Math.pow(1-t,1.55);
-      // Slightly irregular edge gives the ring a fluid, less mechanical profile.
-      ctx.beginPath();
-      for(let j=0;j<=96;j++) {
-        const a=j/96*Math.PI*2;
-        const wobble=1+Math.sin(a*5+r.phase)*.009+Math.sin(a*9-r.phase)*.004;
+    for(let i=waves.length-1;i>=0;i--){
+      const q=waves[i],elapsed=now-q.t-q.delay;
+      if(elapsed<0)continue;
+      const p=elapsed/q.dur;
+      if(p>=1){waves.splice(i,1);continue}
+      const e=smooth(p),rad=q.from+(q.to-q.from)*e;
+      const fade=Math.pow(1-p,1.28);
+      // Subtle ripple refraction: the contour breathes instead of being a perfect circle.
+      c.beginPath();
+      for(let j=0;j<=144;j++){
+        const a=j/144*Math.PI*2;
+        const wobble=1+Math.sin(a*7+q.delay*.012)*.012+Math.sin(a*13-q.delay*.01)*.004;
         const rr=rad*wobble;
-        const x=r.x+Math.cos(a)*rr, y=r.y+Math.sin(a)*rr*.91;
-        if(j===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        const x=q.x+Math.cos(a)*rr,y=q.y+Math.sin(a)*rr*.88;
+        if(j===0)c.moveTo(x,y);else c.lineTo(x,y);
       }
-      ctx.closePath();
-      ctx.strokeStyle=`rgba(${r.color},${(r.a*fade).toFixed(3)})`;
-      ctx.lineWidth=Math.max(.35,r.width*(1-t*.55));
-      ctx.shadowBlur=10*fade;
-      ctx.shadowColor=`rgba(${r.color},${(.22*fade).toFixed(3)})`;
-      ctx.stroke();
-      ctx.shadowBlur=0;
-      // Faint inner highlight travels with the expanding water edge.
-      ctx.beginPath(); ctx.arc(r.x-rad*.12,r.y-rad*.12,Math.max(1,rad*.13),-.8,.5);
-      ctx.strokeStyle=`rgba(244,246,239,${(.045*fade).toFixed(3)})`;
-      ctx.lineWidth=.7; ctx.stroke();
+      c.closePath();
+      c.lineWidth=q.width*(1-p*.45);
+      c.strokeStyle=`rgba(${q.col},${q.alpha*fade})`;
+      c.shadowBlur=15*fade;c.shadowColor=`rgba(${q.col},${.38*fade})`;
+      c.stroke();c.shadowBlur=0;
+      // Tiny specular highlight gives the wave a liquid edge.
+      c.beginPath();c.ellipse(q.x-rad*.1,q.y-rad*.1,rad*.19,rad*.055,-.65,Math.PI,Math.PI*1.8);
+      c.strokeStyle=`rgba(255,246,232,${.19*fade})`;c.lineWidth=.8;c.stroke();
     }
 
-    for(let i=sparks.length-1;i>=0;i--) {
-      const p=sparks[i];
-      p.x+=p.vx*dt*60; p.y+=p.vy*dt*60;
-      p.vx*=Math.pow(.965,dt*60); p.vy*=Math.pow(.965,dt*60);
-      p.life-=dt*1.25;
-      if(p.life<=0){sparks.splice(i,1);continue;}
-      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-      ctx.fillStyle=`rgba(235,222,204,${(p.life*.55).toFixed(3)})`;ctx.fill();
+    for(let i=dust.length-1;i>=0;i--){
+      const p=dust[i];p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;
+      p.vx*=Math.pow(.972,dt*60);p.vy*=Math.pow(.972,dt*60);p.life-=dt;
+      if(p.life<=0){dust.splice(i,1);continue}
+      c.beginPath();c.arc(p.x,p.y,p.r,0,Math.PI*2);
+      c.fillStyle=`rgba(255,224,204,${clamp(p.life,0,1)*.78})`;c.fill();
     }
 
-    const moving=Math.hypot(pointer.x-pointer.px,pointer.y-pointer.py)>.18;
-    if(rings.length || sparks.length || (pointer.active && moving)) raf=requestAnimationFrame(frame);
+    if(waves.length||dust.length||(active&&Math.hypot(tx-mx,ty-my)>.25))raf=requestAnimationFrame(draw);
     else raf=0;
   }
 
-  window.addEventListener('pointermove', e => {
-    const dx=e.clientX-pointer.x, dy=e.clientY-pointer.y;
-    pointer.vx=dx; pointer.vy=dy;
-    pointer.x=e.clientX; pointer.y=e.clientY; pointer.active=true;
-    if(cursor) {
-      // Keep the original cursor system, adding a velocity-reactive visual class.
-      cursor.style.setProperty('--nnam-speed', String(clamp(Math.hypot(dx,dy)/24,0,1)));
-      cursor.style.setProperty('--nnam-angle', (Math.atan2(dy,dx)*180/Math.PI)+'deg');
-    }
+  addEventListener('pointermove',e=>{
+    const dx=e.clientX-tx,dy=e.clientY-ty;
+    vx=dx;vy=dy;tx=e.clientX;ty=e.clientY;active=true;
+    start();
+  },{passive:true});
+  addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    ripple(e.clientX,e.clientY);
+  },{passive:true});
+  addEventListener('blur',()=>{active=false},{passive:true});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;active=false}
+  });
 
-    // Sparse wake glints, only while moving with intent.
-    const now=performance.now();
-    if(Math.hypot(dx,dy)>8 && now-lastTrail>32) {
-      lastTrail=now;
-      const a=Math.atan2(dy,dx);
-      sparks.push({x:e.clientX-Math.cos(a)*5,y:e.clientY-Math.sin(a)*5,
-        vx:-Math.cos(a)*.22,vy:-Math.sin(a)*.22,life:.48,r:.7+Math.random()*.7});
-      wake();
-    }
-  }, {passive:true});
-
-  window.addEventListener('pointerdown', e => {
-    if(e.button!==0 && e.pointerType==='mouse') return;
-    addRipple(e.clientX,e.clientY, e.pressure || 1);
-    if(cursor) cursor.classList.add('down');
-  }, {passive:true});
-  window.addEventListener('pointerup',()=>cursor&&cursor.classList.remove('down'),{passive:true});
-  window.addEventListener('blur',()=>{pointer.active=false;cursor&&cursor.classList.remove('down');},{passive:true});
-  document.addEventListener('mouseleave',()=>{pointer.active=false;},{passive:true});
-
-  // Soft magnetic response. Use the independent CSS translate property so existing
-  // transform animations and layout transitions remain untouched.
-  const magnets=[...document.querySelectorAll('[data-cursor]')];
-  magnets.forEach(el=>{
-    if(el.closest('#pre')) return;
+  // Magnetic movement is restrained and only applied to explicit interactive targets.
+  document.querySelectorAll('[data-cursor]').forEach(el=>{
+    if(el.closest('#pre'))return;
     el.addEventListener('pointermove',e=>{
       const r=el.getBoundingClientRect();
-      const dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
-      const strength=el.matches('button,.nav-burger')? .16 : .10;
-      el.style.setProperty('--nnam-mx',clamp(dx*strength,-9,9).toFixed(1)+'px');
-      el.style.setProperty('--nnam-my',clamp(dy*strength,-7,7).toFixed(1)+'px');
+      const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+      const f=el.matches('button,.nav-burger')?.17:.085;
+      el.style.setProperty('--nnam-mx',clamp(dx*f,-8,8)+'px');
+      el.style.setProperty('--nnam-my',clamp(dy*f,-6,6)+'px');
       el.classList.add('nnam-magnetic-active');
     },{passive:true});
     const reset=()=>{
-      el.style.setProperty('--nnam-mx','0px');el.style.setProperty('--nnam-my','0px');
+      el.style.setProperty('--nnam-mx','0px');
+      el.style.setProperty('--nnam-my','0px');
       el.classList.remove('nnam-magnetic-active');
     };
     el.addEventListener('pointerleave',reset,{passive:true});
     el.addEventListener('blur',reset,{passive:true});
-  });
-
-  // Stop all effects on hidden tabs to avoid unnecessary work.
-  document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){raf&&cancelAnimationFrame(raf);raf=0;pointer.active=false;}
   });
 })();
 </script>

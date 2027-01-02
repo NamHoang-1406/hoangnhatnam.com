@@ -931,10 +931,13 @@ h1:not(.jp), h2:not(.jp), h3:not(.jp), .display:not(.jp) { font-family: 'Be Viet
 <style id="nnam-custom-ui">
 /* ========================================================= NNAM Liquid Glass & CC Light Sweep */
 @keyframes nnamSweep{
-  0%, 18% { transform:translate3d(-150%, 0, 0) skewX(-22deg); opacity:0; }
-  30%     { opacity:1; }
-  62%     { transform:translate3d(260%, 0, 0) skewX(-22deg); opacity:0; }
-  100%    { transform:translate3d(260%, 0, 0) skewX(-22deg); opacity:0; }
+  0%      { transform:translate3d(-145%, 0, 0) skewX(-24deg); opacity:0; }
+  16%     { transform:translate3d(-115%, 0, 0) skewX(-24deg); opacity:0; }
+  38%     { opacity:.78; }
+  52%     { opacity:1; }
+  68%     { opacity:.62; }
+  84%     { transform:translate3d(210%, 0, 0) skewX(-24deg); opacity:0; }
+  100%    { transform:translate3d(210%, 0, 0) skewX(-24deg); opacity:0; }
 }
 @keyframes nnamPulseDot{
   0%, 100%{ box-shadow:0 0 0 0 rgba(52,211,153,.55); opacity:1; }
@@ -956,9 +959,21 @@ h1:not(.jp), h2:not(.jp), h3:not(.jp), .display:not(.jp) { font-family: 'Be Viet
 }
 .lg-surface:hover::before{ opacity:1; }
 .lg-surface::after{
-  content:''; position:absolute; top:-20%; bottom:-20%; left:0; width:38%; pointer-events:none;
-  background:linear-gradient(90deg, transparent, rgba(255,255,255,.055) 45%, rgba(255,255,255,.11) 50%, rgba(255,255,255,.04) 55%, transparent);
-  animation:nnamSweep 8.5s var(--ease-io) infinite;
+  content:''; position:absolute; top:-48%; bottom:-48%; left:0; width:72%; pointer-events:none; z-index:1;
+  background:linear-gradient(
+    90deg,
+    rgba(255,255,255,0) 0%,
+    rgba(255,255,255,.014) 20%,
+    rgba(255,255,255,.042) 38%,
+    rgba(255,255,255,.078) 50%,
+    rgba(255,255,255,.040) 62%,
+    rgba(255,255,255,.012) 80%,
+    rgba(255,255,255,0) 100%
+  );
+  filter:blur(20px);
+  mix-blend-mode:screen;
+  will-change:transform, opacity;
+  animation:nnamSweep var(--sweep-dur, 12.5s) cubic-bezier(.37, 0, .63, 1) var(--sweep-delay, 0s) infinite;
 }
 
 /* Click sparks canvas */
@@ -988,9 +1003,19 @@ h1:not(.jp), h2:not(.jp), h3:not(.jp), .display:not(.jp) { font-family: 'Be Viet
   transition:transform .35s var(--ease-out), border-color .35s, box-shadow .35s;
 }
 .pre-enter-btn::after{
-  content:''; position:absolute; top:-20%; bottom:-20%; left:0; width:40%; pointer-events:none;
-  background:linear-gradient(90deg, transparent, rgba(255,255,255,.16), transparent);
-  animation:nnamSweep 5.2s var(--ease-io) infinite;
+  content:''; position:absolute; top:-45%; bottom:-45%; left:0; width:64%; pointer-events:none;
+  background:linear-gradient(
+    90deg,
+    rgba(255,255,255,0) 0%,
+    rgba(255,255,255,.03) 26%,
+    rgba(255,255,255,.10) 50%,
+    rgba(255,255,255,.03) 74%,
+    rgba(255,255,255,0) 100%
+  );
+  filter:blur(12px);
+  mix-blend-mode:screen;
+  will-change:transform, opacity;
+  animation:nnamSweep 8.2s cubic-bezier(.37, 0, .63, 1) infinite;
 }
 .pre-enter-btn:hover{
   transform:translate3d(0,-2px,0);
@@ -1097,6 +1122,8 @@ body[data-layout-hero="b"] .chip.on .chip-mini{ color:var(--bone); }
 
 /* Hero Liquid Glass Holographic ID Card — positioned high & clear of bottom music dock */
 .nnam-card{
+  --sweep-dur: 11.5s;
+  --sweep-delay: 1.2s;
   position:absolute; z-index:4;
   right:var(--pad);
   top:calc(var(--nav-h) + clamp(18px, 5.5vh, 66px));
@@ -1251,6 +1278,25 @@ body[data-layout-hero="b"] .chip.on .chip-mini{ color:var(--bone); }
 .foot .my-links li a.social-card::before{
   background:radial-gradient(270px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--sc-rgb), .24), transparent 65%);
 }
+/* Ultra-soft, platform-tinted CC Light Sweep staggered across the 6 cards */
+.foot .my-links li a.social-card::after{
+  background:linear-gradient(
+    90deg,
+    rgba(255,255,255,0) 0%,
+    rgba(var(--sc-rgb), .028) 24%,
+    rgba(255,255,255,.068) 50%,
+    rgba(var(--sc-rgb), .024) 76%,
+    rgba(255,255,255,0) 100%
+  );
+  filter:blur(22px);
+  --sweep-dur: 13.5s;
+}
+.foot .my-links li:nth-child(1) a.social-card{ --sweep-delay: 0s; }
+.foot .my-links li:nth-child(2) a.social-card{ --sweep-delay: 1.9s; }
+.foot .my-links li:nth-child(3) a.social-card{ --sweep-delay: 3.8s; }
+.foot .my-links li:nth-child(4) a.social-card{ --sweep-delay: 5.7s; }
+.foot .my-links li:nth-child(5) a.social-card{ --sweep-delay: 7.6s; }
+.foot .my-links li:nth-child(6) a.social-card{ --sweep-delay: 9.5s; }
 /* Top signature hairline accent bar per platform */
 .sc-rim{
   position:absolute; top:0; left:18px; right:18px; height:2px; border-radius:0 0 2px 2px;
